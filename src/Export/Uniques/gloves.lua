@@ -336,6 +336,16 @@ UniqueColdExposureOnIgnite1
 UniqueFireExposureOnShock1
 UniqueLightningExposureOnCrit1
 ]],[[
+Dreamer's Benediction
+Spiral Wraps
+UniqueChayulasGraspSkill1
+UniqueLocalBaseEvasionRatingAndEnergyShield3
+UniqueLocalIncreasedEnergyShield19
+UniqueReducedLocalAttributeRequirements7
+UniqueIncreasedCastSpeed23
+UniqueManaCostEfficiencyOfCurses1
+UniqueCurseDuration1
+]],[[
 Hand of Wisdom and Action
 Variant: Pre 0.2.0
 Variant: Current

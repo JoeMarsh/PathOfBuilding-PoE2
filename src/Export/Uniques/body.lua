@@ -156,6 +156,15 @@ UniqueIncreasedMana7
 UniqueStrength12
 {variant:2}UniqueStunThreshold16
 UniquePhysicalDamagePreventedRecoup1
+]],[[
+The Leviathan
+Chieftain Cuirass
+UniqueLocalIncreasedPhysicalDamageReductionRatingPercent33
+UniqueIncreasedSpirit18
+UniqueFireAndColdResistance1
+UniqueGainLeviathanPlates1
+UniqueLeviathanPlateStacks1
+UniqueLightningResistanceDoesNotExist1
 ]],
 -- Body: Evasion
 [[
@@ -288,6 +297,15 @@ UniqueIncreasedSpirit12
 UniqueReducedBleedDuration4
 UniqueReducedPoisonDuration1
 UniqueMultipleCompanions1
+]],[[
+The Wanderer
+Leather Vest
+UniqueAilmentThreshold3
+UniqueExperienceIncrease2
+UniqueExperiencePerLevel1
+UniqueNoMovementPenaltyFromArmor1
+UniqueNoItemRarity1
+UniqueWayfarer1
 ]],
 
 -- Body: Energy Shield
@@ -565,6 +583,14 @@ UniqueChaosResist28
 UniqueAilmentThreshold2
 {variant:1}UniqueLifeLossReservesLife1[5000,5000]
 {variant:2}UniqueLifeLossReservesLife1
+]],[[
+Daresso's Defiance
+Gladiator Armour
+UniqueLocalIncreasedArmourAndEvasion36
+UniqueStrengthAndDexterity2
+UniqueGainDaressosDance1
+UniqueLoseDaressosDance1
+UniqueArmourAppliesToElementalDamagePerXChanceToDeflect1
 ]],
 -- Body: Armour/Energy Shield
 [[

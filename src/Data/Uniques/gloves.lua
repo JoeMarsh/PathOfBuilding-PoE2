@@ -344,6 +344,19 @@ Inflict Cold Exposure on Igniting an Enemy
 Inflict Fire Exposure on Shocking an Enemy
 Inflict Lightning Exposure on Critical Hit
 ]],[[
+Dreamer's Benediction
+Spiral Wraps
+Requires Level 55
+Implicits: 1
+Grants Skill: Level (1-20) Chayula's Grasp
++(40-70) to Evasion Rating
++(30-50) to maximum Energy Shield
++(30-50) to maximum Energy Shield
+100% increased Attribute Requirements
+(10-15)% increased Cast Speed
+(40-60)% increased Mana Cost Efficiency of Curses
+Curse Skills have (30-50)% increased Skill Effect Duration
+]],[[
 Hand of Wisdom and Action
 Variant: Pre 0.2.0
 Variant: Current

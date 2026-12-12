@@ -95,6 +95,10 @@ UniqueDexterity20
 {variant:2}UniqueLightningResist11
 UniqueRandomMovementVelocityOnHit1
 ]],[[
+Seven-League Step
+Featherweight Boots
+UniqueMovementVelocity32
+]],[[
 Thunderstep
 Studded Boots
 Source: No longer obtainable
@@ -205,6 +209,15 @@ UniqueFireResist35
 UniqueArmourAppliesToDeflection1
 UniqueStunThreshold20
 UniqueCannotSprint1
+]],[[
+Duskblight
+Bold Sabatons
+UniqueImpuritySkill1
+UniqueMovementVelocity31
+UniqueLocalIncreasedArmourAndEvasion35
+UniqueLightRadius22
+UniqueArmourAppliesToChaosDamage2
+UniquePercentEvasionRatingAppliesToChaosDamage1
 ]],
 -- Boots: Armour/Energy Shield
 [[
@@ -246,6 +259,14 @@ UniqueLocalIncreasedEvasionAndEnergyShield7
 UniqueIncreasedMana10
 UniqueChaosResist1
 UniqueDodgeRollPhasing1
+]],[[
+Nightwalker
+Frayed Shoes
+UniqueShadowstepSkill1
+UniqueMovementVelocity34
+UniqueLocalBaseEvasionRatingAndEnergyShield4
+UniqueAmbushingDamage1
+UniqueMovementSpeedWhileStealth1
 ]],[[
 Powertread
 Hunting Shoes
