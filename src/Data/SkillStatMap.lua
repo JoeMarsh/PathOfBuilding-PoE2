@@ -1442,6 +1442,9 @@ return function(mod, flag, skill)
 ["display_statset_no_hit_damage"] = {
 	skillFlag = "fakeHit",
 },
+["base_deal_no_damage"] = {
+	flag("DealNoDamage"),
+},
 ["display_fake_attack_hit_bleed"] = {
 	fakeHitAilment = "Bleed",
 	mod("BleedChance", "BASE", nil, ModFlag.Attack),

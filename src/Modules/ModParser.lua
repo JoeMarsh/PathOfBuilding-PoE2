@@ -4763,6 +4763,17 @@ local specialModList = {
 	-- Hazards
 	["(%d+)%% increased damage for each hazard triggered recently, up to (%d+)%%"] = function(num, _, limit) return { mod("Damage", "INC", tonumber(num), { type = "Multiplier", var = "HazardsTriggeredRecently", globalLimit = tonumber(limit), globalLimitKey = "DmgPerHazardRecently" }) } end,
 	["hazards have (%d+)%% chance to rearm after they are triggered"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard })} end,
+	["hazards have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
+	["traps have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
+	["first trap: %+(%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
+	["skills which throw traps have %+(%d+) cooldown uses?"] = function(num) return { mod("AdditionalCooldownUses", "BASE", tonumber(num), nil, 0, KeywordFlag.Trap) } end,
+	["non%-instant skills with cooldowns have %+(%d+) cooldown uses?"] = function(num) return { mod("AdditionalCooldownUses", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Cooldown }) } end,
+	["skills detonated by detonators deal (%d+)%% more damage"] = function(num) return {
+		mod("Damage", "MORE", tonumber(num), { type = "SkillName", skillNameList = { "Poison Trap", "Stormblast Bolts" } }, { type = "SkillPart", skillPart = 2 }),
+		mod("Damage", "MORE", tonumber(num), { type = "SkillName", skillNameList = { "Gas Arrow", "Gas Grenade" } }, { type = "SkillPart", skillPart = 3 }),
+	} end,
+	["hazards gain (%d+)%% critical damage bonus per second while armed, up to (%d+)%%"] = function(num, _, limit) return { mod("CritMultiplier", "BASE", math.min(tonumber(limit), tonumber(num)), { type = "SkillType", skillType = SkillType.Hazard }) } end,
+	["%+(%d+) to trap limit"] = function(num) return { mod("ActiveTrapLimit", "BASE", tonumber(num)) } end,
 	-- Totems
 	["can have up to (%d+) additional totems? summoned at a time"] = function(num) return { mod("ActiveTotemLimit", "BASE", num) } end,
 	["attack skills can have (%d+) additional totems? summoned at a time"] = function(num) return { mod("ActiveTotemLimit", "BASE", num, nil, 0, KeywordFlag.Attack) } end,

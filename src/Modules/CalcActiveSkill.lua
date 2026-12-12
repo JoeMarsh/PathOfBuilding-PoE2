@@ -686,7 +686,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 	end
 	if skillFlags.totem then
 		skillKeywordFlags = bor(skillKeywordFlags, KeywordFlag.Totem)
-	elseif skillFlags.trap then
+	elseif skillFlags.trap or skillTypes[SkillType.ThrowsTrap] or skillTypes[SkillType.TriggeredByTrap] then
 		skillKeywordFlags = bor(skillKeywordFlags, KeywordFlag.Trap)
 	elseif skillFlags.mine then
 		skillKeywordFlags = bor(skillKeywordFlags, KeywordFlag.Mine)

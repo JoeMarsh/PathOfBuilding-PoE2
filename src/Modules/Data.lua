@@ -634,6 +634,7 @@ data.weaponTypeInfo = {
 	["Two Hand Mace"] = { oneHand = false, melee = true, flag = "Mace" },
 	["Two Hand Sword"] = { oneHand = false, melee = true, flag = "Sword" },
 	["Talisman"] = { oneHand = false, melee = true, flag = "Talisman" },
+	["TrapTool"] = { oneHand = false, melee = false, flag = "Trap", label = "Trap" },
 }
 data.unarmedWeaponData = {
 	[0] = { type = "None", AttackRate = 1.65, CritChance = data.characterConstants["unarmed_base_critical_strike_chance"] / 100, PhysicalMin = 2, PhysicalMax = 6 }, -- Scion
@@ -975,6 +976,92 @@ data.skillStatMapMeta = {
 for _, type in pairs(skillTypes) do
 	LoadModule("Data/Skills/" .. type)(data.skills, makeSkillMod, makeFlagMod, makeSkillDataMod)
 end
+
+-- Local 1.0 Shadow Traps wiring: attach TrapTool weaponTypes, transfer Throw cooldown/storedUses/cost,
+-- and populate honest cooldown-bounded baseFlags/statMap/baseMods on all 8 PoE2 1.0 Trap skill pairs.
+do
+	local trapBases = {
+		"FreezingTrap",
+		"ConcussiveTrap",
+		"FireTrap",
+		"PoisonTrap",
+		"ElectrocutionTrap",
+		"NullTrap",
+		"ClusterTrap",
+		"ShrapnelTrap",
+	}
+	for _, baseId in ipairs(trapBases) do
+		local throwSk = data.skills[baseId .. "ThrowPlayer"]
+		local payloadSk = data.skills[baseId .. "Player"]
+		if throwSk then
+			throwSk.weaponTypes = { ["Trap"] = true, ["TrapTool"] = true }
+		end
+		if payloadSk then
+			payloadSk.hidden = nil
+			payloadSk.weaponTypes = { ["Trap"] = true, ["TrapTool"] = true }
+			payloadSk.skillTypes = payloadSk.skillTypes or { }
+			payloadSk.skillTypes[SkillType.Hazard] = true
+			payloadSk.skillTypes[SkillType.ThrowsTrap] = true
+			payloadSk.skillTypes[SkillType.TriggeredByTrap] = true
+			payloadSk.skillTypes[SkillType.Cooldown] = true
+			payloadSk.skillTypes[SkillType.RangedAttack] = true
+			local throwL1 = throwSk and throwSk.levels and throwSk.levels[1] or nil
+			local baseCd = throwL1 and throwL1.cooldown or nil
+			local baseUses = throwL1 and throwL1.storedUses or nil
+			local isPoisonTrap = (baseId == "PoisonTrap")
+			for lvlIdx, lrow in pairs(payloadSk.levels or { }) do
+				local tRow = (throwSk and throwSk.levels and throwSk.levels[lvlIdx]) or throwL1
+				if tRow and tRow.cost and not lrow.cost then
+					lrow.cost = copyTable(tRow.cost, true)
+				end
+				if not isPoisonTrap then
+					if baseCd and not lrow.cooldown then
+						lrow.cooldown = (tRow and tRow.cooldown) or baseCd
+					end
+					if baseUses and not lrow.storedUses then
+						lrow.storedUses = (tRow and tRow.storedUses) or baseUses
+					end
+				end
+			end
+			for ssIdx, ss in ipairs(payloadSk.statSets or { }) do
+				local lbl = string.lower(tostring(ss.label or ""))
+				local isGasCloud = isPoisonTrap and (ssIdx == 1 or string.find(lbl, "gas cloud", 1, true) ~= nil)
+				ss.baseFlags = ss.baseFlags or { }
+				ss.baseFlags.attack = true
+				ss.baseFlags.area = true
+				if isGasCloud or string.find(lbl, "embers", 1, true) then
+					ss.baseFlags.duration = true
+				end
+				if string.find(lbl, "projectile", 1, true) then
+					ss.baseFlags.projectile = true
+				end
+				ss.statMap = ss.statMap or { }
+				ss.statMap["base_skill_show_average_damage_instead_of_dps"] = { }
+				ss.baseMods = ss.baseMods or { }
+				if isGasCloud then
+					-- Lingering 8s Gas Cloud continuously refreshes Poison up to MaxPoisonStacks without Rearm hit multiplication
+					table.insert(ss.baseMods, makeSkillDataMod("hitTimeOverride", 0.5))
+				else
+					table.insert(ss.baseMods, makeSkillDataMod("hitTimeMultiplier", 1))
+					ss.stats = ss.stats or { }
+					local hasIsHazard = false
+					for _, stName in ipairs(ss.stats) do
+						if stName == "is_hazard" then hasIsHazard = true; break end
+					end
+					if not hasIsHazard then
+						table.insert(ss.stats, "is_hazard")
+					end
+					if isPoisonTrap and baseCd then
+						for _, srow in pairs(ss.levels or { }) do
+							srow.cooldown = srow.cooldown or baseCd
+							srow.storedUses = srow.storedUses or baseUses
+						end
+					end
+				end
+			end
+		end
+	end
+end
 for skillId, grantedEffect in pairs(data.skills) do
 	-- Supports granting both an Attack and a Spell version of a skill, e.g. "Mana Flare (<<support_context_spell>>)"
 	local name, context = grantedEffect.name:match("^(.-)%s*%(<<support_context_(%a+)>>%)$")
@@ -1305,3 +1392,25 @@ data.runeInfluences = {
 	caster = { "destruction" },
 	["body armour"] = { "soul" },
 }
+
+-- Local 1.0 Shadow Traps ModCache overrides: re-parse newly wired Trap/Infiltrator lines and clear upstream ModCache misparses
+if modLib and modLib.parseModCache then
+	local invalidateTrapLines = {
+		"Non-Instant Skills with Cooldowns have +1 Cooldown Use",
+		"Non-Instant Skills with Cooldowns have +1 Cooldown Use 30% increased Cooldown Recovery Rate",
+		"Skills detonated by Detonators deal 20% more Damage",
+		"Non-Persistent Area Fire Skills are Detonators Skills detonated by Detonators deal 20% more Damage",
+		"Hazards gain 25% Critical Damage Bonus per second while armed, up to 100%",
+		"First Trap: +10% Surpassing chance to Rearm",
+		"Traps have 100% Surpassing Chance to Rearm",
+		"Skills which Throw Traps have +1 Cooldown Use",
+		"+1 to Trap Limit",
+		"+2 to Trap Limit",
+	}
+	for _, k in ipairs(invalidateTrapLines) do
+		modLib.parseModCache[k] = nil
+	end
+	-- Guard against upstream ModCache misparsing Shade redirect as +20 flat Damage or Ambushing Skills as unconditional 20% inc Damage
+	modLib.parseModCache["20% of Damage from Hits is taken from your nearest Shade's Life before you"] = { {}, nil }
+	modLib.parseModCache["20% of Damage from Hits is taken from your nearest Shade's Life before you Grants Skill: Scapegoat"] = { {}, nil }
+end
