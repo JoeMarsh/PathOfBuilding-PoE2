@@ -176,6 +176,10 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
 		activeEffect.statSet.statSet = statSet
 		activeEffect.statSet.skillFlags = skillFlags
 	end
+	-- Burning ground and other ignite spells set fakeHit directly in their base flags.
+	if skillFlags.fakeHit then
+		activeSkill.fakeHitAilment = "Ignite"
+	end
 	skillFlags.hit = skillFlags.hit or activeSkill.skillTypes[SkillType.Attack] or activeSkill.skillTypes[SkillType.Damage] or activeSkill.skillTypes[SkillType.Projectile]
 	-- Some 1.0 skill stats ship with empty baseFlags. Fall back to the skill type so
 	-- these attacks still get their weapon flags and the mods that use them.
@@ -598,11 +602,17 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		end
 	end
 
-	-- Apply stat-map flagged skill flags.
+	-- Apply skill flags from the selected stat set.
 	for stat, statValue in pairs(calcLib.buildSkillInstanceStats(activeEffect, activeGrantedEffect, activeStatSet, env.useAltGemQualityStats)) do
 		local map = activeGrantedEffect.statMap[stat]
-		if statValue ~= 0 and map and map.skillFlag then
-			skillFlags[map.skillFlag] = true
+		if statValue ~= 0 and map then
+			if map.skillFlag then
+				skillFlags[map.skillFlag] = true
+			end
+			if map.fakeHitAilment then
+				skillFlags.fakeHit = true
+				activeSkill.fakeHitAilment = map.fakeHitAilment
+			end
 		end
 	end
 	-- Build skill mod flag set
@@ -951,6 +961,12 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 	end
 	for _, value in ipairs(skillModList:List(activeSkill.skillCfg, "SkillData")) do
 		activeSkill.skillData[value.key] = value.value
+	end
+	-- Toxic Growth lists the bonuses on both stat sets, but only the explosion benefits.
+	local growth = activeSkill.skillData.pustuleGrowth
+	if growth and activeStatSet == activeGrantedEffect.statSets[2] then
+		skillModList:NewMod("Damage", "MORE", activeSkill.skillData.pustuleMaxDamage * growth, activeGrantedEffect.modSource)
+		skillModList:NewMod("AreaOfEffect", "BASE", activeSkill.skillData.pustuleMaxRadiusBonus * growth, activeGrantedEffect.modSource)
 	end
 
 	-- Create minion

@@ -920,6 +920,12 @@ return function(mod, flag, skill)
 ["base_bleed_duration_+%"] = {
 	mod("EnemyBleedDuration", "INC", nil),
 },
+["toxic_pustule_max_burst_damage_+%_final_from_stored_poison"] = {
+	skill("pustuleMaxDamage", nil),
+},
+["toxic_pustule_max_additional_burst_base_radius_+"] = {
+	skill("pustuleMaxRadiusBonus", nil),
+},
 ["base_skill_detonation_time"] = {
 	mod("DetonationTime", "BASE", nil),
 	div = 1000,
@@ -1437,6 +1443,7 @@ return function(mod, flag, skill)
 	skillFlag = "fakeHit",
 },
 ["display_fake_attack_hit_bleed"] = {
+	fakeHitAilment = "Bleed",
 	mod("BleedChance", "BASE", nil, ModFlag.Attack),
 	value = 100,
 },
@@ -1472,8 +1479,34 @@ return function(mod, flag, skill)
 	value = 100,
 },
 ["display_fake_attack_hit_poison"] = {
+	fakeHitAilment = "Poison",
 	mod("PoisonChance", "BASE", nil, ModFlag.Attack),
 	value = 100,
+},
+["display_fake_attack_hit_gas_poison"] = {
+	fakeHitAilment = "Poison",
+	skillFlag = "gasCloudPoison",
+	mod("PoisonChance", "BASE", nil, ModFlag.Attack),
+	value = 100,
+},
+["corpse_explosion_monster_life_permillage_chaos"] = {
+	fakeHitAilment = "Poison",
+	skillFlag = "gasCloudPoison",
+},
+["display_fake_attack_hit_stacking_poison"] = {
+	fakeHitAilment = "Poison",
+	skillFlag = "necroticPoison",
+	mod("PoisonChance", "BASE", nil, ModFlag.Attack),
+	value = 100,
+},
+["plague_bearer_gains_%_of_damage_from_inflicted_poisons"] = {
+	mod("PlagueBearerStorageRate", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Plague Bearer" }),
+},
+["plague_bearer_nova_area_+%_final_per_incubation_%"] = {
+	skill("areaPerStoredPercent", nil),
+},
+["poisons_you_inflict_can_stack_infintely"] = {
+	skillFlag = "necroticPoison",
 },
 ["base_chance_to_ignite_%"] = {
 	mod("EnemyIgniteChance", "BASE", nil),
@@ -1488,7 +1521,11 @@ return function(mod, flag, skill)
 	mod("EnemyIgniteChance", "BASE", nil),
 	value = 100,
 },
+["display_fake_attack_hit_chill"] = {
+	fakeHitAilment = "Chill",
+},
 ["display_fake_attack_hit_ignite"] = {
+	fakeHitAilment = "Ignite",
 	mod("EnemyIgniteChance", "BASE", nil, ModFlag.Attack),
 	value = 100,
 },
