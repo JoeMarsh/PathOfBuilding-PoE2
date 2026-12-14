@@ -83,9 +83,9 @@ skills["AncestralCryPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "ancestral_cry_statset_0",
 			baseFlags = {
-				warcry = true,
 				area = true,
 				duration = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "ancestral_cry_empowered_attacks_strike_X_additional_enemies", 2 },
@@ -213,9 +213,9 @@ skills["AncestralCryShockwavePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "ancestral_cry_shockwave",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 12 },
@@ -459,8 +459,8 @@ skills["AncestralWarriorTotemPlayer"] = {
 			baseEffectiveness = 1.8600000143051,
 			statDescriptionScope = "ancestral_warrior_totem",
 			baseFlags = {
-				totem = true,
 				attack = true,
+				totem = true,
 			},
 			baseMods = {
 				mod("GloryGeneration", "INC", 40, nil, nil, { type = "GlobalEffect", effectType = "Aura" }, { type = "Condition", var = "StrategicEmbankments"}),
@@ -709,9 +709,9 @@ skills["WolfArcticHowlPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "arctic_howl",
 			baseFlags = {
-				warcry = true,
 				area = true,
 				duration = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "warcry_empowers_per_X_monster_power_mp_cap", 50 },
@@ -856,8 +856,8 @@ skills["ArmourBreakerPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "armour_breaker",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -981,8 +981,8 @@ skills["ArtilleryBallistaPlayer"] = {
 			label = "Ballista",
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
-				totem = true,
 				duration = true,
+				totem = true,
 			},
 			baseMods = {
 				mod("Speed", "INC", 20, nil, nil, { type = "GlobalEffect", effectType = "Aura" }, { type = "Condition", var = "StrategicEmbankments"}),
@@ -1113,8 +1113,8 @@ skills["ArtilleryBallistaProjectilePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "ripwire_arrow",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 				totem = true,
 			},
@@ -1733,8 +1733,8 @@ skills["BlackPowderBlitzPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "black_powder_blitz",
 			baseFlags = {
-				hit = true,
 				area = true,
+				hit = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 24 },
@@ -1872,9 +1872,9 @@ skills["BoneshatterPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "boneshatter",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "melee_conditional_step_distance", 17 },
@@ -1946,9 +1946,9 @@ skills["BoneshatterPlayer"] = {
 				},
 			},
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "melee_conditional_step_distance", 17 },
@@ -2074,9 +2074,9 @@ skills["BriarpatchPlayer"] = {
 			damageIncrementalEffectiveness = 0.0082000000402331,
 			statDescriptionScope = "briarpatch",
 			baseFlags = {
-				spell = true,
 				area = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "briarpatch_stores_permyriad_of_physical_damage_dealt", 100 },
@@ -2704,10 +2704,10 @@ skills["ClusterGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "cluster_grenade",
 			baseFlags = {
-				attack = true,
 				area = true,
-				projectile = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_allowed_queue_time_override_ms", 1000 },
@@ -2788,8 +2788,8 @@ skills["ClusterGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "cluster_grenade",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -3064,9 +3064,9 @@ skills["CrossbowRequiemPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "requiem",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "movement_speed_+%_final_while_performing_action", -70 },
@@ -3196,8 +3196,8 @@ skills["StaffConsecratePlayer"] = {
 			statDescriptionScope = "consecrate",
 			baseFlags = {
 				area = true,
-				spell = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -3320,9 +3320,9 @@ skills["WolfCrossSlashPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wolf_cross_slash",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 47 },
@@ -3385,9 +3385,9 @@ skills["WolfCrossSlashPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wolf_cross_slash",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "active_skill_base_secondary_area_of_effect_radius", 16 },
@@ -3755,9 +3755,9 @@ skills["WyvernDevourPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wyvern_devour",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "base_melee_dash_range", 40 },
@@ -4147,10 +4147,10 @@ skills["EarthquakePlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "base_skill_detonation_time", 4000 },
@@ -4224,9 +4224,9 @@ skills["EarthquakePlayer"] = {
 				},
 			},
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			baseMods = {
 				skill("showAverage", true),
@@ -4359,8 +4359,8 @@ skills["EarthshatterPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "earthshatter_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -4424,10 +4424,10 @@ skills["EarthshatterPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "earthshatter_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -4675,9 +4675,9 @@ skills["EntanglePlayer"] = {
 			damageIncrementalEffectiveness = 0.0082000000402331,
 			statDescriptionScope = "entangle_statset_0",
 			baseFlags = {
-				spell = true,
 				area = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 80 },
@@ -4751,8 +4751,8 @@ skills["EntanglePlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "entangle_statset_1",
 			baseFlags = {
-				spell = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "entangle_apply_vines_every_X_ms", 100 },
@@ -5015,8 +5015,8 @@ skills["ExplosiveGrenadePlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -5398,8 +5398,8 @@ skills["FerociousRoarMetaPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "ferocious_roar",
 			baseFlags = {
-				warcry = true,
 				area = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "bear_warcry_gain_X_centirage_per_enemy_power", 200 },
@@ -5639,8 +5639,8 @@ skills["WyvernFlameBreathPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wyvern_flame_breath",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				duration = true,
 			},
 			constantStats = {
@@ -5778,8 +5778,8 @@ skills["FlashGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "flash_grenade",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -5923,10 +5923,10 @@ skills["ForgeHammerPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "forge_hammer_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "attack_maximum_action_distance_+", 40 },
@@ -5996,10 +5996,10 @@ skills["ForgeHammerPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "forge_hammer_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "attack_maximum_action_distance_+", 40 },
@@ -6132,9 +6132,9 @@ skills["FortifyingCryPlayer"] = {
 			incrementalEffectiveness = 0.47999998927116,
 			statDescriptionScope = "fortifying_cry",
 			baseFlags = {
-				warcry = true,
 				area = true,
 				duration = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -6260,9 +6260,9 @@ skills["FortifyingCryShockwavePlayer"] = {
 			incrementalEffectiveness = 0.27349999547005,
 			statDescriptionScope = "fortifying_cry_shockwave",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 				shieldAttack = true,
 			},
 			constantStats = {
@@ -6396,10 +6396,10 @@ skills["FuriousSlamPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "furious_slam",
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 20 },
@@ -6463,10 +6463,10 @@ skills["FuriousSlamPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "furious_slam",
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "active_skill_hit_damage_stun_multiplier_+%_final", 60 },
@@ -6593,10 +6593,10 @@ skills["BearFuryOfTheMountainPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "bear_fury_of_the_mountain",
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 12000 },
@@ -6727,10 +6727,10 @@ skills["ToxicGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "toxic_grenade_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
-				projectile = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_allowed_queue_time_override_ms", 1000 },
@@ -6809,10 +6809,10 @@ skills["ToxicGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "toxic_grenade_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
-				projectile = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_allowed_queue_time_override_ms", 1000 },
@@ -6895,8 +6895,8 @@ skills["ToxicGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "toxic_grenade_statset_2",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -7035,8 +7035,8 @@ skills["GeminiSurgePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "elemental_surge",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 			},
 			constantStats = {
 				{ "chance_to_be_triggered_by_reload_infusion_%", 100 },
@@ -7099,8 +7099,8 @@ skills["GeminiSurgePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "elemental_surge",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 			},
 			constantStats = {
 				{ "chance_to_be_triggered_by_reload_infusion_%", 100 },
@@ -7226,10 +7226,10 @@ skills["HammerOfTheGodsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "hammer_of_the_gods",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "skill_unscalable_fall_time_ms", 2500 },
@@ -7630,8 +7630,8 @@ skills["HeraldOfBloodPlayer"] = {
 			incrementalEffectiveness = 0.27349999547005,
 			statDescriptionScope = "herald_of_blood",
 			baseFlags = {
-				nonWeaponAttack = true,
 				area = true,
+				nonWeaponAttack = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 15 },
@@ -7768,9 +7768,9 @@ skills["InfernalCryPlayer"] = {
 				},
 			},
 			baseFlags = {
-				warcry = true,
 				area = true,
 				duration = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -8126,8 +8126,8 @@ skills["IronWardNovaPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "warding_steel_nova",
 			baseFlags = {
-				hit = true,
 				area = true,
+				hit = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 60 },
@@ -8259,8 +8259,8 @@ skills["LeapSlamPlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -8851,9 +8851,9 @@ skills["ExplosiveShotPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "explosive_shot",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -9207,9 +9207,9 @@ skills["FragmentationRoundsPlayer"] = {
 				},
 			},
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "projectiles_normal_distribution_height_mean", 3 },
@@ -9898,8 +9898,8 @@ skills["GlacialBoltPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "glacial_bolt",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				duration = true,
 				projectile = true,
 			},
@@ -10176,9 +10176,9 @@ skills["HailstormRoundsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "hailstorm_rounds",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -10860,9 +10860,9 @@ skills["IceShardsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "ice_shards",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			baseMods = {
 				flag("CanCreateHazards"),
@@ -11679,8 +11679,8 @@ skills["PlasmaBlastPlayer"] = {
 			statDescriptionScope = "plasma_blast",
 			baseFlags = {
 				attack = true,
-				projectile = true,
 				channelRelease = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -11757,10 +11757,10 @@ skills["PlasmaBlastPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "plasma_blast",
 			baseFlags = {
-				attack = true,
-				projectile = true,
 				area = true,
+				attack = true,
 				channelRelease = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -12364,9 +12364,9 @@ skills["ShockburstShardsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "shockburst_shards",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "projectiles_normal_distribution_height_mean", 3 },
@@ -12637,9 +12637,9 @@ skills["SiegeCascadePlayer"] = {
 				},
 			},
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -12715,9 +12715,9 @@ skills["SiegeCascadePlayer"] = {
 				},
 			},
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -12973,9 +12973,9 @@ skills["StormblastBoltsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "stormblast_bolts_statset_0",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -13045,9 +13045,9 @@ skills["StormblastBoltsPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "stormblast_bolts_statset_1",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 90 },
@@ -13181,9 +13181,9 @@ skills["LunarAssaultPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "active_skill_base_physical_damage_%_to_convert_to_cold", 80 },
@@ -13304,8 +13304,8 @@ skills["WolfLunarBlessingPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wolf_lunar_blessing",
 			baseFlags = {
-				duration = true,
 				area = true,
+				duration = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 40 },
@@ -13424,8 +13424,8 @@ skills["WolfLunarBlessingBeamAttackPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wolf_lunar_blessing_beam_attack",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 			},
 			constantStats = {
 				{ "wolf_lunar_blessing_beam_attack_delay_ms", 950 },
@@ -13671,8 +13671,8 @@ skills["MagmaSprayPlayer"] = {
 			incrementalEffectiveness = 0.27349999547005,
 			statDescriptionScope = "magma_barrier_explosion",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 				shieldAttack = true,
 			},
@@ -13803,8 +13803,8 @@ skills["MoltenBlastPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "molten_blast_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -14012,10 +14012,10 @@ skills["MoltenCrashPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "molten_crash_statset_0",
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "molten_crash_number_of_additional_fissures_from_rage_consumption", 1 },
@@ -14080,10 +14080,10 @@ skills["MoltenCrashPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "molten_crash_statset_1",
 			baseFlags = {
-				attack = true,
-				melee = true,
 				area = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "molten_crash_number_of_additional_fissures_from_rage_consumption", 1 },
@@ -14211,8 +14211,8 @@ skills["MetaMortarCannonPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
-				totem = true,
 				attack = true,
+				totem = true,
 			},
 			baseMods = {
 				mod("DamageGainAsFire", "BASE", 25, nil, nil, { type = "GlobalEffect", effectType = "Aura" }, { type = "Condition", var = "StrategicEmbankments"}),
@@ -14476,10 +14476,10 @@ skills["OilBarragePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "oil_barrage_statset_0",
 			baseFlags = {
-				attack = true,
-				projectile = true,
 				area = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 21 },
@@ -14558,8 +14558,8 @@ skills["OilBarragePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "oil_barrage_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				duration = true,
 			},
 			constantStats = {
@@ -14627,10 +14627,10 @@ skills["OilBarragePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "oil_barrage_statset_2",
 			baseFlags = {
-				attack = true,
-				projectile = true,
 				area = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 21 },
@@ -14774,10 +14774,10 @@ skills["OilGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "oil_grenade_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
-				projectile = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_allowed_queue_time_override_ms", 1000 },
@@ -14859,10 +14859,10 @@ skills["OilGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "oil_grenade_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
-				projectile = true,
+				attack = true,
 				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "action_allowed_queue_time_override_ms", 1000 },
@@ -15122,11 +15122,11 @@ skills["PerfectStrikePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
-				duration = true,
+				attack = true,
 				channelRelease = true,
+				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "perfect_strike_timing_window_base_ms", 300 },
@@ -15194,11 +15194,11 @@ skills["PerfectStrikePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
-				duration = true,
+				attack = true,
 				channelRelease = true,
+				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "active_skill_base_physical_damage_%_to_convert_to_fire", 40 },
@@ -15328,8 +15328,8 @@ skills["WolfPouncePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wolf_pounce_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -15817,9 +15817,9 @@ skills["BearRampagePlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "bear_rampage",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 22 },
@@ -15946,8 +15946,8 @@ skills["ResonatingShieldPlayer"] = {
 			incrementalEffectiveness = 0.27349999547005,
 			statDescriptionScope = "resonating_shield",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 				shieldAttack = true,
 			},
@@ -16086,9 +16086,9 @@ skills["RollingMagmaPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "rolling_magma",
 			baseFlags = {
+				area = true,
 				attack = true,
 				projectile = true,
-				area = true,
 			},
 			constantStats = {
 				{ "movement_speed_+%_final_while_performing_action", -50 },
@@ -16227,8 +16227,8 @@ skills["RollingSlamPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "rolling_slam",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -16294,8 +16294,8 @@ skills["RollingSlamPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "rolling_slam",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -16363,8 +16363,8 @@ skills["RollingSlamPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "rolling_slam",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -16872,9 +16872,9 @@ skills["SeismicCryPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "seismic_cry",
 			baseFlags = {
-				warcry = true,
-				hit = true,
 				area = true,
+				hit = true,
+				warcry = true,
 			},
 			constantStats = {
 				{ "warcry_empowers_per_X_monster_power", 10 },
@@ -17139,11 +17139,11 @@ skills["ShieldChargePlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
+				channelRelease = true,
 				melee = true,
 				shieldAttack = true,
-				channelRelease = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 24 },
@@ -17230,11 +17230,11 @@ skills["ShieldChargePlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
+				channelRelease = true,
 				melee = true,
 				shieldAttack = true,
-				channelRelease = true,
 			},
 			baseMods = {
 				skill("minChannelTime", 1.3),
@@ -17380,10 +17380,10 @@ skills["ShieldWallPlayer"] = {
 			incrementalEffectiveness = 0.27349999547005,
 			statDescriptionScope = "shield_wall",
 			baseFlags = {
-				attack = true,
-				shieldAttack = true,
-				melee = true,
 				area = true,
+				attack = true,
+				melee = true,
+				shieldAttack = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 6000 },
@@ -17675,10 +17675,10 @@ skills["ShockwaveTotemQuakePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "totem_shockwave_quake",
 			baseFlags = {
-				totem = true,
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
+				totem = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 30 },
@@ -17739,9 +17739,9 @@ skills["ShockwaveTotemQuakePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "totem_shockwave_quake",
 			baseFlags = {
-				totem = true,
-				attack = true,
 				area = true,
+				attack = true,
+				totem = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 30 },
@@ -18459,8 +18459,8 @@ skills["StampedePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "stampede_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -18532,8 +18532,8 @@ skills["StampedePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "stampede_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -18606,8 +18606,8 @@ skills["StampedePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "stampede_statset_2",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -18741,8 +18741,8 @@ skills["SunderPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "new_sunder_statset_0",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				melee = true,
 			},
 			constantStats = {
@@ -18813,8 +18813,8 @@ skills["SunderPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "new_sunder_statset_1",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 			},
 			constantStats = {
 				{ "sunder_shockwave_limit_per_cascade", 7 },
@@ -18959,10 +18959,10 @@ skills["SuperchargedSlamPlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				channelRelease = true,
+				melee = true,
 			},
 			baseMods = {
 				mod("DPS", "MORE", 100, 0, 0, { type = "Multiplier", var = "SuperchargedSlamStage" }),
@@ -19046,10 +19046,10 @@ skills["SuperchargedSlamPlayer"] = {
 				},
 			},
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				channelRelease = true,
+				melee = true,
 			},
 			baseMods = {
 				mod("DPS", "MORE", 100, 0, 0, { type = "Multiplier", var = "SuperchargedSlamStage" }),
@@ -19185,9 +19185,9 @@ skills["ThrashingVinesPlayer"] = {
 			damageIncrementalEffectiveness = 0.0074000000022352,
 			statDescriptionScope = "thrashing_vines",
 			baseFlags = {
-				spell = true,
 				area = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "awakened_forest_spawn_vines_per_X%_cast_time", 50 },
@@ -19575,9 +19575,9 @@ skills["ThunderstormPlayer"] = {
 				},
 			},
 			baseFlags = {
-				spell = true,
 				area = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 23 },
@@ -19840,9 +19840,9 @@ skills["TornadoPlayer"] = {
 			damageIncrementalEffectiveness = 0.010599999688566,
 			statDescriptionScope = "tornado",
 			baseFlags = {
-				spell = true,
 				area = true,
 				duration = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "number_of_tornados_allowed", 1 },
@@ -20037,8 +20037,8 @@ skills["ValakosChargePlayer"] = {
 			damageIncrementalEffectiveness = 0.0082000000402331,
 			statDescriptionScope = "valakos_charge",
 			baseFlags = {
-				spell = true,
 				chaining = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "arc_chain_distance", 40 },
@@ -20172,10 +20172,10 @@ skills["VolcanicFissurePlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "volcanic_fissure",
 			baseFlags = {
-				attack = true,
 				area = true,
-				melee = true,
+				attack = true,
 				duration = true,
+				melee = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 12000 },
@@ -20301,8 +20301,8 @@ skills["VolcanoPlayer"] = {
 			damageIncrementalEffectiveness = 0.008899999782443,
 			statDescriptionScope = "volcano_statset_0",
 			baseFlags = {
-				spell = true,
 				area = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -20395,9 +20395,9 @@ skills["VolcanoPlayer"] = {
 				},
 			},
 			baseFlags = {
-				spell = true,
 				area = true,
 				projectile = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -20548,8 +20548,8 @@ skills["ShockGrenadePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "shock_grenade",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				projectile = true,
 			},
 			constantStats = {
@@ -20933,8 +20933,8 @@ skills["WalkingCalamityMeteorPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "walking_calamity_meteor",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 8 },
@@ -20996,8 +20996,8 @@ skills["WalkingCalamityMeteorPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "walking_calamity_meteor",
 			baseFlags = {
-				attack = true,
 				area = true,
+				attack = true,
 				duration = true,
 			},
 			constantStats = {
@@ -21254,9 +21254,9 @@ skills["WingBlastPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "wing_blast_statset_0",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "generic_knockback_+%_final_at_min_distance", 200 },
@@ -21328,9 +21328,9 @@ skills["WingBlastPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "wing_blast_statset_1",
 			baseFlags = {
+				area = true,
 				attack = true,
 				melee = true,
-				area = true,
 			},
 			constantStats = {
 				{ "action_required_target_facing_angle_tolerance_degrees", 240 },
