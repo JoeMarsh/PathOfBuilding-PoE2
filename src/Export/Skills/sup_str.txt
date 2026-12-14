@@ -901,7 +901,7 @@ statMap = {
 #skillEnd
 
 #skill TriggeredHaemocrystalsPlayer
-#set SupportHaemocrystalsPlayer
+#set TriggeredHaemocrystalsPlayer
 #flags hit area
 #mods
 #skillEnd
