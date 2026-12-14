@@ -219,7 +219,7 @@ local configSettings = {
 	-- Section: Skill-specific options
 	{ section = "Skill Options", col = 2 },
 	{ label = "Adhesive Grenades:", ifSkill = "Adhesive Grenades II" },
-	{ var = "adhesiveGrenagesStationary", type = "count", label = "# of seconds stationary:", ifSkill = "Adhesive Grenades II", tooltip = "The number of seconds grenades have been stationary, which is used to determine the damage bonus from Adhesive Grenades.", apply = function(val, modList, enemyModList)
+	{ var = "adhesiveGrenadesStationary", type = "count", label = "# of seconds stationary:", ifSkill = "Adhesive Grenades II", tooltip = "The number of seconds grenades have been stationary, which is used to determine the damage bonus from Adhesive Grenades.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:GrenadeStationarySeconds", "BASE", val, "Config")
 	end },
 	{ label = "Arcane Cloak:", ifSkill = "Arcane Cloak"},
