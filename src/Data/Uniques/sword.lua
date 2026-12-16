@@ -2,6 +2,40 @@
 
 return {
 -- Weapon: One Handed Sword
+[[
+Benevolence
+Commander Sword
+Implicits: 3
+Grants Skill: Parry
+Grants Skill: Level (1-20) Tear Through Reality
+Rallies for (10-12)% of Weapon Damage
++(10-15)% to Critical Hit Chance
+Adds (73-157) to (271-367) Chaos damage
+(200-300)% increased Magnitude of Ignite inflicted with this weapon
+Chaos Incarnate
+]],[[
+Elysium
+Sickle Sword
+Implicits: 3
+Grants Skill: Parry
+Grants Skill: Level (1-20) Siege of Sands
+25% increased Melee Strike Range with this weapon
+Adds (26-32) to (40-48) Physical Damage
++(200-300) to Accuracy Rating
+(10-15)% increased Attack Speed
+(20-30)% increased Area of Effect
+Gain Sand-Ingrained after using a Skill from Ready Stance
+Breaks (100-150) Armour on Hit
+]],[[
+Greentusk
+Sanctuary Sword
+Implicits: 2
+Grants Skill: Parry
+Parried Debuff lasts for an additional +1 second
+Adds (8-12) to (14-20) Physical Damage
+(10-15)% increased Attack Speed
++(10-20) to Dexterity
+]],
 
 -- Weapon: Thrusting Sword
 

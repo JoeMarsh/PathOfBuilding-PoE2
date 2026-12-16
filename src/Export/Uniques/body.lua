@@ -792,6 +792,14 @@ UniqueReducedLocalAttributeRequirements3
 UniqueLifeRegenerationRate2
 UniqueManaRegeneration31
 UniqueHasSoulEater1
+]],[[
+Sorrowshroud
+Ascetic Garb
+UniqueLocalIncreasedEvasionAndEnergyShield23
+UniqueDexterity35
+UniqueIncreasedCriticalStrikeChanceForAmbushingHits1
+UniqueShadesCannotBeDamagedWhileNoHelmet1
+UniqueShadesDoNotExpire1
 ]],
 -- Body: Armour/Evasion/Energy Shield
 [[

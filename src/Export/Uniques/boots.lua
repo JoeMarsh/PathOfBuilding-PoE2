@@ -63,6 +63,23 @@ Variant: Current
 UniqueLocalIncreasedPhysicalDamageReductionRatingPercent10
 UniqueReducedLocalAttributeRequirements4
 UniqueOverkillDamagePhysical1
+]],[[
+Kaom's Roots
+Monument Greaves
+UniqueMountainsWake1
+UniqueIncreasedLife60
+UniqueCannotBeKnockedBack1
+UniqueCannotBeLightStunned2
+UniqueNoSlowPotency2
+]],[[
+Torchoak Step
+Reefsteel Greaves
+UniqueMovementVelocity16
+UniqueLocalIncreasedPhysicalDamageReductionRatingPercent22
+UniqueFireResist20
+UniqueSummonTotemCastSpeed1
+UniqueTotemReflectFireDamage1
+UniqueTotemsInfernoAura1
 ]],
 -- Boots: Evasion
 [[

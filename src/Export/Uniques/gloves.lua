@@ -81,6 +81,23 @@ UniqueLocalIncreasedPhysicalDamageReductionRatingPercent5
 {variant:3}UniqueStrength47
 {variant:2,3}UniqueStunDamageIncrease2
 UniqueGiantsBlood1
+]],[[
+Caged Mammoth
+Titan Mitts
+UniqueLocalIncreasedPhysicalDamageReductionRatingPercent36
+UniqueAddedPhysicalDamage12
+UniqueJaggedGroundOnAftershockChance1
+UniqueGloryGeneration1
+UniqueSkillDetonationTime1
+UniqueAftershockChance2
+]],[[
+The Celestial Brace
+Destroyer Mitts
+UniqueLocalIncreasedPhysicalDamageReductionRatingPercent29
+UniqueAddedPhysicalDamage11
+UniqueBlockChanceIncrease2
+UniqueGainFortifiedOnBlockWhileShieldRaised1
+UniqueCannotBeArmourBroken1
 ]],
 -- Gloves: Evasion
 [[

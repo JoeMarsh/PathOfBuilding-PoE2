@@ -2,6 +2,31 @@
 
 return {
 -- Weapon: One Handed Sword
+[[
+Benevolence
+Commander Sword
+UniqueGrantsTearThroughReality1
+UniqueLocalCriticalStrikeChance19
+UniqueLocalChaosDamage3
+UniqueHitsWithWeaponIgniteMagnitude1
+UniqueKeeperOfTheFlame1
+]],[[
+Elysium
+Sickle Sword
+UniqueGrantsSiegeOfSands1
+UniqueLocalAddedPhysicalDamage30
+UniqueLocalIncreasedAccuracy9
+UniqueLocalIncreasedAttackSpeed36
+UniqueAreaOfEffect3
+UniqueGainCoatedInSandOnReadiedSkillUse1
+UniqueLocalBreakArmourOnHit2
+]],[[
+Greentusk
+Sanctuary Sword
+UniqueLocalAddedPhysicalDamage35
+UniqueLocalIncreasedAttackSpeed44
+UniqueDexterity51
+]],
 
 -- Weapon: Thrusting Sword
 
