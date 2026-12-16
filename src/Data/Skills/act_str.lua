@@ -5649,6 +5649,9 @@ skills["WyvernFlameBreathPlayer"] = {
 				attack = true, -- Attack type without Spell or NonWeaponAttack
 				duration = true,
 			},
+			baseMods = {
+				flag("CooldownDoesNotLimitSkillSpeed"),
+			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 70 },
 				{ "active_skill_base_secondary_area_of_effect_radius", 20 },

@@ -392,6 +392,7 @@ statMap = {
 #skill WyvernFlameBreathPlayer
 #set WyvernFlameBreathPlayer
 #flags auto duration
+#baseMod flag("CooldownDoesNotLimitSkillSpeed")
 #mods
 #skillEnd
 
