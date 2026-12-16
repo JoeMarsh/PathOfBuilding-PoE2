@@ -529,8 +529,6 @@ function wipeEnv(env, accelerate)
 	if not accelerate.skills then
 		-- Player Active Skills generation
 		wipeTable(env.player.activeSkillList)
-		env.uniqueBeastOrder = nil
-		env.itemWarnings.uniqueBeast = nil
 		env.sourceGemPropertyInfo = { }
 
 		-- Enhances Active Skills with skill ModFlags, KeywordFlags
@@ -586,7 +584,7 @@ local function addBestSupport(supportEffect, appliedSupportList, mode)
 	local add = true
 	for index, otherSupport in ipairs(appliedSupportList) do
 		-- Check if there's another better support already present
-		if supportEffect.grantedEffect == otherSupport.grantedEffect then
+		if supportEffect.grantedEffect.id == otherSupport.grantedEffect.id then
 			add = false
 			if supportEffect.level > otherSupport.level or (supportEffect.level == otherSupport.level and supportEffect.quality > otherSupport.quality) then
 				if mode == "MAIN" then
@@ -996,11 +994,11 @@ function calcs.initEnv(build, mode, override, specEnv)
 		modDB:NewMod("MovementSpeed", "INC", data.characterConstants["movement_velocity_+%_per_10_rampage_stacks"], "Base", { type = "Multiplier", var = "Rampage", limit = data.characterConstants["max_rampage_stacks"] / 20, div = 20 })
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
+		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })
 		modDB:NewMod("ActiveTrapLimit", "BASE", data.characterConstants["base_number_of_traps_allowed"] or data.characterConstants["TrapBaseLimit"] or 0, "Base")
 		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
 		modDB:NewMod("TrapThrowCount", "BASE", 1, "Base")
-		modDB:NewMod("ActiveInfernalHoundLimit", "BASE", 1, "Base")
 		modDB:NewMod("ActiveBrandLimit", "BASE", 3, "Base")
 		modDB:NewMod("EnemyCurseLimit", "BASE", 1, "Base")
 		modDB:NewMod("EnemyMarkLimit", "BASE", 1, "Base")
@@ -1145,7 +1143,6 @@ function calcs.initEnv(build, mode, override, specEnv)
 			nodes = copyTable(env.spec.allocNodes, true)
 		end
 		env.allocNodes = nodes
-		require("Modules.Ascendancy").selectMastery(env)
 		for nodeId, node in pairs(env.allocNodes) do
 			if node.isGrantedPassive and node.isFreeAllocate then
 				env.allocNodes[nodeId] = nil
@@ -1248,10 +1245,6 @@ function calcs.initEnv(build, mode, override, specEnv)
 				item = build.itemsTab.items[env.spec.jewels[slot.nodeId]]
 			else
 				item = build.itemsTab.items[slot.selItemId]
-			end
-			if item and slotName == "Body Armour" and item.rarity ~= "NORMAL" and nodesModsList:Flag(nil, "NormalBodyOnly") then
-				env.itemWarnings.smithBodyArmour = true
-				goto continue
 			end
 			-- Ignore a bow's incompatible wand in transient calculations and stale saved sets.
 			if item and item.type == "Wand" and slotName:match("^Weapon 2") and not weaponFlagState.arcaneArchery then
@@ -1897,10 +1890,6 @@ function calcs.initEnv(build, mode, override, specEnv)
 				for _, skill in ipairs(node.grantedSkills) do
 					local grantedSkill = copyTable(skill)
 					grantedSkill.sourceNode = node
-					if node.id == 15622 and nodesModsList:Flag(nil, "ForgeRunes") then
-						grantedSkill.noReservation = true
-						grantedSkill.forgeRunes = true
-					end
 					t_insert(env.grantedSkillsNodes, grantedSkill)
 				end
 			end
@@ -2057,7 +2046,6 @@ function calcs.initEnv(build, mode, override, specEnv)
 				activeGemInstance.noSupports = grantedSkill.noSupports
 				group.noSupports = grantedSkill.noSupports
 				activeGemInstance.noReservation = grantedSkill.noReservation
-				activeGemInstance.forgeRunes = grantedSkill.forgeRunes
 				activeGemInstance.triggered = grantedSkill.triggered
 				activeGemInstance.triggerChance = grantedSkill.triggerChance
 				group.gemList[1] = activeGemInstance
@@ -2262,6 +2250,12 @@ function calcs.initEnv(build, mode, override, specEnv)
 		local supportLists = { }
 		local groupCfgList = { }
 		local processedSockets = {}
+		-- granted effects normally refer to the global tables in data.skills,
+		-- which means that modifying them will do so permanently until the
+		-- client is restarted. this avoids that by mapping from the original
+		-- table to a modified table.
+		---@type table<table, table>
+		local fromItemReplacements = {}
 		-- Process support gems adding them to applicable support lists
 		for index, group in ipairs(build.skillsTab.socketGroupList) do
 			group.usingSkillSet = build.skillsTab:GetSocketGroupWeaponSet(group)
@@ -2308,8 +2302,13 @@ function calcs.initEnv(build, mode, override, specEnv)
 						if grantedEffect and not grantedEffect.support then
 							grantedEffect = env.data.skills["Support"..value.skillId]
 						end
-						grantedEffect.fromItem = true
 						if grantedEffect then
+							if not fromItemReplacements[grantedEffect] then
+								local taggedGrantedEffect = copyTable(grantedEffect, true)
+								taggedGrantedEffect.fromItem = true
+								fromItemReplacements[grantedEffect] = taggedGrantedEffect
+							end
+							grantedEffect = fromItemReplacements[grantedEffect]
 							for _, targetList in ipairs(targetListList) do
 								t_insert(targetList, {
 									grantedEffect = grantedEffect,
