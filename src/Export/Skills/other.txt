@@ -2448,6 +2448,7 @@ statMap = {
 #mods
 #skillEnd
 
+#minionList DemonMagus
 #skill DemonMagusPlayer
 #set DemonMagusPlayer
 #flags auto

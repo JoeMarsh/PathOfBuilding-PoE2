@@ -36834,6 +36834,9 @@ skills["DemonMagusPlayer"] = {
 	baseTypeName = "Summon Demon Magus",
 	icon = "Art/2DArt/SkillIcons/SpellcastingMinionSupport.dds",
 	fromTree = true, -- granted by AscendancyWitch1Notable7
+	minionList = {
+		"DemonMagus",
+	},
 	color = 4,
 	description = "Summon a Reviving Demon Magus which casts socketed Spells.",
 	skillTypes = { [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Meta] = true, [SkillType.Persistent] = true, [SkillType.Singlular] = true, [SkillType.Companion] = true, [SkillType.CreatesCompanion] = true, [SkillType.CreatesDemonMinion] = true, [SkillType.AttackInPlace] = true, },
