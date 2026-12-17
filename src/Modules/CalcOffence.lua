@@ -2476,6 +2476,7 @@ function calcs.offence(env, actor, activeSkill)
 		local base = activeSkill.skillModList:Sum("BASE", skillCfg, "DetonationTime")
 		local inc, more = calcLib.mods(skillModList, skillCfg, "DetonationTime")
 		output.DetonationTime = base * inc * more
+		output.DetonationLimit = skillData.detonationLimit
 		if breakdown then
 			breakdown.DetonationTime = { }
 			breakdown.multiChain(breakdown.DetonationTime, {

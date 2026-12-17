@@ -1010,6 +1010,9 @@ return function(mod, flag, skill)
 ["toxic_pustule_max_additional_burst_base_radius_+"] = {
 	skill("pustuleMaxRadiusBonus", nil),
 },
+["base_number_of_earthquakes_allowed"] = {
+	skill("detonationLimit", nil),
+},
 ["base_skill_detonation_time"] = {
 	mod("DetonationTime", "BASE", nil),
 	div = 1000,
