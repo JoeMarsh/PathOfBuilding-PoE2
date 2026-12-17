@@ -7,6 +7,24 @@ return function(mod, flag, skill)
 	return {
 --
 -- Ascendancy buffs use the granted skill's level and quality.
+["skill_grants_%_of_physical_hit_damage_you_deal_causes_additional_blood_loss"] = {
+	mod("PhysicalHitBloodLoss", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
+},
+["skill_grants_leech_life_equal_to_%_blood_loss_consumed"] = {
+	mod("ConsumedBloodLossLifeLeech", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
+},
+["skill_grants_leech_%_blood_loss_of_target_on_kill"] = {
+	mod("KilledBloodLossLifeLeech", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
+},
+["sword_dash_consume_%_of_blood_loss"] = {
+	skill("bloodLossConsumed", nil),
+},
+["sword_dash_%_consumed_blood_loss_to_deal_as_life_loss"] = {
+	skill("bloodLossAsLifeLoss", nil),
+},
+["sword_dash_blood_loss_percent_of_max_life_consumed_to_apply_1_sec_life_loss"] = {
+	skill("bloodLossRateLimit", nil),
+},
 ["skill_buff_grants_spell_damage_+%_final"] = {
 	mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff", applyMinions = true }),
 },

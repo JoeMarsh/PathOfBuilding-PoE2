@@ -1879,6 +1879,14 @@ function calcs.offence(env, actor, activeSkill)
 	if skillData.impaleApplicationsPerHit and not skillModList:Flag(skillCfg, "CannotImpale") then
 		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
 	end
+	-- Blood Loss is stored on the enemy. Neither a killing blow nor a
+	-- separate consuming hit can be inferred from sustained attack DPS.
+	if skillFlags.hit and not skillFlags.fakeHit then
+		output.PhysicalHitBloodLoss = skillModList:Sum("BASE", skillCfg, "PhysicalHitBloodLoss")
+		output.BloodLossConsumed = skillData.bloodLossConsumed
+		output.BloodLossAsLifeLoss = skillData.bloodLossAsLifeLoss
+		output.BloodLossRateLimit = skillData.bloodLossRateLimit
+	end
 	if not skillModList:Flag(skillCfg, "CannotInflictDecay") then
 		local decayOnHit = skillModList:Sum("BASE", skillCfg, "DecayOnHit")
 		if decayOnHit > 0 then
@@ -5518,6 +5526,13 @@ function calcs.offence(env, actor, activeSkill)
 		output[res .. "LeechAmountTotal"] = hitOverTimeAmount + hitInstantPerHit
 		output[res .. "LeechRateTotal"] = hitInstantRate + hitOverTimeRate
 		output[res .. "LeechAmountPerHit"] = hitInstantPerHit + hitAvgScaled * (1 - instantProp) * recoveryRateMod
+		if res == "Life" and (output.PhysicalHitBloodLoss or 0) > 0
+			and not skillModList:Flag(skillCfg, "CannotLeechLife", "CannotGainLife", "UnaffectedByNonInstantLifeLeech")
+			and not enemyDB:Flag(nil, "CannotLeechLifeFromSelf") then
+			local leechMod = amountMod * enemyLeechResMod * (instantProp + (1 - instantProp) * recoveryRateMod)
+			output.ConsumedBloodLossLifeLeech = skillModList:Sum("BASE", skillCfg, "ConsumedBloodLossLifeLeech") * leechMod
+			output.KilledBloodLossLifeLeech = skillModList:Sum("BASE", skillCfg, "KilledBloodLossLifeLeech") * leechMod
+		end
 
 		if leechBreakdownData then
 			leechBreakdownData[res] = {
