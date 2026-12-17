@@ -3351,6 +3351,12 @@ return function(mod, flag, skill)
 ["spell_cast_time_added_to_cooldown_if_triggered"] = {
 	flag("SpellCastTimeAddedToCooldownIfTriggered"),
 },
+["support_rageforged_consumes_X_rage_to_enrage_skill_use"] = {
+	skill("rageforgedCost", nil),
+},
+["rage_skip_consume_chance_%"] = {
+	mod("RageSkipChance", "BASE", nil),
+},
 ["gain_x_rage_on_attack_hit"] = {
 	mod("RageOnHit", "BASE", nil, ModFlag.Attack),
 	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" } ),

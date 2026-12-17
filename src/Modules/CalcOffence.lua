@@ -1879,6 +1879,12 @@ function calcs.offence(env, actor, activeSkill)
 	if skillData.impaleApplicationsPerHit and not skillModList:Flag(skillCfg, "CannotImpale") then
 		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
 	end
+	-- Rageforged is optional. Its threshold is separate from mandatory
+	-- resource costs, which prevent use when the cost cannot be paid.
+	if skillData.rageforgedCost then
+		output.RageforgedCost = skillData.rageforgedCost
+		output.RageSkipChance = m_min(100, skillModList:Sum("BASE", skillCfg, "RageSkipChance"))
+	end
 	-- The hit gain interval applies across skills and targets. Report the
 	-- amount per qualifying event, without granting a stack per projectile.
 	if not activeSkill.skillTypes[SkillType.UsedByProxy] and not skillFlags.minion then
