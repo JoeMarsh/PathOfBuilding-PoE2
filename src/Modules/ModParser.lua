@@ -2880,11 +2880,11 @@ local specialModList = {
 	["gain %d+ rage on hit with attacks, no more than once every [%d%.]+ seconds"] = {
 		flag("Condition:CanGainRage"),
 	},
-	["gain (%d+) rage on attack hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, ModFlag.Attack) } end,
+	["gain (%d+) rage on attack hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, { type = "SkillType", skillType = SkillType.Attack }) } end,
 	["gain %d+ rage on hit with axes or swords"] = {
 		flag("Condition:CanGainRage"),
 	},
-	["gain (%d+) rage on melee hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, 0, 0, { type = "SkillType", skillType = SkillType.Melee }) } end,
+	["gain (%d+) rage on melee hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, { type = "SkillType", skillType = SkillType.Melee }) } end,
 	["gain %d+ rage on melee weapon hit"] = {
 		flag("Condition:CanGainRage"),
 	},
