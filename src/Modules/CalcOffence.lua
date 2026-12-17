@@ -674,6 +674,36 @@ local function calcPooledDualWieldLeech(mhOutput, ohOutput, res, mhInstances, oh
 	return pooledAmount
 end
 
+-- Damage-based break uses the supported hit after mitigation, before hit chance
+-- and excluding damage over time. Preserve the separate crit ranges for callers.
+local function calcArmourBreak(output, skillModList, cfg)
+	if skillModList:Flag(cfg, "CannotArmourBreak") then
+		output.ArmourBreakPerHit = 0
+		return
+	end
+	local flat = skillModList:Sum("BASE", cfg, "ArmourBreakPerHit")
+	local all = skillModList:Sum("BASE", cfg, "DamageAsArmourBreak")
+	local scale = calcLib.mod(skillModList, cfg, "ArmourBreakPerHit")
+	local crit = output.CritChance / 100
+	local average = flat
+	for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
+		output["ArmourBreak"..suffix] = flat
+	end
+	for _, damageType in ipairs(dmgTypeList) do
+		local portion = (all + skillModList:Sum("BASE", cfg, damageType.."DamageAsArmourBreak")) / 100
+		if portion > 0 then
+			average = average + portion * ((output[damageType.."HitAverage"] or 0) * (1 - crit) + (output[damageType.."CritAverage"] or 0) * crit)
+			for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
+				output["ArmourBreak"..suffix] = output["ArmourBreak"..suffix] + portion * (output[damageType..suffix] or 0)
+			end
+		end
+	end
+	for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
+		output["ArmourBreak"..suffix] = output["ArmourBreak"..suffix] * scale
+	end
+	output.ArmourBreakPerHit = average * scale
+end
+
 -- Performs all offensive calculations
 ---@param env Env
 ---@param actor Actor
@@ -709,8 +739,11 @@ function calcs.offence(env, actor, activeSkill)
 	skillFlags.impaleExtract = false
 	output.ImpaleSourceMagnitude = env.impaleStoredDamage or 0
 
-	-- Calculate armour break
-	output.ArmourBreakPerHit = calcLib.val(skillModList, "ArmourBreakPerHit", skillCfg)
+	-- A Sundered Armour application refreshes a full break rather than spending it.
+	output.RefreshesArmourBreak = (skillData.sunderedArmourMagnitude or 0) > 0
+	output.ConsumesArmourBreak = activeSkill.skillTypes[SkillType.ConsumesFullyBrokenArmour] and not output.RefreshesArmourBreak
+	output.BreaksBelowZero = modDB:GetCondition("CanArmourBreakBelowZero", skillCfg, nil)
+	output.ArmourBreakDuration = 15 * calcLib.mod(skillModList, skillCfg, "ArmourBreakDuration")
 
 	local function getSkillNameFromFlag(skillModList, flag)
 		local sourceMod = skillModList:Tabulate("FLAG", nil, flag)
@@ -5104,6 +5137,8 @@ function calcs.offence(env, actor, activeSkill)
 		output.EnemyManaRegen = enemyDB:Sum("INC", cfg, "ManaRegen")
 		output.EnemyEnergyShieldRegen = enemyDB:Sum("INC", cfg, "EnergyShieldRegen")
 
+		calcArmourBreak(output, skillModList, cfg)
+
 		-- Calculate average damage and final DPS
 		output.AverageHit = totalHitAvg * (1 - output.CritChance / 100) + totalCritAvg * output.CritChance / 100
 		-- Fake hit damage is only used for Ailments
@@ -5277,6 +5312,9 @@ function calcs.offence(env, actor, activeSkill)
 		combineStat("CritMultiplier", "AVERAGE")
 		combineStat("CritBifurcates", "AVERAGE")
 		combineStat("AverageDamage", "DPS")
+		for _, suffix in ipairs({ "PerHit", "Min", "Max", "CritMin", "CritMax" }) do
+			combineStat("ArmourBreak"..suffix, skillData.combinesHitsWhenDualWielding and "ADD" or "AVERAGE")
+		end
 		combineStat("PvpAverageDamage", "DPS")
 		combineStat("DpsMultiplier", "DPS")
 		combineStat("TotalDPS", "DPS")

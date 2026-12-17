@@ -3392,15 +3392,18 @@ return function(mod, flag, skill)
 	flag("Condition:CanInflictFaerieFire", { type = "GlobalEffect", effectType = "Buff", effectName = "FaerieFire" }),
 },
 ["armour_break_physical_damage_%_dealt_as_armour_break"] = {
+	mod("PhysicalDamageAsArmourBreak", "BASE", nil),
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
 },
 ["chaos_damage_%_dealt_as_armour_break"] = {
+	mod("ChaosDamageAsArmourBreak", "BASE", nil),
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
 },
 ["crushed_target_%_physical_damage_taken_as_armour_break"] = {
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }, { type = "ActorCondition", actor = "enemy", var = "Crushed" }),
 },
 ["armour_break_fire_damage_%_dealt_as_armour_break"] = {
+	mod("FireDamageAsArmourBreak", "BASE", nil),
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
 },
 ["support_increased_armour_break_armour_break_amount_+%_final"] = {

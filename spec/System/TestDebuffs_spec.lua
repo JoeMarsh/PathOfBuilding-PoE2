@@ -7,6 +7,16 @@ describe("TestAilments", function()
 		-- newBuild() takes care of resetting everything in setup()
 	end)
 
+	it("breaks armour from the linked chaos hit before accuracy", function()
+		build.skillsTab:PasteSocketGroup("skillId:WeaponGrantedChaosboltPlayer Chaos Bolt 20/0  1\nUul-Netol's Embrace 1/0  1\n")
+		runCallback("OnFrame")
+		local output = build.calcsTab.mainOutput
+		local crit = output.CritChance / 100
+		local chaos = output.ChaosHitAverage * (1 - crit) + output.ChaosCritAverage * crit
+		assert.is_true(chaos > 0)
+		assert.are.equals(round(chaos * 0.05, 3), round(output.ArmourBreakPerHit, 3))
+	end)
+
 	it("counts only the strongest gas cloud alongside regular poison", function()
 		build.itemsTab:CreateDisplayItemFromRaw("New Item\nWarmonger Bow")
 		build.itemsTab:AddDisplayItem()
