@@ -1878,11 +1878,9 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	if skillModList:Flag(skillCfg, "CanCreateHazards") then
-		output.HazardRearmChance = m_min(skillModList:Sum("BASE", skillCfg, "HazardRearmChance"), 100)
+		-- Surpassing chance grants one additional activation per full 100%.
+		output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
 		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
-		if breakdown then
-			output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
-		end
 	end
 	if activeSkill.skillTypes[SkillType.Link] then
 		output.LinkEffectMod = calcLib.mod(skillModList, skillCfg, "LinkEffect", "BuffEffect")
