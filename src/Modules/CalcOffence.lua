@@ -1656,7 +1656,7 @@ function calcs.offence(env, actor, activeSkill)
 		if skillData.vortexCopyDamage then
 			-- The copied hit depends on the incoming projectile, not the skill that creates the vortex.
 			output.VortexCopies = output.ProjectileCount
-			output.VortexMaxHits = skillData.vortexMaxHits
+			output.VortexMaxHits = skillData.vortexMaxHits + skillModList:Sum("BASE", skillCfg, "AdditionalObjectHits")
 			output.VortexLimit = skillModList:Sum("BASE", skillCfg, "VortexLimit")
 			output.VortexCooldown = skillData.vortexCooldown
 			output.VortexCopyDamageMultiplier = 1 + skillData.vortexCopyDamage / 100
@@ -1854,7 +1854,16 @@ function calcs.offence(env, actor, activeSkill)
 			end
 		end
 	end
-	if skillData.impaleApplicationsPerHit then
+	if skillData.bladeHits then
+		-- One orbit per second is one opportunity per second to hit a stationary target.
+		-- Neither target contact nor a supply of Impales is guaranteed.
+		output.BladeHits = skillData.bladeHits + skillModList:Sum("BASE", skillCfg, "AdditionalObjectHits")
+		output.BladeLimit = skillData.bladeLimit
+		output.BladeHitRate = skillData.bladeHitRate
+		output.BladeDurabilityCostNormal = skillData.bladeDurabilityCostNormal
+		output.BladeDamagePerAdditionalImpale = skillData.bladeDamagePerAdditionalImpale
+	end
+	if skillData.impaleApplicationsPerHit and not skillModList:Flag(skillCfg, "CannotImpale") then
 		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
 	end
 	if not skillModList:Flag(skillCfg, "CannotInflictDecay") then
@@ -4602,7 +4611,7 @@ function calcs.offence(env, actor, activeSkill)
 						local impaleCfg = copyTable(cfg, true)
 						impaleCfg.overrideCond = copyTable(cfg.overrideCond or {}, true)
 						impaleCfg.overrideCond.CriticalStrike = pass == 1
-						local impaleChance = m_min(m_max(skillModList:Sum("BASE", impaleCfg, "ImpaleChance"), 0), 100) / 100
+						local impaleChance = skillModList:Flag(impaleCfg, "CannotImpale") and 0 or m_min(m_max(skillModList:Sum("BASE", impaleCfg, "ImpaleChance"), 0), 100) / 100
 						if checkImpaleSource and impaleChance > 0 then
 							-- Average only hits that land and inflict Impale, including each hand's accuracy.
 							local weight = impaleChance * (output.HitChance or 100) / 100 * (pass == 1 and output.CritChance / 100 or (1 - output.CritChance / 100))

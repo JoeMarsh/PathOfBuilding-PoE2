@@ -2548,6 +2548,31 @@ return function(mod, flag, skill)
 ["impale_debuff_effect_+%"] = {
 	mod("ImpaleEffect", "INC", nil)
 },
+["support_number_of_additional_uses_before_expiry"] = {
+	mod("AdditionalObjectHits", "BASE", nil),
+},
+["blade_vortex_number_of_segments"] = {
+	skill("bladeLimit", nil),
+},
+["blade_vortex_maximum_number_of_hits_per_blade"] = {
+	skill("bladeHits", nil),
+},
+["blade_vortex_blade_rotation_degrees_per_second"] = {
+	skill("bladeHitRate", nil),
+	div = 360,
+},
+["blade_vortex_blade_hits_vs_normal_and_magic_monsters_use_+%_durability"] = {
+	skill("bladeDurabilityCostNormal", nil),
+	div = 100,
+	base = 1,
+},
+["blade_vortex_damage_+%_final_per_additional_impale_extracted"] = {
+	skill("bladeDamagePerAdditionalImpale", nil),
+	div = 100,
+},
+["cannot_impale"] = {
+	flag("CannotImpale"),
+},
 ["inflict_impale_X_times_on_hit"] = {
 	-- This counts applications per hit. Each such hit is guaranteed to Impale.
 	{ mod("ImpaleChance", "BASE", nil), value = 100 },
