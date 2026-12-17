@@ -147,6 +147,17 @@ return function(mod, flag, skill)
 	div = 60,
 },
 -- Decay (1.0)
+["skill_grants_apply_X_decay_on_hit_with_non_herald_attacks"] = {
+	skill("grantDecayOnAttackHit", nil),
+},
+["cannot_inflict_decay"] = {
+	flag("CannotInflictDecay"),
+},
+["skill_deal_X_chaos_damage_per_decay_consumed"] = {
+	skill("showAverage", true),
+	skill("ChaosMin", nil, { type = "Multiplier", var = "DecayConsumed" }),
+	skill("ChaosMax", nil, { type = "Multiplier", var = "DecayConsumed" }),
+},
 ["base_decay_to_inflict_per_minute"] = {
 	skill("decayPerSecond", nil),
 	div = 60,

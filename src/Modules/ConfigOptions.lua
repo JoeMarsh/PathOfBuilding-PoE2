@@ -1799,6 +1799,9 @@ Huge sets the radius to 11.
 	{ var = "multiplierPoisonOnEnemy", type = "count", label = "# of Poisons on enemy (if not average):", ifFlag = "PoisonCanStack", implyCond = "Poisoned", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Multiplier:PoisonStacks", "BASE", val, "Config", { type = "Condition", var = "Effective" })
 	end },
+	{ var = "decayConsumed", type = "count", label = "Decay consumed per explosion:", ifSkill = "Herald of Chayula", tooltip = "Amount of Decay on one enemy when the explosion is triggered.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DecayConsumed", "BASE", m_max(val, 0), "Config")
+	end },
 	{ var = "decayInflictedPerSecond", type = "count", label = "Additional Decay inflicted per second:", ifFlag = "DecayInteraction", tooltip = "Decay inflicted on the enemy per second by sources Path of Building does not calculate,\nsuch as Herald of Chayula or allies.\nThis is added to the Decay inflicted by your skills when working out how long the enemy has Decay.", apply = function(val, modList, enemyModList)
 		modList:NewMod("DecayInflictedPerSecond", "BASE", val, "Config")
 	end },

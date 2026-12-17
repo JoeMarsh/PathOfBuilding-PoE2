@@ -241,7 +241,7 @@ local legacies = {
 
 -- Decay is a non-damaging debuff inflicted by some Chaos skills. Other skills remove it from the target
 -- to deal extra damage for as long as there is Decay left to remove.
-local decayDataKeys = { decayPerSecond = true, decayRemovedPerSecond = true }
+local decayDataKeys = { decayPerSecond = true, decayRemovedPerSecond = true, grantDecayOnAttackHit = true }
 
 local function statSetHasDecayStat(statSet)
 	local function isDecayStat(stat)
@@ -268,7 +268,7 @@ end
 -- Returns the skill data of the stat set that inflicts or removes Decay, even if another stat set is selected
 local function getDecaySkillData(env, activeSkill)
 	local skillData = activeSkill.skillData
-	if skillData.decayPerSecond or skillData.decayRemovedPerSecond then
+	if skillData.decayPerSecond or skillData.decayRemovedPerSecond or (skillData.grantDecayOnAttackHit or 0) > 0 then
 		return skillData
 	end
 	local activeEffect = activeSkill.activeEffect
@@ -303,9 +303,17 @@ local function doDecay(env)
 	local output = env.player.output
 	local breakdown = env.player.breakdown
 	local inflictedBySkill, removedBySkill, skillOrder = { }, { }, { }
+	local decayOnHit, decaySource = 0
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
 		local skillData = getDecaySkillData(env, activeSkill)
-		if skillData then
+		if skillData and skillData.grantDecayOnAttackHit and env.mode_buffs then
+			-- A successful attack applies a discrete amount, independent of continuous Decay sources.
+			local amount = skillData.grantDecayOnAttackHit * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
+			if amount > decayOnHit then
+				decayOnHit, decaySource = amount, activeSkill.activeEffect.grantedEffect.name
+			end
+		end
+		if skillData and (skillData.decayPerSecond or skillData.decayRemovedPerSecond) then
 			local id = activeSkill.activeEffect.grantedEffect.id
 			local inflicted = (skillData.decayPerSecond or 0) * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
 			local removed = skillData.decayRemovedPerSecond or 0
@@ -317,6 +325,9 @@ local function doDecay(env)
 			inflictedBySkill[id] = m_max(inflictedBySkill[id] or 0, inflicted)
 			removedBySkill[id] = m_max(removedBySkill[id] or 0, removed)
 		end
+	end
+	if decayOnHit > 0 then
+		modDB:NewMod("DecayOnHit", "BASE", decayOnHit, decaySource, 0, 0, { type = "SkillType", skillType = SkillType.Attack }, { type = "SkillType", skillType = SkillType.Herald, neg = true })
 	end
 	local extraInflicted = modDB:Sum("BASE", nil, "DecayInflictedPerSecond")
 	local totalInflicted, totalRemoved = extraInflicted, 0

@@ -1854,6 +1854,13 @@ function calcs.offence(env, actor, activeSkill)
 			end
 		end
 	end
+	if not skillModList:Flag(skillCfg, "CannotInflictDecay") then
+		local decayOnHit = skillModList:Sum("BASE", skillCfg, "DecayOnHit")
+		if decayOnHit > 0 then
+			output.DecayOnHit = decayOnHit
+		end
+	end
+
 	if skillModList:Flag(skillCfg, "CanCreateHazards") then
 		output.HazardRearmChance = m_min(skillModList:Sum("BASE", skillCfg, "HazardRearmChance"), 100)
 		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
