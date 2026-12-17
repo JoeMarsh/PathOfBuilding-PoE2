@@ -969,9 +969,18 @@ function calcs.offence(env, actor, activeSkill)
 	end
 	if skillModList:Flag(skillCfg, "SpectralImpale") then
 		local stored = skillModList:Sum("BASE", skillCfg, "Multiplier:StoredImpale")
+		local taken = calcLib.mod(enemyDB, { flags = ModFlag.Hit }, "DamageTaken", "ChaosDamageTaken")
+		local multiplier = (1 - calcResistForType("Chaos", skillCfg) / 100) * taken
+		-- An extracting attack needs a separate producer. Expose capacity and
+		-- mitigation per stored point without assuming a supply of Impales.
+		if skillFlags.attack and not skillFlags.fakeHit and not skillModList:Flag(skillCfg, "CannotExtractImpale")
+			and (skillModList:Flag(skillCfg, "CannotImpale") or not skillModList:HasMod("BASE", skillCfg, "ImpaleChance")) then
+			output.ImpaleExtractionsPerHit = 1 + m_max(skillModList:Sum("BASE", skillCfg, "SurpassingImpaleExtractionChance"), 0) / 100
+			output.SpectralImpaleHitMultiplier = multiplier
+			output.SpectralImpaleAreaMultiplier = multiplier * data.gameConstants.SpectralImpaleAoEDamagePercentage
+		end
 		if stored > 0 then
-			local taken = calcLib.mod(enemyDB, { flags = ModFlag.Hit }, "DamageTaken", "ChaosDamageTaken")
-			output.AscSpectralHit = stored * (1 - calcResistForType("Chaos", skillCfg) / 100) * taken
+			output.AscSpectralHit = stored * multiplier
 			output.AscSpectralArea = output.AscSpectralHit * data.gameConstants.SpectralImpaleAoEDamagePercentage
 		end
 	end
@@ -4544,7 +4553,7 @@ function calcs.offence(env, actor, activeSkill)
 		output.ImpaleAddedDamage = 0
 		output.ImpalesPerHit = 0
 		-- The source selector reads each skill's cached MAIN result, even before a source is selected.
-		local checkImpaleSource = env.impaleSourceOnly or (env.mode == "MAIN" and actor == env.player and skillModList:HasMod("BASE", cfg, "ImpaleChance"))
+		local checkImpaleSource = env.impaleSourceOnly or ((env.mode == "MAIN" or skillData.impaleApplicationsPerHit) and actor == env.player and skillModList:HasMod("BASE", cfg, "ImpaleChance"))
 		local checkImpaleExtraction = (env.impaleStoredDamage or 0) > 0 and actor == env.player and skillFlags.attack
 
 		for pass = 1, 2 do
