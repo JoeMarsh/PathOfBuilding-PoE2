@@ -540,6 +540,13 @@ return function(mod, flag, skill)
 ["hazard_rearm_surpassing_%_chance"] = {
 	mod("HazardRearmChance", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Hazard }),
 },
+["support_delayed_reaction_base_hazard_duration_override"] = {
+	skill("hazardBaseDuration", nil),
+	div = 1000,
+},
+["hazards_trigger_at_end_of_duration_instead"] = {
+	skill("hazardExpiryTrigger", true),
+},
 ["movement_speed_+%_final_while_performing_action"] = {
 	mod("SkillMovementSpeed", "MORE", nil),
 },

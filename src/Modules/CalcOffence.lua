@@ -1890,6 +1890,17 @@ function calcs.offence(env, actor, activeSkill)
 		-- Surpassing chance grants one additional activation per full 100%.
 		output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
 		output.HazardRearmTime = skillModList:Override(skillCfg, "TrapRearmTime")
+		if skillData.hazardExpiryTrigger and skillData.hazardBaseDuration then
+			-- Delayed Reaction permits an immediate trigger and one at expiry.
+			-- Only hazards without an existing duration receive its base duration.
+			local durationBase = (skillData.duration or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "PrimaryDuration")
+			if durationBase <= 0 then
+				durationBase = skillData.hazardBaseDuration
+			end
+			output.HazardDuration = durationBase * calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration")
+			local canRearm = not output.HazardRearmTime or output.HazardRearmTime <= output.HazardDuration
+			output.HazardRearmChance = canRearm and m_min(output.HazardRearmChance, 100) or 0
+		end
 		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
 	end
 	if activeSkill.skillTypes[SkillType.Link] then
