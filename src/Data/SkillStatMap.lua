@@ -179,6 +179,9 @@ return function(mod, flag, skill)
 ["critical_ailment_dot_multiplier_+"] = {
 	mod("DotMultiplier", "BASE", nil, 0, 0, {type = "Condition", var = "CriticalStrike"})
 },
+["skill_is_triggered_when_your_hazard_triggers"] = {
+	skill("triggerOnHazard", true),
+},
 ["base_skill_show_average_damage_instead_of_dps"] = {
 	skill("showAverage", true),
 },

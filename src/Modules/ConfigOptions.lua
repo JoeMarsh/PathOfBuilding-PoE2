@@ -358,6 +358,7 @@ local configSettings = {
 	{ var = "cycloneChilledGround", type = "check", label = "Over ^x3F6DB3Chilled^7 Ground?", ifSkill = { "Cyclone", "Arctic Cyclone" }, tooltip = "Cyclone gains damage as ^x3F6DB3Cold^7 while over Chilled Ground.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:ChilledGroundBoostChance", "BASE", 100, "Config")
 	end },
+	{ var = "hazardTriggersPerSecond", type = "float", label = "Hazard activations per second:", ifSkill = "Dart Traps", tooltip = "Sustained activations of your Hazards, including rearms. Stored uses allow short bursts above the cooldown limit." },
 	{ label = "Dark Pact:", ifSkill = "Dark Pact" },
 	{ var = "darkPactSkeletonLife", type = "count", label = "Skeleton ^xE05030Life:", ifSkill = "Dark Pact", tooltip = "Sets the maximum ^xE05030Life ^7of the Skeleton that is being targeted.", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "skeletonLife", value = val }, "Config", { type = "SkillName", skillName = "Dark Pact" })

@@ -2034,6 +2034,19 @@ function calcs.offence(env, actor, activeSkill)
 		local averageCooldown = cooldownMode == "AVERAGE" and noCooldownChance > 0
 		output.Cooldown = cooldown
 		output.EffectiveCooldown = averageCooldown and effectiveCooldown or cooldown
+		if skillData.triggerOnHazard and (env.configInput.hazardTriggersPerSecond or 0) > 0 then
+			local activations = env.configInput.hazardTriggersPerSecond
+			-- Stored uses affect bursts but do not change the sustained recovery rate.
+			output.SkillTriggerRate = m_min(activations, 1 / output.EffectiveCooldown)
+			skillData.triggered = true
+			skillData.triggerRate = output.SkillTriggerRate
+			if breakdown then
+				breakdown.SkillTriggerRate = {
+					s_format("%.2f ^8(hazard activations per second)", activations),
+					s_format("= %.2f ^8(triggers per second after cooldown)", output.SkillTriggerRate),
+				}
+			end
+		end
 
 		if breakdown then
 			breakdown.Cooldown = {
@@ -5964,7 +5977,7 @@ function calcs.offence(env, actor, activeSkill)
 			local baseMaxVal = calcAilmentDamage(ailment, 100, hitMax, critMax, true) * ailmentPercentBase
 			local baseVal = calcAilmentDamage(ailment, ailmentCritChance, hitAvg, critAvg) * ailmentPercentBase
 
-			if baseVal > 0 then
+			if baseVal > 0 and not (skillData.triggerOnHazard and output.Speed == 0) then
 				skillFlags[ailment:lower()] = true
 				local effMult = 1
 				if env.mode_effective then
