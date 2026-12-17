@@ -2125,6 +2125,20 @@ return function(mod, flag, skill)
 },
 ["base_modifiers_to_projectile_count_do_not_apply"] = {
 	flag("NoAdditionalProjectiles"),
+	skill("fixedProjectileCount", true),
+},
+["base_number_of_tornado_shots_allowed"] = {
+	mod("VortexLimit", "BASE", nil),
+},
+["tornado_shot_number_of_hits_allowed"] = {
+	skill("vortexMaxHits", nil),
+},
+["tornado_shot_projectile_damage_+%_final"] = {
+	skill("vortexCopyDamage", nil),
+},
+["active_skill_fire_tornado_cooldown_ms"] = {
+	skill("vortexCooldown", nil),
+	div = 1000,
 },
 ["base_number_of_arrows"] = {
 	mod("ProjectileCount", "BASE", nil, 0, KeywordFlag.Arrow),
@@ -2135,6 +2149,7 @@ return function(mod, flag, skill)
 },
 ["base_number_of_projectiles"] = {
 	mod("ProjectileCount", "BASE", nil),
+	skill("extraBaseProjectiles", nil),
 	base = -1,
 },
 ["number_of_additional_projectiles"] = {
