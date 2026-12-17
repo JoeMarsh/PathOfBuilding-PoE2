@@ -1054,6 +1054,7 @@ local function doActorMisc(env, actor)
 			output.RageEffect = modDB:Override(nil, "RageEffect") or m_floor(stacks * calcLib.mod(modDB, nil, "RageEffect"))
 			modDB:NewMod("Multiplier:RageEffect", "BASE", output.RageEffect, "Base")
 			output.Rage = stacks
+			output.MinimumRage = minStacks
 			output.MaximumRage = maxStacks
 			modDB:NewMod("Multiplier:Rage", "BASE", output.Rage, "Base")
 			if modDB:Flag(nil, "Condition:RageSpellDamage") then
@@ -1064,8 +1065,8 @@ local function doActorMisc(env, actor)
 			if stacks == maxStacks then
 				modDB:NewMod("Condition:HaveMaximumRage", "FLAG", true, "")
 			end
-			output.InherentRageLossDelay = 2 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
-			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and 10 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
+			output.InherentRageLossDelay = data.gameConstants.BaseRageLossDelayMs / 1000 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
+			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and data.gameConstants.BaseRageLossPerMinute / 60 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
 		end
 		if (env.configInput.multiplierManaBurnStacks or 0) > 0 then
 			local maxManaBurn = modDB:Sum("BASE", nil, "MaxManaBurnStacks")
