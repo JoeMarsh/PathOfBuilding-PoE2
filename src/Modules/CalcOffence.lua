@@ -752,6 +752,15 @@ function calcs.offence(env, actor, activeSkill)
 		return dataSkill and dataSkill.name
 	end
 
+	if activeSkill.skillTypes[SkillType.Wall] then
+		output.WallMaximumLength = calcLib.val(skillModList, "WallMaximumLength", skillCfg)
+		output.WallExpandDelay = (skillData.wallExpandDelay or 0) / 1000
+		output.ShieldWallLimit = calcLib.val(skillModList, "ShieldWallLimit", skillCfg)
+	end
+	if activeSkill.skillTypes[SkillType.CreatesFissure] then
+		output.FissureCount = 1 + calcLib.val(skillModList, "AdditionalFissures", skillCfg)
+	end
+
 	local function calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, output, breakdown)
 		local incArea, moreArea = calcLib.mods(skillModList, skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")
 		output.AreaOfEffectMod = calcAreaMod(incArea, moreArea)

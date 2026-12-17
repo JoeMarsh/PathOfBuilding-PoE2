@@ -853,6 +853,21 @@ return function(mod, flag, skill)
 	mod("Speed", "INC", nil, ModFlag.Cast, 0, { type = "Multiplier", var = "NonInstantSpellCastRecently" }),
 },
 -- AoE
+["wall_maximum_length"] = {
+	mod("WallMaximumLength", "BASE", nil),
+},
+["wall_maximum_length_+%"] = {
+	mod("WallMaximumLength", "INC", nil),
+},
+["base_number_of_additional_fissures"] = {
+	mod("AdditionalFissures", "BASE", nil),
+},
+["base_number_of_shield_walls_allowed"] = {
+	mod("ShieldWallLimit", "BASE", nil),
+},
+["wall_expand_delay_ms"] = {
+	skill("wallExpandDelay", nil),
+},
 ["active_skill_base_area_of_effect_radius"] = {
 	skill("radius", nil),
 },
