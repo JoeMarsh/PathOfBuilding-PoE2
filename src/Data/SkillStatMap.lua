@@ -473,6 +473,9 @@ return function(mod, flag, skill)
 ["skill_double_hits_when_dual_wielding"] = {
 	skill("doubleHitsWhenDualWielding", true),
 },
+["display_skill_hits_with_both_weapons_when_dual_wielding"] = {
+	skill("doubleHitsWhenDualWielding", true),
+},
 ["skill_combines_hits_when_dual_wielding"] = { -- NOTE: This is before PoE2 has "combined hit" dual wield skills, so stat will have to be updated in the future
 	skill("combinesHitsWhenDualWielding", true),
 },
