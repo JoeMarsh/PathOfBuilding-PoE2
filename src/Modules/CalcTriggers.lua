@@ -997,8 +997,43 @@ local function plagueBearer(env, actor)
 	end
 end
 
+-- Freezing Trap triggers Ice Fragments when its hit extracts Impale.
+-- Model one trigger per qualifying hit, even when it extracts multiple Impales.
+local function freezingTrapFragments(env, actor)
+	local skill = actor.mainSkill
+	local rate = 0
+	local sourceId = env.configInput.impaleSource
+	local uptime = m_min(m_max(tonumber(env.configInput.impaleUptime) or 100, 0), 100) / 100
+	if not env.impaleSourceOnly and sourceId and sourceId ~= "" and uptime > 0 then
+		for _, source in ipairs(env.player.activeSkillList) do
+			if source.socketGroup == skill.socketGroup and source.activeEffect.grantedEffect.id == "FreezingTrapPlayer"
+				and not getSkillFlags(env, source).disable then
+				local sourceData = getSourceData(env, source)
+				if sourceData and (sourceData.Env.player.output.ImpalesPerHit or 0) > 0 then
+					rate = (sourceData.HitSpeed or sourceData.Speed) * (sourceData.HitChance or 100) / 100 * uptime
+					skill.skillData.triggerSourceUUID = cacheSkillUUID(source, env)
+				end
+				break
+			end
+		end
+	end
+	skill.skillData.triggered = true
+	skill.skillData.triggerRate = rate
+	actor.output.SkillTriggerRate = rate
+	actor.output.Speed = rate
+	skill.infoMessage = "Triggered by Freezing Trap extracting Impale"
+	skill.infoTrigger = "Freezing Trap"
+	if actor.breakdown then
+		actor.breakdown.SkillTriggerRate = {
+			"Assuming one trigger per Freezing Trap hit that extracts Impale",
+			s_format("= %.2f ^8(triggers per second)", rate),
+		}
+	end
+end
+
 ---@type table<string, TriggerConfig>
 local configTable = {
+	["IceFragmentsFreezingTrapPlayer"] = { triggerHandler = freezingTrapFragments },
 	["PlagueBearerNovaPlayer"] = { triggerHandler = plagueBearer },
 	-- Unless the wording excludes them, triggered skills can trigger these. Energy can't be gained from triggered skills
 	-- Invoker
