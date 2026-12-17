@@ -327,7 +327,7 @@ local function doDecay(env)
 		end
 	end
 	if decayOnHit > 0 then
-		modDB:NewMod("DecayOnHit", "BASE", decayOnHit, decaySource, 0, 0, { type = "SkillType", skillType = SkillType.Attack }, { type = "SkillType", skillType = SkillType.Herald, neg = true })
+		modDB:NewMod("DecayOnHit", "BASE", decayOnHit, decaySource, 0, 0, { type = "SkillType", skillType = SkillType.Attack }, { type = "SkillType", skillType = SkillType.Hit }, { type = "SkillType", skillType = SkillType.Herald, neg = true })
 	end
 	local extraInflicted = modDB:Sum("BASE", nil, "DecayInflictedPerSecond")
 	local totalInflicted, totalRemoved = extraInflicted, 0

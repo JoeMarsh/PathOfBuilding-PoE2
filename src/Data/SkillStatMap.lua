@@ -153,6 +153,10 @@ return function(mod, flag, skill)
 ["cannot_inflict_decay"] = {
 	flag("CannotInflictDecay"),
 },
+["main_hand_base_weapon_attack_duration_ms"] = {
+	skill("castTimeOverride", nil, { type = "SkillType", skillType = SkillType.NonWeaponAttack }),
+	div = 1000,
+},
 ["skill_deal_X_chaos_damage_per_decay_consumed"] = {
 	skill("showAverage", true),
 	skill("ChaosMin", nil, { type = "Multiplier", var = "DecayConsumed" }),
