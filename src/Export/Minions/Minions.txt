@@ -74,6 +74,7 @@ return function(mod, flag)
 #emit
 
 #monster Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned RavenousSwarm
+#limit RavenousSwarmLimit
 #emit
 
 #monster Metadata/Monsters/Monsters/LivingLightningPlayerSummoned LivingLightning

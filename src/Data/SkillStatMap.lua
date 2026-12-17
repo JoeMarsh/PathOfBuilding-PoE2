@@ -2887,6 +2887,9 @@ return function(mod, flag, skill)
 ["max_azmerian_swarms"] = {
 	mod("AzmerianSwarmLimit", "BASE", nil),
 },
+["ravenous_swarm_maximum_swarm_count"] = {
+	mod("RavenousSwarmLimit", "BASE", nil),
+},
 ["base_number_of_wardbound_minions_allowed"] = {
 	mod("WardboundLimit", "BASE", nil),
 },
