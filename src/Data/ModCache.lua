@@ -10175,7 +10175,7 @@ c["Totems reserve 75 Spirit each"]={{[1]={flags=0,keywordFlags=0,name="Ancestral
 c["Totems you place grant Embankment Auras"]={{[1]={flags=0,keywordFlags=0,name="Condition:StrategicEmbankments",type="FLAG",value=true}},nil}
 c["Totems' Action Speed cannot be modified to below base value"]={nil,"Totems' Action Speed cannot be modified to below base value "}
 c["Totems' Action Speed cannot be modified to below base value 50% reduced Slowing Potency of Debuffs on You while you have a Totem"]={nil,"Totems' Action Speed cannot be modified to below base value 50% reduced Slowing Potency of Debuffs on You while you have a Totem "}
-c["Trap Rearm time is 4 seconds"]={{}," Rearm time seconds "}
+c["Trap Rearm time is 4 seconds"]={{[1]={[1]={skillTypeList={[1]=291,[2]=33},type="SkillType"},flags=0,keywordFlags=0,name="TrapRearmTime",type="OVERRIDE",value=4}},nil}
 c["Traps Triggered by breaking Stealth gain bonuses based on order Triggered:"]={nil,"Traps Triggered by breaking Stealth gain bonuses based on order Triggered: "}
 c["Traps Triggered by breaking Stealth gain bonuses based on order Triggered: First Trap: +10% Surpassing chance to Rearm"]={nil,"Traps Triggered by breaking Stealth gain bonuses based on order Triggered: First Trap: +10% Surpassing chance to Rearm "}
 c["Traps Triggered by breaking Stealth gain bonuses based on order Triggered: First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm"]={nil,"Traps Triggered by breaking Stealth gain bonuses based on order Triggered: First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm "}

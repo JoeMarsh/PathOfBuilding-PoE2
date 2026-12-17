@@ -1889,6 +1889,7 @@ function calcs.offence(env, actor, activeSkill)
 	if skillModList:Flag(skillCfg, "CanCreateHazards") then
 		-- Surpassing chance grants one additional activation per full 100%.
 		output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
+		output.HazardRearmTime = skillModList:Override(skillCfg, "TrapRearmTime")
 		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
 	end
 	if activeSkill.skillTypes[SkillType.Link] then

@@ -4786,6 +4786,7 @@ local specialModList = {
 	["hazards have (%d+)%% chance to rearm after they are triggered"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard })} end,
 	["hazards have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
 	["traps have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
+	["trap rearm time is ([%d%.]+) seconds?"] = function(num) return { mod("TrapRearmTime", "OVERRIDE", tonumber(num), { type = "SkillType", skillTypeList = { SkillType.ThrowsTrap, SkillType.TriggeredByTrap } }) } end,
 	["first trap: %+(%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Hazard }) } end,
 	["skills which throw traps have %+(%d+) cooldown uses?"] = function(num) return { mod("AdditionalCooldownUses", "BASE", tonumber(num), nil, 0, KeywordFlag.Trap) } end,
 	["non%-instant skills with cooldowns have %+(%d+) cooldown uses?"] = function(num) return { mod("AdditionalCooldownUses", "BASE", tonumber(num), { type = "SkillType", skillType = SkillType.Cooldown }) } end,
