@@ -2087,6 +2087,11 @@ function calcs.offence(env, actor, activeSkill)
 		local baseUses = skillData.storedUses
 		local additionalUses = skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses")
 		output.StoredUses = baseUses + additionalUses
+		if skillData.additionalTrapAttempts then
+			-- Each additional trap spends a use. A batch saves throw time, but
+			-- cannot raise the sustained rate above cooldown recovery.
+			output.TrapBatchSize = m_min(1 + skillData.additionalTrapAttempts, output.StoredUses)
+		end
 		if breakdown then
 			breakdown.StoredUses = { s_format("%d ^8(skill use%s)", baseUses, baseUses == 1 and "" or "s" ) }
 			if additionalUses ~= 0 then
