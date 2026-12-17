@@ -1246,6 +1246,8 @@ end
 
 -- Load minions
 data.minions = LoadModule("Data/Minions")(makeSkillMod, makeFlagMod)
+-- Preview only, until Minions.lua is regenerated with the Ravenous Swarm #limit.
+data.minions.RavenousSwarm.limit = data.minions.RavenousSwarm.limit or "RavenousSwarmLimit"
 data.spectres = LoadModule("Data/Spectres")(makeSkillMod, makeFlagMod)
 for name, spectre in pairs(data.spectres) do
 	spectre.limit = "ActiveSpectreLimit"
