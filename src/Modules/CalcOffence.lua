@@ -1854,6 +1854,9 @@ function calcs.offence(env, actor, activeSkill)
 			end
 		end
 	end
+	if skillData.impaleApplicationsPerHit then
+		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
+	end
 	if not skillModList:Flag(skillCfg, "CannotInflictDecay") then
 		local decayOnHit = skillModList:Sum("BASE", skillCfg, "DecayOnHit")
 		if decayOnHit > 0 then

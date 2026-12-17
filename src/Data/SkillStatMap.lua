@@ -2143,6 +2143,7 @@ return function(mod, flag, skill)
 },
 ["number_of_projectiles_cannot_be_modified"] = {
 	flag("NoAdditionalProjectiles"),
+	skill("fixedProjectileCount", true),
 },
 ["base_modifiers_to_projectile_count_do_not_apply"] = {
 	flag("NoAdditionalProjectiles"),
@@ -2549,8 +2550,8 @@ return function(mod, flag, skill)
 },
 ["inflict_impale_X_times_on_hit"] = {
 	-- This counts applications per hit. Each such hit is guaranteed to Impale.
-	mod("ImpaleChance", "BASE", nil),
-	value = 100,
+	{ mod("ImpaleChance", "BASE", nil), value = 100 },
+	skill("impaleApplicationsPerHit", nil),
 },
 ["extract_up_to_X_additional_impale_stacks_on_hit"] = {
 	-- Each full 100% extracts one more Impale when enough are available.
