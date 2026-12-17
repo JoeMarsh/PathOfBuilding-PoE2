@@ -182,6 +182,9 @@ return function(mod, flag, skill)
 ["skill_is_triggered_when_your_hazard_triggers"] = {
 	skill("triggerOnHazard", true),
 },
+["sunder_armor_break_extra_magnitude"] = {
+	skill("sunderedArmourMagnitude", nil),
+},
 ["base_skill_show_average_damage_instead_of_dps"] = {
 	skill("showAverage", true),
 },

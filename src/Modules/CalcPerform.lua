@@ -976,6 +976,15 @@ local function doActorMisc(env, actor)
 			modDB:NewMod("DamageTakenOverTime", "INC", effect, "Withered", { type = "Multiplier", var = "WitheredStack", limit = 10 } )
 		end
 		if enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
+			if env.configInput.conditionEnemySunderedArmour then
+				local magnitude = 0
+				for _, skill in ipairs(env.player.activeSkillList) do
+					magnitude = m_max(magnitude, skill.skillData.sunderedArmourMagnitude or 0)
+				end
+				if magnitude > 0 then
+					enemyDB:NewMod("PhysicalDamageTaken", "INC", magnitude, "Sundered Armour")
+				end
+			end
 			local effect = 25 * (1 + modDB:Sum("INC", nil, "FullyBrokenArmourEffect") / 100)
 			if modDB:Flag(nil, "FullyBrokenArmourIncreasesAllDamageFromHits") then
 				enemyDB:NewMod("DamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
