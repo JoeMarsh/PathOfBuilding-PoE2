@@ -2514,6 +2514,18 @@ function calcs.offence(env, actor, activeSkill)
 	if not skillModList:Flag(skillCfg, "HasNoCost") then
 		--Support cost multipliers are calculated first and rounded down after 4 digits
 		local mult = floor(skillModList:More(skillCfg, "SupportManaMultiplier"), 4)
+		-- Only other modifiers to attack speed scale the sustained cost.
+		-- Weapon base speed, action speed and the skill's own dual-wield multiplier do not.
+		local speedCost = 1
+		if skillModList:Flag(skillCfg, "AttackSpeedScalesCost") then
+			local skillSource = "Skill:" .. activeSkill.activeEffect.grantedEffect.id
+			speedCost = m_max(0, 1 + skillModList:Sum("INC", skillCfg, "Speed") / 100)
+			for _, entry in ipairs(skillModList:Tabulate("MORE", skillCfg, "Speed")) do
+				if entry.mod.source ~= skillSource then
+					speedCost = speedCost * (1 + entry.value / 100)
+				end
+			end
+		end
 		-- First pass to calculate base costs. Used for cost conversion (e.g. Petrified Blood)
 		local additionalLifeCost = skillModList:Sum("BASE", skillCfg, "BaseManaCostAsLifeCost") / 100 -- Extra cost (e.g. Petrified Blood) calculations
 		local additionalESCost = skillModList:Sum("BASE", skillCfg, "ManaCostAsEnergyShieldCost") / 100 -- Extra cost (e.g. Replica Covenant) calculations
@@ -2667,6 +2679,9 @@ function calcs.offence(env, actor, activeSkill)
 				output[costName] = m_max(0, output[costName] + val.totalCost)
 				output[costNameRaw] = val.baseCostRaw and m_max(0, m_max(0, (1 + inc / 100) * (val.baseCostRaw + val.baseCostNoMult) * moreType / costEfficiency) + val.totalCost)
 			end
+			if hasCost and not val.upfront then
+				output[costName] = output[costName] * speedCost
+			end
 			if breakdown and hasCost then
 				breakdown[costName] = {
 					s_format("%.2f"..(val.percent and "%%" or "").." ^8(base "..val.text.." cost)", val.baseCost)
@@ -2700,6 +2715,9 @@ function calcs.offence(env, actor, activeSkill)
 				end
 				if val.type == "Mana" and hybridLifeCost > 0 then
 					t_insert(breakdown[costName], s_format("x %.2f ^8(%d%% paid for with life)", (1-hybridLifeCost), hybridLifeCost*100))
+				end
+				if not val.upfront and speedCost ~= 1 then
+					t_insert(breakdown[costName], s_format("x %.2f ^8(attack speed modifiers)", speedCost))
 				end
 				t_insert(breakdown[costName], s_format("= %"..(val.upfront and "d" or ".2f")..(val.percent and "%%" or ""), output[costName]))
 			end
