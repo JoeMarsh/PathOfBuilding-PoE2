@@ -2516,6 +2516,11 @@ return function(mod, flag, skill)
 	mod("ImpaleChance", "BASE", nil),
 	value = 100,
 },
+["extract_up_to_X_additional_impale_stacks_on_hit"] = {
+	-- Each full 100% extracts one more Impale when enough are available.
+	mod("SurpassingImpaleExtractionChance", "BASE", nil),
+	mult = 100,
+},
 ["impale_magnitude_+%"] = {
 	mod("ImpaleEffect", "INC", nil)
 },
