@@ -777,6 +777,13 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		skillDist = env.mode_effective and effectiveRange,
 		slotName = activeSkill.slotName,
 	}
+	-- A gas cloud has no timed fuse. Only its explosion receives the
+	-- detonation modifier, never the arrow impact or the poison cloud.
+	if skillTypes[SkillType.CreatesGasCloud] then
+		activeSkill.skillCfg.skillCond.DetonatablePayload = activeStatSet and (activeStatSet.label == "Explosion" or activeStatSet.label == "Gas Explosion")
+	elseif skillTypes[SkillType.DetonatesAfterTime] then
+		activeSkill.skillCfg.skillCond.DetonatablePayload = true
+	end
 	if skillFlags.weapon1Attack then
 		activeSkill.weapon1Cfg = copyTable(activeSkill.skillCfg, true)
 		activeSkill.weapon1Cfg.skillCond = setmetatable({ ["MainHandAttack"] = true }, { __index = activeSkill.skillCfg.skillCond })
