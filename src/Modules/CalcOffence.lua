@@ -1862,6 +1862,10 @@ function calcs.offence(env, actor, activeSkill)
 		output.BladeHitRate = skillData.bladeHitRate
 		output.BladeDurabilityCostNormal = skillData.bladeDurabilityCostNormal
 		output.BladeDamagePerAdditionalImpale = skillData.bladeDamagePerAdditionalImpale
+		-- Capacity of the initial extraction that creates this blade. The blade
+		-- itself cannot extract Impales on its subsequent orbit hits.
+		output.ImpaleExtractionsPerHit = 1 + m_max(skillModList:Sum("BASE", skillCfg, "SurpassingImpaleExtractionChance"), 0) / 100
+		output.ImpaleLimit = data.gameConstants.ImpaleMaximumStacks
 	end
 	if skillData.impaleApplicationsPerHit and not skillModList:Flag(skillCfg, "CannotImpale") then
 		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
