@@ -1042,7 +1042,7 @@ do
 					-- Lingering 8s Gas Cloud continuously refreshes Poison up to MaxPoisonStacks without Rearm hit multiplication
 					table.insert(ss.baseMods, makeSkillDataMod("hitTimeOverride", 0.5))
 				else
-					table.insert(ss.baseMods, makeSkillDataMod("hitTimeMultiplier", 1))
+					-- The attack rate already includes the throw cooldown. A hit time multiplier adds it again.
 					ss.stats = ss.stats or { }
 					local hasIsHazard = false
 					for _, stName in ipairs(ss.stats) do
