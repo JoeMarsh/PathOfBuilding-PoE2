@@ -1879,6 +1879,15 @@ function calcs.offence(env, actor, activeSkill)
 	if skillData.impaleApplicationsPerHit and not skillModList:Flag(skillCfg, "CannotImpale") then
 		output.ImpaleApplicationsPerHit = skillData.impaleApplicationsPerHit
 	end
+	-- The hit gain interval applies across skills and targets. Report the
+	-- amount per qualifying event, without granting a stack per projectile.
+	if not activeSkill.skillTypes[SkillType.UsedByProxy] and not skillFlags.minion then
+		if skillFlags.hit and not skillFlags.fakeHit then
+			output.RageOnHit = skillModList:Sum("BASE", skillCfg, "RageOnHit")
+			output.RageOnIgnite = skillModList:Sum("BASE", skillCfg, "RageOnIgnite")
+		end
+		output.RageOnKill = skillModList:Sum("BASE", skillCfg, "RageOnKill")
+	end
 	-- Blood Loss is stored on the enemy. Neither a killing blow nor a
 	-- separate consuming hit can be inferred from sustained attack DPS.
 	if skillFlags.hit and not skillFlags.fakeHit then

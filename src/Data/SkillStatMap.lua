@@ -3352,9 +3352,11 @@ return function(mod, flag, skill)
 	flag("SpellCastTimeAddedToCooldownIfTriggered"),
 },
 ["gain_x_rage_on_attack_hit"] = {
+	mod("RageOnHit", "BASE", nil, ModFlag.Attack),
 	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" } ),
 },
 ["gain_x_rage_on_melee_hit"] = {
+	mod("RageOnHit", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Melee }),
 	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" } ),
 	mod("MinionModifier", "LIST", { mod = flag("Condition:CanGainRage") }),
 },

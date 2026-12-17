@@ -2869,9 +2869,8 @@ local specialModList = {
 	["(%d+)%% reduced damage taken while there are at least two rare or unique enemies nearby"] = function(num) return { mod("DamageTaken", "INC", -num, nil, 0, { type = "MultiplierThreshold", var = "NearbyRareOrUniqueEnemies", threshold = 2 }) } end,
 	["you take no extra damage from critical hits while elusive"] = { mod("ReduceCritExtraDamage", "BASE", 100, { type = "Condition", var = "Elusive" }) },
 	-- Berserker
-	["gain %d+ rage when you kill an enemy"] = {
-		flag("Condition:CanGainRage"),
-	},
+	["gain (%d+) rage when you kill an enemy"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnKill", "BASE", num) } end,
+	["gain (%d+) rage when your hit ignites a target"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnIgnite", "BASE", num) } end,
 	["gain %d+ rage when you use a warcry"] = {
 		flag("Condition:CanGainRage"),
 	},
@@ -2881,24 +2880,19 @@ local specialModList = {
 	["gain %d+ rage on hit with attacks, no more than once every [%d%.]+ seconds"] = {
 		flag("Condition:CanGainRage"),
 	},
-	["gain %d+ rage on attack hit"] = {
-		flag("Condition:CanGainRage"),
-	},
+	["gain (%d+) rage on attack hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, ModFlag.Attack) } end,
 	["gain %d+ rage on hit with axes or swords"] = {
 		flag("Condition:CanGainRage"),
 	},
-	["gain %d+ rage on melee hit"] = {
-		flag("Condition:CanGainRage"),
-	},
+	["gain (%d+) rage on melee hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num, 0, 0, { type = "SkillType", skillType = SkillType.Melee }) } end,
 	["gain %d+ rage on melee weapon hit"] = {
 		flag("Condition:CanGainRage"),
 	},
-	["gain %d+ rage on ([%D]+)"] = {
-		flag("Condition:CanGainRage"),
-	},
-	["grants %d+ rage on ([%D]+)"] = {
-		flag("Condition:CanGainRage"),
-	},
+	["gain (%d+) rage on hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num) } end,
+	["grants (%d+) rage on hit"] = function(num) return { flag("Condition:CanGainRage"), mod("RageOnHit", "BASE", num) } end,
+	-- Keep the capability flag for conditional sources without assuming their uptime.
+	["gain %d+ rage on %D+"] = { flag("Condition:CanGainRage") },
+	["grants %d+ rage on %D+"] = { flag("Condition:CanGainRage") },
 	["gain %d+ rage on hit with axes"] = {
 		flag("Condition:CanGainRage"),
 	},
