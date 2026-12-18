@@ -1933,7 +1933,10 @@ function calcs.offence(env, actor, activeSkill)
 	end
 	-- The hit gain interval applies across skills and targets. Report the
 	-- amount per qualifying event, without granting a stack per projectile.
-	if not activeSkill.skillTypes[SkillType.UsedByProxy] and not skillFlags.minion then
+	if actor == env.minion and skillFlags.hit and not skillFlags.fakeHit then
+		-- A minion gains its own Rage. Never report that gain on its summoner.
+		output.RageOnHit = skillModList:Sum("BASE", skillCfg, "RageOnHit")
+	elseif not activeSkill.skillTypes[SkillType.UsedByProxy] and not skillFlags.minion then
 		if skillFlags.hit and not skillFlags.fakeHit then
 			-- A timed boost applies to the supported skill only. The same
 			-- condition may already be granted by a passive or weapon.
