@@ -2361,6 +2361,9 @@ function calcs.offence(env, actor, activeSkill)
 	do
 		output.DurationMod = calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
 		output.DurationMod = m_max(output.DurationMod, 0)
+		if skillData.blazingCriticalDurationMs then
+			output.BlazingCriticalDuration = skillData.blazingCriticalDurationMs / 1000 * m_max(0, calcLib.mod(skillModList, skillCfg, "Duration"))
+		end
 		if breakdown then
 			breakdown.DurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
 			if breakdown.DurationMod and skillData.durationSecondary then
