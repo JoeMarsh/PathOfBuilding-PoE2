@@ -3,6 +3,19 @@ describe("WeaponSetPoints", function()
 		newBuild()
 	end)
 
+	it("counts paid nodes once and excludes free allocations in each set", function()
+		local spec = build.spec
+		for set = 1, 3 do
+			spec.allocNodes["free" .. set] = { type = "Normal", allocMode = set, isFreeAllocate = true }
+			spec.allocNodes["paid" .. set] = { type = "Normal", allocMode = set }
+		end
+		local used, _, _, _, first, second, third = spec:CountAllocNodes()
+		assert.are.equals(3, used)
+		assert.are.equals(1, first)
+		assert.are.equals(1, second)
+		assert.are.equals(1, third)
+	end)
+
 	-- The warning only reads the per-set counts from CountAllocNodes, so the
 	-- nodes are placed straight into allocNodes: allocating through the tree
 	-- would drag pathing into a test about which set gets named.
