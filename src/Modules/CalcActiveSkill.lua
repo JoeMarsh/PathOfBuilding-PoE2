@@ -638,7 +638,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 	end
 
 	-- Apply skill flags from the selected stat set.
-	for stat, statValue in pairs(calcLib.buildSkillInstanceStats(activeEffect, activeGrantedEffect, activeStatSet, env.useAltGemQualityStats)) do
+	local partStats = calcLib.buildSkillInstanceStats(activeEffect, activeGrantedEffect, activeStatSet, env.useAltGemQualityStats)
+	for stat, statValue in pairs(partStats) do
 		local map = activeGrantedEffect.statMap[stat]
 		if statValue ~= 0 and map then
 			if map.skillFlag then
@@ -779,12 +780,20 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		skillDist = env.mode_effective and effectiveRange,
 		slotName = activeSkill.slotName,
 	}
-	-- A gas cloud has no timed fuse. Only its explosion receives the
-	-- detonation modifier, never the arrow impact or the poison cloud.
-	if skillTypes[SkillType.CreatesGasCloud] then
-		activeSkill.skillCfg.skillCond.DetonatablePayload = activeStatSet and (activeStatSet.label == "Explosion" or activeStatSet.label == "Gas Explosion")
-	elseif skillTypes[SkillType.DetonatesAfterTime] then
-		activeSkill.skillCfg.skillCond.DetonatablePayload = true
+	-- The skill types cover every part. Only the gas explosion has native
+	-- fire damage, and a timed detonation may follow a separate impact.
+	if skillFlags.hit and not skillFlags.fakeHit then
+		if skillTypes[SkillType.CreatesGasCloud] then
+			activeSkill.skillCfg.skillCond.DetonatablePayload = calcLib.gasSkillPart(partStats) == "explosion"
+		elseif skillTypes[SkillType.DetonatesAfterTime] then
+			-- Trap payloads share the same hidden usage stats. Only the
+			-- bomblets themselves have a fuse.
+			if skillTypes[SkillType.TriggeredByTrap] or skillTypes[SkillType.Grenade] or #activeGrantedEffect.statSets == 1 then
+				activeSkill.skillCfg.skillCond.DetonatablePayload = (partStats.base_skill_detonation_time or 0) > 0
+			else
+				activeSkill.skillCfg.skillCond.DetonatablePayload = (partStats.display_statset_hide_usage_stats or 0) > 0
+			end
+		end
 	end
 	if skillFlags.weapon1Attack then
 		activeSkill.weapon1Cfg = copyTable(activeSkill.skillCfg, true)

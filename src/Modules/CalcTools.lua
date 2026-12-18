@@ -230,6 +230,17 @@ function calcLib.buildSkillInstanceStats(skillInstance, grantedEffect, statSet, 
 	return stats
 end
 
+-- Classify a CreatesGasCloud part from the skill's native stats, before
+-- supports or equipment can add fire damage to the initial impact.
+function calcLib.gasSkillPart(stats)
+	if (stats["active_skill_base_physical_damage_%_to_convert_to_fire"] or 0) > 0 or (stats.spell_minimum_base_fire_damage or 0) > 0 then
+		return "explosion"
+	elseif stats.display_skill_poisons_without_hit or stats["active_skill_ground_effect_radius_+%_final_per_second"] then
+		return "cloud"
+	end
+	return "impact"
+end
+
 --- Correct the tags on conversion with multipliers so they carry over correctly
 --- @param mod table
 --- @param multiplier number

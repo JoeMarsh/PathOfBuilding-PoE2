@@ -1950,7 +1950,7 @@ function calcs.offence(env, actor, activeSkill)
 		output.BloodLossAsLifeLoss = skillData.bloodLossAsLifeLoss
 		output.BloodLossRateLimit = skillData.bloodLossRateLimit
 	end
-	if not skillModList:Flag(skillCfg, "CannotInflictDecay") then
+	if skillFlags.hit and not skillFlags.fakeHit and not skillModList:Flag(skillCfg, "CannotInflictDecay") then
 		local decayOnHit = skillModList:Sum("BASE", skillCfg, "DecayOnHit")
 		if decayOnHit > 0 then
 			output.DecayOnHit = decayOnHit
