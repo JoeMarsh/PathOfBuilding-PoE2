@@ -11190,6 +11190,7 @@ skills["SupportMedvedsFelling"] = {
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
 				["support_medveds_felling_gain_x%_of_maximum_rage_on_melee_hit"] = {
+					skill("maximumRageOnMeleeHitPercent", nil),
 					flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" } ),
 				},
 				["support_medveds_felling_attack_speed_+%_per_5_rage"] = {
