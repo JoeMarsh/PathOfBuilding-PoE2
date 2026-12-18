@@ -6476,6 +6476,9 @@ specialModList["immune to (.-) w?h?i[lf]e? (.*)"] = = function(_, debuff, cond)
 	end
 end
  ]]
+for name in pairs(LoadModule("Data/Affinities")) do
+	specialModList["grants " .. name] = { mod("GrantedAffinity", "LIST", { name = name }) }
+end
 local oldList = specialModList
 specialModList = { }
 for k, v in pairs(oldList) do

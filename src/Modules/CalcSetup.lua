@@ -707,6 +707,7 @@ local defaultAttackSlots = {
 
 -- True if one of the item's active implicit or explicit modifiers grants the given resistance
 -- (for "per Equipped Item with a <Type> Resistance Modifier"); "all Elemental Resistances" counts for each element
+local applyAffinities = LoadModule("Modules/CalcAffinities")
 local function itemHasResistModifier(item, resist)
 	for _, modLines in ipairs({ item.implicitModLines, item.explicitModLines }) do
 		for _, modLine in ipairs(modLines or { }) do
@@ -1836,8 +1837,8 @@ function calcs.initEnv(build, mode, override, specEnv)
 				t_insert(env.build.calcsTab.mainEnv.itemWarnings.augmentLimitWarning, table.concat(limit.names, ", "))
 			end
 		end
+		applyAffinities(env)
 	end
-
 	-- Merge env.itemModDB with env.ModDB
 	mergeDB(env.modDB, env.itemModDB)
 
