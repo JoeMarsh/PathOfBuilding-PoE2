@@ -2032,7 +2032,15 @@ function calcs.initEnv(build, mode, override, specEnv)
 				activeGemInstance.level = grantedSkill.level
 				activeGemInstance.quality = 0
 				activeGemInstance.enabled = true
-				activeGemInstance.count = 1
+				if not activeGemInstance.count then
+					local effect = data.skills[grantedSkill.skillId]
+					activeGemInstance.count = 1
+					if effect and effect.skillTypes[SkillType.MultipleReservation] and effect.statSets[1] then
+						-- Respect explicit counts. A new granted army starts at the free initial quantity.
+						local stats = calcLib.buildSkillInstanceStats(activeGemInstance, effect, effect.statSets[1])
+						activeGemInstance.count = m_max(1, m_min(stats.skill_desired_initial_amount or 1, stats.first_X_minions_have_0_base_spirit_reservation or 1))
+					end
+				end
 				activeGemInstance.corrupted = false
 				activeGemInstance.corruptLevel = 0
 				activeGemInstance.enableGlobal1 = true
