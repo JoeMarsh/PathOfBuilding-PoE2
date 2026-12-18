@@ -5641,10 +5641,13 @@ function calcs.offence(env, actor, activeSkill)
 		output[res .. "LeechRateTotal"] = hitInstantRate + hitOverTimeRate
 		output[res .. "LeechAmountPerHit"] = hitInstantPerHit + hitAvgScaled * (1 - instantProp) * recoveryRateMod
 		if res == "Life" and (output.PhysicalHitBloodLoss or 0) > 0
-			and not skillModList:Flag(skillCfg, "CannotLeechLife", "CannotGainLife", "UnaffectedByNonInstantLifeLeech")
+			and not skillModList:Flag(skillCfg, "CannotLeechLife", "CannotGainLife")
 			and not enemyDB:Flag(nil, "CannotLeechLifeFromSelf") then
-			local leechMod = amountMod * enemyLeechResMod * (instantProp + (1 - instantProp) * recoveryRateMod)
-			output.ConsumedBloodLossLifeLeech = skillModList:Sum("BASE", skillCfg, "ConsumedBloodLossLifeLeech") * leechMod
+			local overTime = skillModList:Flag(skillCfg, "UnaffectedByNonInstantLifeLeech") and 0 or (1 - instantProp) * recoveryRateMod
+			local leechMod = amountMod * enemyLeechResMod * (instantProp + overTime)
+			local consumed = skillModList:Sum("BASE", skillCfg, "ConsumedBloodLossLifeLeech")
+			output.ConsumedBloodLossLifeLeech = consumed * leechMod
+			output.ConsumedBloodLossInstantLifeLeech = consumed * amountMod * enemyLeechResMod * instantProp
 			output.KilledBloodLossLifeLeech = skillModList:Sum("BASE", skillCfg, "KilledBloodLossLifeLeech") * leechMod
 		end
 
