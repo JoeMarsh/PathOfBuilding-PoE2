@@ -1373,8 +1373,16 @@ function calcs.createMinionSkills(env, activeSkill)
 		else
 			activeEffect.statSet = { index = calcs.resolveStatSetIndex(activeEffect.grantedEffect, minionStatSetLookup, skillIndex) }
 		end
-		if #activeEffect.grantedEffect.levels > 1 then
-			for level, levelData in ipairs(activeEffect.grantedEffect.levels) do
+		local levels = activeEffect.grantedEffect.levels
+		local summon = activeSkill.activeEffect
+		-- A built-in minion skill with one rank per summon gem rank and no
+		-- monster-level thresholds scales with its summoner's effective gem level.
+		-- Keep monster level selection for captured skills and command variants.
+		if #levels > 1 and summon.grantedEffect.minionList and #levels == #summon.grantedEffect.levels
+			and levels[#levels].levelRequirement == 0 and isValueInArray(summon.grantedEffect.minionList, minion.type) then
+			activeEffect.level = m_min(summon.level, #levels)
+		elseif #levels > 1 then
+			for level, levelData in ipairs(levels) do
 				if levelData.levelRequirement > minion.level then
 					break
 				else
