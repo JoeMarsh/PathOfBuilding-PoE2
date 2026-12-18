@@ -141,9 +141,9 @@ c["+1 to Level of all Skills with a Strength requirement"]={{[1]={flags=0,keywor
 c["+1 to Level of all Skills with an Intelligence requirement"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={gemRequirements={reqInt=1},key="level",keyOfScaledMod="value",keyword="all",value=1}}},nil}
 c["+1 to Level of all Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=1}}},nil}
 c["+1 to Level of all Trap Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="trap",value=1}}},nil}
-c["+1 to Limit for Cold Skills"]={{}," Limit for Cold Skills "}
-c["+1 to Limit for Fire Skills"]={{}," Limit for Fire Skills "}
-c["+1 to Limit for Lightning Skills"]={{}," Limit  "}
+c["+1 to Limit for Cold Skills"]={{[1]={[1]={skillType=29,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
+c["+1 to Limit for Fire Skills"]={{[1]={[1]={skillType=28,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
+c["+1 to Limit for Lightning Skills"]={{[1]={[1]={skillType=30,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
 c["+1 to Maximum Endurance Charges"]={{[1]={flags=0,keywordFlags=0,name="EnduranceChargesMax",type="BASE",value=1}},nil}
 c["+1 to Maximum Energy Shield per 12 Item Evasion on Equipped Body Armour"]={{[1]={[1]={div=12,stat="EvasionOnBody Armour",type="PerStat"},flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=1}},nil}
 c["+1 to Maximum Energy Shield per 8 Item Armour on Equipped Helmet"]={{[1]={[1]={div=8,stat="ArmourOnHelmet",type="PerStat"},flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=1}},nil}
@@ -512,7 +512,7 @@ c["+2 to Level of all Skills with a Strength requirement"]={{[1]={flags=0,keywor
 c["+2 to Level of all Skills with an Intelligence requirement"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={gemRequirements={reqInt=1},key="level",keyOfScaledMod="value",keyword="all",value=2}}},nil}
 c["+2 to Level of all Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=2}}},nil}
 c["+2 to Level of all Worldcutter Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="worldcutter",value=2}}},nil}
-c["+2 to Limit for Elemental Skills"]={{[1]={[1]={skillTypeList={[1]=29,[2]=28,[3]=30},type="SkillType"},flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value=2}},nil}
+c["+2 to Limit for Elemental Skills"]={{[1]={[1]={skillTypeList={[1]=29,[2]=28,[3]=30},type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=2}},nil}
 c["+2 to Maximum Darkness"]={{}," Maximum Darkness "}
 c["+2 to Maximum Endurance Charges"]={{[1]={flags=0,keywordFlags=0,name="EnduranceChargesMax",type="BASE",value=2}},nil}
 c["+2 to Maximum Frenzy Charges"]={{[1]={flags=0,keywordFlags=0,name="FrenzyChargesMax",type="BASE",value=2}},nil}
@@ -3582,7 +3582,6 @@ c["25% increased Area of Effect if you've Stunned an Enemy with a Two Handed Mel
 c["25% increased Area of Effect of Curses"]={{[1]={flags=0,keywordFlags=2,name="AreaOfEffect",type="INC",value=25}},nil}
 c["25% increased Armour"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="INC",value=25}},nil}
 c["25% increased Armour Break Duration"]={{[1]={flags=0,keywordFlags=0,name="ArmourBreakDuration",type="INC",value=25}},nil}
-c["25% increased Armour Break Duration 25% increased Attack Area Damage"]={{[1]={flags=512,keywordFlags=0,name="Armour",type="INC",value=25}},"  Break Duration 25% increased Attack  Damage "}
 c["25% increased Armour and Evasion"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEvasion",type="INC",value=25}},nil}
 c["25% increased Armour and Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEvasion",type="INC",value=25}},nil}
 c["25% increased Armour if you've Hit an Enemy with a Melee Attack Recently"]={{[1]={[1]={type="Condition",var="HitMeleeRecently"},flags=0,keywordFlags=0,name="Armour",type="INC",value=25}},nil}
@@ -5001,8 +5000,8 @@ c["50% increased Armour from Equipped Body Armour"]={{[1]={[1]={slotName="Body A
 c["50% increased Armour while Bleeding"]={{[1]={[1]={type="Condition",var="Bleeding"},flags=0,keywordFlags=0,name="Armour",type="INC",value=50}},nil}
 c["50% increased Armour while Ignited"]={{[1]={[1]={type="Condition",var="Ignited"},flags=0,keywordFlags=0,name="Armour",type="INC",value=50}},nil}
 c["50% increased Armour, Evasion and Energy Shield from Equipped Shield"]={{[1]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="Armour",type="INC",value=50},[2]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=50},[3]={[1]={slotName="Weapon 2",type="SlotName"},[2]={type="Condition",var="UsingShield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=50}},nil}
-end)();(function()
 c["50% increased Attack Damage"]={{[1]={flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},nil}
+end)();(function()
 c["50% increased Attack Damage if you've Blocked a Hit with a Blocking Skill Recently"]={{[1]={flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},"  if you've Blocked a Hit with a Blocking Skill Recently "}
 c["50% increased Attack Damage while moving"]={{[1]={[1]={type="Condition",var="Moving"},flags=1,keywordFlags=0,name="Damage",type="INC",value=50}},nil}
 c["50% increased Attack Speed"]={{[1]={flags=1,keywordFlags=0,name="Speed",type="INC",value=50}},nil}
@@ -7449,7 +7448,7 @@ c["First Trap: 11% chance for Damage with Hits to be Lucky Second Trap: 33% chan
 c["First Trap: 50% increased Damage"]={nil,"First Trap: 50% increased Damage "}
 c["First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup"]={nil,"First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup "}
 c["First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments"]={nil,"First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments "}
-c["Fissure Skills have +1 to Limit"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value="1"}},nil}
+c["Fissure Skills have +1 to Limit"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
 c["Fissures Branch an additional time"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="ExtraBranches",type="BASE",value=1}},nil}
 c["Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures"]={nil,"Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures "}
 c["Flammability Magnitude is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="EnemyIgniteChanceDoubledLimit",type="Multiplier",var="EnemyIgniteChanceDoubled"},flags=0,keywordFlags=0,name="EnemyIgniteChance",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:EnemyIgniteChanceDoubled",type="OVERRIDE",value=1}},nil}
@@ -9204,7 +9203,7 @@ c["Opening Blows deal 50% increased Damage"]={{[1]={[1]={type="Condition",var="O
 c["Opening Blows deal 60% increased Damage"]={{[1]={[1]={type="Condition",var="OpeningBlow"},flags=0,keywordFlags=262144,name="Damage",type="INC",value=60}},nil}
 c["Opening Blows have 30% increased Critical Damage Bonus"]={{[1]={[1]={type="Condition",var="OpeningBlow"},flags=0,keywordFlags=262144,name="CritMultiplier",type="INC",value=30}},nil}
 c["Opening Blows have 45% increased Critical Damage Bonus"]={{[1]={[1]={type="Condition",var="OpeningBlow"},flags=0,keywordFlags=262144,name="CritMultiplier",type="INC",value=45}},nil}
-c["Orb Skills have +1 to Limit"]={{[1]={[1]={skillType=101,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value="1"}},nil}
+c["Orb Skills have +1 to Limit"]={{[1]={[1]={skillType=101,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
 c["Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply "}
 c["Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% "}
 c["Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75%"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75% "}
@@ -9835,7 +9834,7 @@ c["Skills gain 1 Glory every 2 seconds for each Rare or Unique monster in your P
 c["Skills gain 1 Glory when you use a Boosted Skill"]={{}," Glory when you use a Boosted Skill "}
 c["Skills gain a Base Life Cost equal to Base Mana Cost"]={{[1]={flags=0,keywordFlags=0,name="BaseManaCostAsLifeCost",type="BASE",value=100}},nil}
 c["Skills generate 4 Glory when you Warcry"]={nil,"Skills generate 4 Glory when you Warcry "}
-c["Skills have +1 to Limit"]={{[1]={flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value=1}},nil}
+c["Skills have +1 to Limit"]={{[1]={flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
 c["Skills have +5 to Rage cost"]={{[1]={flags=0,keywordFlags=0,name="RageCostBase",type="BASE",value=5},[2]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
 c["Skills have -1 seconds to Cooldown"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecoveryFromTemporalis",type="BASE",value=-1}},nil}
 c["Skills have -1.5 seconds to Cooldown"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecoveryFromTemporalis",type="BASE",value=-1.5}},nil}
@@ -10003,8 +10002,8 @@ c["Socketed Warcry Skills have +1 Cooldown Use"]={{[1]={[1]={keyword="warcry",sl
 c["Sorcery Ward's Barrier can also take Physical and Chaos Damage from Hits"]={{[1]={flags=0,keywordFlags=0,name="Condition:CeremonialAblution",type="FLAG",value=true}},nil}
 c["Soul Eater"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHaveSoulEater",type="FLAG",value=true}},nil}
 c["Spear Projectile Attacks Consume a Frenzy Charge to fire 2 additional Projectiles"]={nil,"Spear Projectile Attacks Consume a Frenzy Charge to fire 2 additional Projectiles "}
-end)();(function()
 c["Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target"]={nil,"Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target "}
+end)();(function()
 c["Spectres have 75% increased maximum Life"]={{[1]={[1]={includeTransfigured=true,skillName="Raise Spectre",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Life",type="INC",value=75}}}},nil}
 c["Spell Hits Gain 27% of Damage as Extra Chaos Damage per Curse on target"]={{[1]={[1]={type="Multiplier",var="CurseOnEnemy"},flags=4,keywordFlags=131072,name="DamageGainAsChaos",type="BASE",value=27}},nil}
 c["Spell Hits Gain 27% of Damage as Extra Physical Damage per Curse on target"]={{[1]={[1]={type="Multiplier",var="CurseOnEnemy"},flags=4,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=27}},nil}
@@ -10040,7 +10039,7 @@ c["Spreads Tar when you take a Critical Hit"]={nil,"Spreads Tar when you take a 
 c["Stags deal 20% more damage per leap"]={{[1]={[1]={type="Multiplier",var="StagLeaps"},[2]={skillName="Vivid Stampede",type="SkillName"},flags=0,keywordFlags=0,name="Damage",type="MORE",value=20}},nil}
 c["Stags have 20% more Shock Magnitude per leap"]={{[1]={[1]={type="Multiplier",var="StagLeaps"},[2]={skillName="Vivid Stampede",type="SkillName"},flags=0,keywordFlags=0,name="EnemyShockMagnitude",type="MORE",value=20}},nil}
 c["Steal Power, Frenzy, and Endurance Charges on Hit"]={nil,"Steal Power, Frenzy, and Endurance Charges on Hit "}
-c["Storm Skills have +1 to Limit"]={{[1]={[1]={skillType=254,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value="1"}},nil}
+c["Storm Skills have +1 to Limit"]={{[1]={[1]={skillType=254,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalSkillLimit",type="BASE",value=1}},nil}
 c["Storm and Plant Spells:"]={nil,"Storm and Plant Spells: "}
 c["Storm and Plant Spells: deal 50% more damage"]={nil,"Storm and Plant Spells: deal 50% more damage "}
 c["Storm and Plant Spells: deal 50% more damage cost 50% less"]={{},"Storm and Plant Spells: deal 50% more damage % less "}

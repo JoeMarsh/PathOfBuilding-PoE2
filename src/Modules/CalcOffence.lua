@@ -753,13 +753,17 @@ function calcs.offence(env, actor, activeSkill)
 		return dataSkill and dataSkill.name
 	end
 
+	-- Active effect limits do not grant additional cooldown uses.
+	local extraLimit = activeSkill.skillTypes[SkillType.Limit] and skillModList:Sum("BASE", skillCfg, "AdditionalSkillLimit") or 0
 	if activeSkill.skillTypes[SkillType.Wall] then
 		output.WallMaximumLength = calcLib.val(skillModList, "WallMaximumLength", skillCfg)
 		output.WallExpandDelay = (skillData.wallExpandDelay or 0) / 1000
-		output.ShieldWallLimit = calcLib.val(skillModList, "ShieldWallLimit", skillCfg)
+		local baseLimit = calcLib.val(skillModList, "ShieldWallLimit", skillCfg)
+		output.ShieldWallLimit = baseLimit > 0 and baseLimit + extraLimit or 0
 	end
 	if activeSkill.skillTypes[SkillType.CreatesFissure] then
-		output.FissureCount = 1 + calcLib.val(skillModList, "AdditionalFissures", skillCfg)
+		local baseCount = skillModList:Sum("BASE", skillCfg, "BaseFissures")
+		output.FissureCount = m_max(1, baseCount) + skillModList:Sum("BASE", skillCfg, "AdditionalFissures")
 	end
 
 	local function calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, output, breakdown)
@@ -1709,7 +1713,8 @@ function calcs.offence(env, actor, activeSkill)
 			-- The copied hit depends on the incoming projectile, not the skill that creates the vortex.
 			output.VortexCopies = output.ProjectileCount
 			output.VortexMaxHits = skillData.vortexMaxHits + skillModList:Sum("BASE", skillCfg, "AdditionalObjectHits")
-			output.VortexLimit = skillModList:Sum("BASE", skillCfg, "VortexLimit")
+			local baseLimit = skillModList:Sum("BASE", skillCfg, "VortexLimit")
+			output.VortexLimit = baseLimit > 0 and baseLimit + extraLimit or 0
 			output.VortexCooldown = skillData.vortexCooldown
 			output.VortexCopyDamageMultiplier = 1 + skillData.vortexCopyDamage / 100
 		end
@@ -2519,7 +2524,7 @@ function calcs.offence(env, actor, activeSkill)
 		local base = activeSkill.skillModList:Sum("BASE", skillCfg, "DetonationTime")
 		local inc, more = calcLib.mods(skillModList, skillCfg, "DetonationTime")
 		output.DetonationTime = base * inc * more
-		output.DetonationLimit = skillData.detonationLimit
+		output.DetonationLimit = skillData.detonationLimit and skillData.detonationLimit + extraLimit
 		if breakdown then
 			breakdown.DetonationTime = { }
 			breakdown.multiChain(breakdown.DetonationTime, {

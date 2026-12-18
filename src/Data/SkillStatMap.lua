@@ -868,6 +868,9 @@ return function(mod, flag, skill)
 ["wall_maximum_length_+%"] = {
 	mod("WallMaximumLength", "INC", nil),
 },
+["base_number_of_fissures"] = {
+	mod("BaseFissures", "BASE", nil),
+},
 ["base_number_of_additional_fissures"] = {
 	mod("AdditionalFissures", "BASE", nil),
 },
@@ -3364,10 +3367,10 @@ return function(mod, flag, skill)
 	mod("AdditionalCooldownUses", "BASE", nil)
 },
 ["base_limit_+"] = {
-	mod("AdditionalCooldownUses", "BASE", nil),
+	mod("AdditionalSkillLimit", "BASE", nil),
 },
 ["support_storm_skill_limit_+"] = {
-	mod("AdditionalCooldownUses", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Storm }),
+	mod("AdditionalSkillLimit", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Storm }),
 },
 ["kill_enemy_on_hit_if_under_10%_life"] = {
 	flag("CanCull"), -- none of the skills with this stat say anything about a 10% threshold
