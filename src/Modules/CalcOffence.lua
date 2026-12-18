@@ -1020,9 +1020,7 @@ function calcs.offence(env, actor, activeSkill)
 		local multiplier = (1 - calcResistForType("Chaos", skillCfg) / 100) * taken
 		-- An extracting attack needs a separate producer. Expose capacity and
 		-- mitigation per stored point without assuming a supply of Impales.
-		if skillFlags.attack and not skillFlags.fakeHit and not skillModList:Flag(skillCfg, "CannotExtractImpale")
-			and (skillModList:Flag(skillCfg, "CannotImpale") or not skillModList:HasMod("BASE", skillCfg, "ImpaleChance")) then
-			output.ImpaleExtractionsPerHit = 1 + m_max(skillModList:Sum("BASE", skillCfg, "SurpassingImpaleExtractionChance"), 0) / 100
+		if skillFlags.attack and skillFlags.hit and not skillFlags.fakeHit and not skillData.bladeHits then
 			output.SpectralImpaleHitMultiplier = multiplier
 			output.SpectralImpaleAreaMultiplier = multiplier * data.gameConstants.SpectralImpaleAoEDamagePercentage
 		end
@@ -4658,12 +4656,30 @@ function calcs.offence(env, actor, activeSkill)
 		output.ImpaleAddedDamage = 0
 		output.ImpalesPerHit = 0
 		-- The source selector reads each skill's cached MAIN result, even before a source is selected.
-		local checkImpaleSource = env.impaleSourceOnly or ((env.mode == "MAIN" or skillData.impaleApplicationsPerHit) and actor == env.player and skillModList:HasMod("BASE", cfg, "ImpaleChance"))
-		local checkImpaleExtraction = (env.impaleStoredDamage or 0) > 0 and actor == env.player and skillFlags.attack
+		local spectral = globalOutput.SpectralImpaleHitMultiplier ~= nil
+		local checkImpaleSource = env.impaleSourceOnly or ((env.mode == "MAIN" or skillData.impaleApplicationsPerHit or spectral) and actor == env.player and skillModList:HasMod("BASE", cfg, "ImpaleChance"))
+		local checkImpaleExtraction = not spectral and (env.impaleStoredDamage or 0) > 0 and actor == env.player and skillFlags.attack
+		if spectral then
+			output.ImpaleExtractionsPerHit = 0
+		end
 
 		for pass = 1, 2 do
 			-- Pass 1 is critical strike damage, pass 2 is non-critical strike
 			cfg.skillCond["CriticalStrike"] = (pass == 1)
+			-- A hit that can Impale cannot extract, even when the roll fails.
+			-- Resolve conditional modifiers for each hand and crit outcome.
+			local impaleCfg, impaleChance
+			if not skillFlags.fakeHit and (checkImpaleSource or checkImpaleExtraction or spectral) then
+				impaleCfg = copyTable(cfg, true)
+				impaleCfg.overrideCond = copyTable(cfg.overrideCond or {}, true)
+				impaleCfg.overrideCond.CriticalStrike = pass == 1
+				impaleChance = skillModList:Flag(impaleCfg, "CannotImpale") and 0 or m_min(m_max(skillModList:Sum("BASE", impaleCfg, "ImpaleChance"), 0), 100) / 100
+				if spectral and impaleChance == 0 and not skillModList:Flag(impaleCfg, "CannotExtractImpale") then
+					local probability = pass == 1 and output.CritChance / 100 or 1 - output.CritChance / 100
+					local extra = m_max(skillModList:Sum("BASE", impaleCfg, "SurpassingImpaleExtractionChance"), 0) / 100
+					output.ImpaleExtractionsPerHit = output.ImpaleExtractionsPerHit + probability * (1 + extra)
+				end
+			end
 
 			for _, damageType in ipairs(dmgTypeList) do
 				local damageTypeHitMin, damageTypeHitMax, damageTypeHitAvg, damageTypeLuckyChance, damageTypeHitAvgLucky, damageTypeHitAvgNotLucky = 0, 0, 0, 0, 0
@@ -4728,11 +4744,7 @@ function calcs.offence(env, actor, activeSkill)
 					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)
 					damageTypeHitAvg = damageTypeHitAvgNotLucky * (1 - damageTypeLuckyChance) + damageTypeHitAvgLucky * damageTypeLuckyChance
 					local impaleDamage, extraImpaleChance, averageImpaleDamage = 0, 0, 0
-					if damageType == "Physical" and not skillFlags.fakeHit and (checkImpaleSource or checkImpaleExtraction) then
-						local impaleCfg = copyTable(cfg, true)
-						impaleCfg.overrideCond = copyTable(cfg.overrideCond or {}, true)
-						impaleCfg.overrideCond.CriticalStrike = pass == 1
-						local impaleChance = skillModList:Flag(impaleCfg, "CannotImpale") and 0 or m_min(m_max(skillModList:Sum("BASE", impaleCfg, "ImpaleChance"), 0), 100) / 100
+					if damageType == "Physical" and impaleCfg then
 						if checkImpaleSource and impaleChance > 0 then
 							-- Average only hits that land and inflict Impale, including each hand's accuracy.
 							local weight = impaleChance * (output.HitChance or 100) / 100 * (pass == 1 and output.CritChance / 100 or (1 - output.CritChance / 100))
@@ -5339,6 +5351,18 @@ function calcs.offence(env, actor, activeSkill)
 		combineStat("ImpaleSourcePhysical", "AVERAGE")
 		combineStat("ImpaleSourceDamage", "AVERAGE")
 		combineStat("ImpaleSourceWeight", "AVERAGE")
+		if output.SpectralImpaleHitMultiplier then
+			if skillFlags.bothWeaponAttack then
+				local main, off = output.MainHand, output.OffHand
+				local hits = main.HitChance + off.HitChance
+				output.ImpaleExtractionsPerHit = hits > 0 and (main.ImpaleExtractionsPerHit * main.HitChance + off.ImpaleExtractionsPerHit * off.HitChance) / hits or 0
+			else
+				combineStat("ImpaleExtractionsPerHit", "AVERAGE")
+			end
+			if output.ImpaleSourceWeight > 0 and not output.ImpaleApplicationsPerHit then
+				output.ImpaleApplicationsPerHit = 1
+			end
+		end
 		combineStat("ImpaleAddedDamage", "DPS")
 		if skillFlags.impaleExtract and skillFlags.bothWeaponAttack then
 			local main, off = output.MainHand, output.OffHand
