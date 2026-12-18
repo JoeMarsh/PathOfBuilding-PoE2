@@ -5583,6 +5583,25 @@ function calcs.offence(env, actor, activeSkill)
 	for _, res in ipairs(baseResourceList) do
 		local amountMod = m_max(calcLib.mod(skillModList, skillCfg, res .. "LeechAmount"), 0)
 		local recoveryRateMod = output[res .. "RecoveryRateMod"] or 1
+		if res == "Life" then
+			local canLeechLife = not skillModList:Flag(skillCfg, "CannotLeechLife", "CannotGainLife", "GhostReaver", "ImmortalAmbition")
+				and not enemyDB:Flag(nil, "CannotLeechLifeFromSelf")
+			output.LifeLeechOverflow = canLeechLife and skillModList:Flag(skillCfg, "LifeLeechOverflow")
+			output.LifeLeechOnFull = canLeechLife and skillModList:Flag(skillCfg, "CanLeechLifeOnFullLife")
+			output.LifeLeechFullFactor = 1
+			if output.LifeLeechOverflow and amountMod > 0 then
+				-- Relative to the current calculation. A full-life configuration
+				-- already includes conditional amount modifiers.
+				local fullCfg = copyTable(skillCfg, true)
+				fullCfg.skillCond = copyTable(skillCfg.skillCond or { }, true)
+				fullCfg.skillCond.FullLife = true
+				output.LifeLeechFullFactor = m_max(calcLib.mod(skillModList, fullCfg, "LifeLeechAmount"), 0) / amountMod
+			end
+			output.LifeRegenOverflow = skillModList:Flag(skillCfg, "LifeRegenOverflow")
+			output.LifeFlaskOverflow = skillModList:Flag(skillCfg, "LifeFlaskOverflow")
+			output.ManaRegenOverflow = skillModList:Flag(skillCfg, "ManaRegenOverflow")
+			output.ManaFlaskOverflow = skillModList:Flag(skillCfg, "ManaFlaskOverflow")
+		end
 
 		-- Combine attack-specific
 		local effectiveRaw, activeInstances = 0, 0

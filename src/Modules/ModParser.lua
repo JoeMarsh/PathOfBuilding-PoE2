@@ -3357,6 +3357,12 @@ local specialModList = {
 	-- Slayer
 	["cannot be stunned while leeching"] = { flag("StunImmune", { type = "Condition", var = "Leeching" }), },
 	["you are immune to bleeding while leeching"] = { flag("BleedImmune", { type = "Condition", var = "Leeching" }), },
+	-- Overflow is specific to the recovery source. It does not by itself grant leech.
+	["life leech can overflow maximum life"] = { flag("LifeLeechOverflow") },
+	["life recovery from flasks can overflow maximum life"] = { flag("LifeFlaskOverflow") },
+	["life regeneration can overflow maximum life"] = { flag("LifeRegenOverflow") },
+	["mana recovery from regeneration overflows maximum mana"] = { flag("ManaRegenOverflow") },
+	["mana recovery from flasks can overflow maximum mana during effect"] = { flag("ManaFlaskOverflow", { type = "Condition", var = "UsingManaFlask" }) },
 	["life leech effects are not removed at full life"] = { flag("CanLeechLifeOnFullLife") },
 	["life leech effects are not removed when unreserved life is filled"] = { flag("CanLeechLifeOnFullLife") },
 	["energy shield leech effects from attacks are not removed at full energy shield"] = { flag("CanLeechEnergyShieldOnFullEnergyShield") },

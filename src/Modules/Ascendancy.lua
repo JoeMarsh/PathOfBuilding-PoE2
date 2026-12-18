@@ -182,7 +182,6 @@ function M.rules(mod, flag)
 		["prevent 0.5% of life loss from hits per rage, up to a maximum of 50%, then lose that much life over 4 seconds"] = {
 			mod("LifeLossPrevented", "BASE", 0.5, { type = "Multiplier", var = "Rage", limit = 100 }),
 		},
-		["life leech can overflow maximum life"] = { flag("CanLeechLifeOnFullLife") },
 		["hit damage is taken from mana before life if your current mana is higher than your current life"] = { flag("ManaFirstHit") },
 		["15% increased impale magnitude"] = { mod("ImpaleEffect", "INC", 15) },
 		["warcries do not expend their cooldown when used"] = { mod("CooldownRecovery", "OVERRIDE", 0, skill("Warcry")) },
