@@ -2577,7 +2577,12 @@ function calcs.offence(env, actor, activeSkill)
 		for _, resource in ipairs(costs.order) do
 			local val = costs[resource]
 			local skillCost = skillModList:Override(skillCfg, "Base"..resource.."CostOverride") or activeSkill.activeEffect.grantedEffectLevel.cost and activeSkill.activeEffect.grantedEffectLevel.cost[resource] or nil
-			local baseCost = round(skillCost and skillCost / data.costs[resource].Divisor or 0, 2)
+			-- Per-minute costs are rates. Preserve fractional units through
+			-- conversion and scaling, rounding only for display.
+			local baseCost = skillCost and skillCost / data.costs[resource].Divisor or 0
+			if val.upfront then
+				baseCost = round(baseCost, 2)
+			end
 			local baseCostNoMult = skillModList:Sum("BASE", skillCfg, resource.."CostNoMult") or 0 -- Flat cost from gem e.g. Divine Blessing
 			local divineBlessingCorrection = 0
 			if val.upfront then
@@ -2595,7 +2600,7 @@ function calcs.offence(env, actor, activeSkill)
 			val.baseCost = val.baseCost + baseCost
 			val.baseCostNoMult = val.baseCostNoMult + baseCostNoMult
 			local finalBaseCostRaw = val.baseCost * mult + val.baseCostNoMult + divineBlessingCorrection
-			val.finalBaseCost = m_floor(finalBaseCostRaw)
+			val.finalBaseCost = val.upfront and m_floor(finalBaseCostRaw) or finalBaseCostRaw
 			val.baseCostRaw = val.baseCostRaw and (val.baseCost * mult + val.baseCostNoMult + divineBlessingCorrection)
 			if val.type == "Life" then
 				local manaType = resource:gsub("Life", "Mana")
@@ -2614,7 +2619,11 @@ function calcs.offence(env, actor, activeSkill)
 					costs[manaType].baseCostNoMult = 0
 				elseif additionalLifeCost > 0 or hybridLifeCost > 0 then
 					val.baseCost = costs[manaType].baseCost
-					val.finalBaseCost = round(finalBaseCostRaw + round(costs[manaType].finalBaseCost * hybridLifeCost) + m_floor(val.baseCost * mult) * additionalLifeCost)
+					if val.upfront then
+						val.finalBaseCost = round(finalBaseCostRaw + round(costs[manaType].finalBaseCost * hybridLifeCost) + m_floor(val.baseCost * mult) * additionalLifeCost)
+					else
+						val.finalBaseCost = finalBaseCostRaw + costs[manaType].finalBaseCost * hybridLifeCost + val.baseCost * mult * additionalLifeCost
+					end
 					if val.upfront and hybridLifeCost > 0 then
 						-- Positive flat Mana cost is converted and rounded separately from the base cost.
 						val.totalCost = val.totalCost + round(m_max(0, skillModList:Sum("BASE", skillCfg, manaType.."Cost")) * hybridLifeCost)
@@ -2637,7 +2646,8 @@ function calcs.offence(env, actor, activeSkill)
 					costs[manaType].baseCostNoMult = 0
 				elseif additionalESCost > 0 then
 					val.baseCost = costs[manaType].baseCost
-					val.finalBaseCost = round(finalBaseCostRaw + round(costs[manaType].finalBaseCost * additionalESCost))
+					local converted = costs[manaType].finalBaseCost * additionalESCost
+					val.finalBaseCost = val.upfront and round(finalBaseCostRaw + round(converted)) or finalBaseCostRaw + converted
 				end
 			elseif val.type == "Ward" and resource == "Ward" then
 				local wardCostFromOtherCosts = 0
@@ -2680,20 +2690,12 @@ function calcs.offence(env, actor, activeSkill)
 				moreCost = skillModList:More(skillCfg, "Cost")
 				inc = skillModList:Sum("INC", skillCfg, val.type.."Cost", "Cost")
 				output[costNameRaw] = val.baseCostRaw and m_max(0, m_max(0, (1 + inc / 100) * val.baseCostRaw * moreType * moreCost / costEfficiency) + val.totalCost)
-				if inc < 0 then
-					output[costName] = m_max(0, m_ceil((1 + inc / 100) * output[costName]))
+				if val.upfront then
+					output[costName] = m_max(0, (inc < 0 and m_ceil or m_floor)((1 + inc / 100) * output[costName]))
+					output[costName] = m_max(0, (moreType < 1 and m_ceil or m_floor)(moreType * output[costName]))
+					output[costName] = m_max(0, (moreCost < 1 and m_ceil or m_floor)(moreCost * output[costName]))
 				else
-					output[costName] = m_max(0, m_floor((1 + inc / 100) * output[costName]))
-				end
-				if moreType < 1 then
-					output[costName] = m_max(0, m_ceil(moreType * output[costName]))
-				else
-					output[costName] = m_max(0, m_floor(moreType * output[costName]))
-				end
-				if moreCost < 1 then
-					output[costName] = m_max(0, m_ceil(moreCost * output[costName]))
-				else
-					output[costName] = m_max(0, m_floor(moreCost * output[costName]))
+					output[costName] = m_max(0, output[costName] * (1 + inc / 100) * moreType * moreCost)
 				end
 				-- Apply cost efficiency (similar to reservation efficiency)
 				output[costName] = m_max(0, output[costName] / costEfficiency)
@@ -2703,7 +2705,8 @@ function calcs.offence(env, actor, activeSkill)
 				end
 				output[costName] = m_max(0, output[costName] + val.totalCost)
 				if val.type == "Mana" and hybridLifeCost > 0 then -- Life/Mana Mastery
-					output[costName] = m_max(0, m_floor((1 - hybridLifeCost) * output[costName]))
+					local remainder = (1 - hybridLifeCost) * output[costName]
+					output[costName] = m_max(0, val.upfront and m_floor(remainder) or remainder)
 					output[costNameRaw] = output[costNameRaw] and m_max(0, (1 - hybridLifeCost) * output[costNameRaw])
 				end
 			else

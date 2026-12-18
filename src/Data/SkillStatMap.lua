@@ -657,6 +657,7 @@ return function(mod, flag, skill)
 },
 ["attack_speed_modifiers_apply_to_over_time_cost"] = {
 	flag("AttackSpeedScalesCost"),
+	sharedAcrossStatSets = true,
 },
 ["flask_mana_to_recover_+%"] = {
 	mod("FlaskManaRecovery", "INC", nil),

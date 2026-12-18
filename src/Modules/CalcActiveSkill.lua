@@ -89,7 +89,9 @@ local function mergeStatSet(set, onlyGlobals, skillEffect, grantedEffect, env, e
 			if map then
 				-- Some mods need different scalars for different stats, but the same value.  Putting them in a group allows this
 				for _, modOrGroup in ipairs(map) do
-					local isGlobal = isGlobalEffect(modOrGroup)
+					-- Some properties govern the skill use regardless of the damage
+					-- part selected for display. Keep these local to this skill.
+					local isGlobal = map.sharedAcrossStatSets or isGlobalEffect(modOrGroup)
 					if isGlobal and not onlyGlobals then
 						selectedGlobalStats[stat] = true
 					end
