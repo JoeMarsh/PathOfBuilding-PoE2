@@ -3138,6 +3138,8 @@ return function(mod, flag, skill)
 -- Final Strike
 ["support_vampiric_strikes_empower_after_x_ms"] = {
 	skill("vampiricBoostIntervalMs", nil),
+	flag("Condition:Empowered", { type = "Condition", var = "VampiricBoost" }),
+	flag("MaxEmpoweredUptimeRatio", { type = "Condition", var = "VampiricBoost" }),
 },
 ["final_strike_is_ancestrally_boosted"] = {
 	flag("Condition:AncestrallyBoosted", { type = "Condition", var = "FinalStrike" }),
