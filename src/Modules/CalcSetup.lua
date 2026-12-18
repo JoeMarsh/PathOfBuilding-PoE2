@@ -1180,7 +1180,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 		arcaneArchery = nodesModsList:Flag(nil, "ArcaneArchery") or modDB:Flag(nil, "ArcaneArchery") or false,
 	}
 	-- Only mutate equipped items in the real build pass; calculator overrides (e.g. node power) are transient.
-	if mode == "MAIN" then
+	if mode == "MAIN" and not build.itemsTab.previewTree then
 		local cache = build.itemsTab.lastWeaponFlagState
 		local losingGiantsBlood = cache and cache.giantsBlood and not weaponFlagState.giantsBlood
 		local losingInstrumentsOfPower = cache and cache.instrumentsOfPower and not weaponFlagState.instrumentsOfPower
@@ -1245,6 +1245,28 @@ function calcs.initEnv(build, mode, override, specEnv)
 				item = build.itemsTab.items[env.spec.jewels[slot.nodeId]]
 			else
 				item = build.itemsTab.items[slot.selItemId]
+			end
+			-- During a temporary tree comparison leave the selection intact
+			-- and exclude incompatible off hands from the calculation only.
+			if item and build.itemsTab.previewTree and slotName:match("^Weapon 2") and not override.repSlotName
+				and not build.itemsTab:IsItemValidForSlot(item, slotName, nil, weaponFlagState) then
+				goto continue
+			end
+			-- A loaded build may already be missing its weapon-enabling keystone.
+			-- Filter the unwearable off hand without editing the saved item set.
+			if item and slotName:match("^Weapon 2") and not giantsBlood then
+				local mainSlotName = slotName:gsub("^Weapon 2", "Weapon 1")
+				local mainItem = build.itemsTab.items[build.itemsTab.slots[mainSlotName].selItemId]
+				if override.repSlotName == mainSlotName then
+					mainItem = override.repItem
+				end
+				local function needsOneHandPermission(weapon)
+					local tags = weapon and weapon.base and weapon.base.tags
+					return tags and tags.twohand and (tags.sword or tags.axe or tags.mace)
+				end
+				if needsOneHandPermission(mainItem) or needsOneHandPermission(item) then
+					goto continue
+				end
 			end
 			-- Ignore a bow's incompatible wand in transient calculations and stale saved sets.
 			if item and item.type == "Wand" and slotName:match("^Weapon 2") and not weaponFlagState.arcaneArchery then
