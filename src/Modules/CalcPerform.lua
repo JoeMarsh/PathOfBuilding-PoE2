@@ -976,28 +976,33 @@ local function doActorMisc(env, actor)
 			modDB:NewMod("DamageTakenOverTime", "INC", effect, "Withered", { type = "Multiplier", var = "WitheredStack", limit = 10 } )
 		end
 		if enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
+			-- Both debuffs increase damage from hits and share modifiers to
+			-- Fully Broken Armour. Keep the sources separate in the breakdown.
+			local effectMod = calcLib.mod(modDB, nil, "FullyBrokenArmourEffect")
+			local function applyArmourDebuff(magnitude, source)
+				local effect = magnitude * effectMod
+				if modDB:Flag(nil, "FullyBrokenArmourIncreasesAllDamageFromHits") then
+					enemyDB:NewMod("DamageTaken", "INC", effect, source, ModFlag.Hit)
+					return
+				end
+				enemyDB:NewMod("PhysicalDamageTaken", "INC", effect, source, ModFlag.Hit)
+				for _, element in ipairs({ "Cold", "Fire", "Lightning" }) do
+					if modDB:Flag(nil, "ArmourBreak"..element.."DamageTaken") then
+						enemyDB:NewMod(element.."DamageTaken", "INC", effect, source, ModFlag.Hit)
+					end
+				end
+			end
+			applyArmourDebuff(25, "Fully Broken Armour")
 			if env.configInput.conditionEnemySunderedArmour then
 				local magnitude = 0
 				for _, skill in ipairs(env.player.activeSkillList) do
 					magnitude = m_max(magnitude, skill.skillData.sunderedArmourMagnitude or 0)
+					if skill.skillData.inflictsSunderedArmour then
+						magnitude = m_max(magnitude, data.gameConstants.SunderedArmourIncreasedPhysicalDamageTaken)
+					end
 				end
 				if magnitude > 0 then
-					enemyDB:NewMod("PhysicalDamageTaken", "INC", magnitude, "Sundered Armour")
-				end
-			end
-			local effect = 25 * (1 + modDB:Sum("INC", nil, "FullyBrokenArmourEffect") / 100)
-			if modDB:Flag(nil, "FullyBrokenArmourIncreasesAllDamageFromHits") then
-				enemyDB:NewMod("DamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
-			else
-				enemyDB:NewMod("PhysicalDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
-				if modDB:Flag(nil, "ArmourBreakColdDamageTaken") then
-					enemyDB:NewMod("ColdDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
-				end
-				if modDB:Flag(nil, "ArmourBreakFireDamageTaken") then
-					enemyDB:NewMod("FireDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
-				end
-				if modDB:Flag(nil, "ArmourBreakLightningDamageTaken") then
-					enemyDB:NewMod("LightningDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
+					applyArmourDebuff(magnitude, "Sundered Armour")
 				end
 			end
 		end

@@ -683,7 +683,7 @@ local function calcArmourBreak(output, skillModList, cfg)
 	end
 	local flat = skillModList:Sum("BASE", cfg, "ArmourBreakPerHit")
 	local all = skillModList:Sum("BASE", cfg, "DamageAsArmourBreak")
-	local scale = calcLib.mod(skillModList, cfg, "ArmourBreakPerHit")
+	local scale = calcLib.mod(skillModList, cfg, "ArmourBreakPerHit", "ArmourBreakEffect")
 	local crit = output.CritChance / 100
 	local average = flat
 	for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
@@ -739,11 +739,12 @@ function calcs.offence(env, actor, activeSkill)
 	skillFlags.impaleExtract = false
 	output.ImpaleSourceMagnitude = env.impaleStoredDamage or 0
 
-	-- A Sundered Armour application refreshes a full break rather than spending it.
+	-- Riven and Sundered Armour inherit and refresh an existing full break.
 	output.RefreshesArmourBreak = (skillData.sunderedArmourMagnitude or 0) > 0
+		or (skillData.rivenArmourMagnitudePercent or 0) > 0 or not not skillData.inflictsSunderedArmour
 	output.ConsumesArmourBreak = activeSkill.skillTypes[SkillType.ConsumesFullyBrokenArmour] and not output.RefreshesArmourBreak
 	output.BreaksBelowZero = modDB:GetCondition("CanArmourBreakBelowZero", skillCfg, nil)
-	output.ArmourBreakDuration = 15 * calcLib.mod(skillModList, skillCfg, "ArmourBreakDuration")
+	output.ArmourBreakDuration = data.gameConstants.BaseBrokenArmourDurationMs / 1000 * calcLib.mod(skillModList, skillCfg, "ArmourBreakDuration")
 
 	local function getSkillNameFromFlag(skillModList, flag)
 		local sourceMod = skillModList:Tabulate("FLAG", nil, flag)

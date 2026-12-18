@@ -207,6 +207,14 @@ return function(mod, flag, skill)
 ["sunder_armor_break_extra_magnitude"] = {
 	skill("sunderedArmourMagnitude", nil),
 },
+["support_hits_inflict_sundered_armour_on_hit"] = {
+	skill("inflictsSunderedArmour", true),
+},
+["exploit_debuff_attack_damage_to_convert_to_magnitude_%"] = {
+	-- Riven Armour is described on the payoff part of the attack.
+	skill("rivenArmourMagnitudePercent", nil),
+	sharedAcrossStatSets = true,
+},
 ["base_skill_show_average_damage_instead_of_dps"] = {
 	skill("showAverage", true),
 },
@@ -3400,6 +3408,12 @@ return function(mod, flag, skill)
 ["apply_X_armour_break_on_hit"] = {
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
 	mod("ArmourBreakPerHit", "BASE", nil),
+},
+["armour_break_amount_+%"] = {
+	mod("ArmourBreakPerHit", "INC", nil),
+},
+["armour_breaker_armour_break_amount_+%_final"] = {
+	mod("ArmourBreakPerHit", "MORE", nil),
 },
 ["apply_X_incision_on_hit"] = {
 	flag("Condition:CanInflictIncision", { type = "GlobalEffect", effectType = "Buff", effectName = "Incision" }),
