@@ -1956,19 +1956,39 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	if skillModList:Flag(skillCfg, "CanCreateHazards") then
-		-- Surpassing chance grants one additional activation per full 100%.
-		output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
+		-- A normal chance caps at one rearm. Each full 100% of surpassing
+		-- chance supplies another guaranteed rearm, plus the fractional roll.
+		local normal = m_min(100, skillModList:Sum("BASE", skillCfg, "NormalHazardRearmChance"))
+		local raw = m_max(0, normal + skillModList:Sum("BASE", skillCfg, "HazardRearmChance"))
+		output.HazardRearmChance = raw
 		output.HazardRearmTime = skillModList:Override(skillCfg, "TrapRearmTime")
 		if skillData.hazardExpiryTrigger and skillData.hazardBaseDuration then
 			-- Delayed Reaction permits an immediate trigger and one at expiry.
 			-- Only hazards without an existing duration receive its base duration.
-			local durationBase = (skillData.duration or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "PrimaryDuration")
+			-- A trap payload's ground effect may have its own duration, which
+			-- is independent of the lifetime of the trap that created it.
+			local durationBase = activeSkill.skillTypes[SkillType.TriggeredByTrap] and data.gameConstants.TrapBaseExpirationDurationMs / 1000
+				or (skillData.duration or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "PrimaryDuration")
 			if durationBase <= 0 then
 				durationBase = skillData.hazardBaseDuration
 			end
 			output.HazardDuration = durationBase * calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration")
-			local canRearm = not output.HazardRearmTime or output.HazardRearmTime <= output.HazardDuration
-			output.HazardRearmChance = canRearm and m_min(output.HazardRearmChance, 100) or 0
+			-- Only count a rearm ready before expiry. Simultaneous events
+			-- have no guaranteed ordering.
+			local canRearm = (output.HazardRearmTime or 0) < output.HazardDuration
+			output.HazardRearmChance = canRearm and m_min(raw, 100) or 0
+		end
+		if breakdown then
+			breakdown.HazardRearmChance = {
+				s_format("%.2f%% ^8(before timing restrictions)", raw),
+			}
+			if output.HazardDuration then
+				t_insert(breakdown.HazardRearmChance, s_format("%.3fs ^8(until expiry, at most one rearm)", output.HazardDuration))
+				if output.HazardRearmTime then
+					t_insert(breakdown.HazardRearmChance, s_format("%.3fs ^8(must finish before expiry)", output.HazardRearmTime))
+				end
+			end
+			t_insert(breakdown.HazardRearmChance, s_format("= %.2f ^8(average activations including first trigger)", 1 + output.HazardRearmChance / 100))
 		end
 		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
 	end
@@ -2138,11 +2158,10 @@ function calcs.offence(env, actor, activeSkill)
 		local averageCooldown = cooldownMode == "AVERAGE" and noCooldownChance > 0
 		output.Cooldown = cooldown
 		output.EffectiveCooldown = averageCooldown and effectiveCooldown or cooldown
-		if skillData.triggerOnHazard and (env.configInput.hazardTriggersPerSecond or 0) > 0 then
-			local activations = env.configInput.hazardTriggersPerSecond
+		if skillData.triggerOnHazard then
+			local activations = m_max(env.configInput.hazardTriggersPerSecond or 0, 0)
 			-- Stored uses affect bursts but do not change the sustained recovery rate.
-			output.SkillTriggerRate = m_min(activations, 1 / output.EffectiveCooldown)
-			skillData.triggered = true
+			output.SkillTriggerRate = output.EffectiveCooldown > 0 and m_min(activations, 1 / output.EffectiveCooldown) or activations
 			skillData.triggerRate = output.SkillTriggerRate
 			if breakdown then
 				breakdown.SkillTriggerRate = {
@@ -3241,7 +3260,7 @@ function calcs.offence(env, actor, activeSkill)
 			output.TriggerTime = output.Time
 			output.Speed = 1 / output.Time
 		elseif skillData.triggerRate and skillData.triggered then
-			output.Time = 1 / skillData.triggerRate
+			output.Time = skillData.triggerRate > 0 and 1 / skillData.triggerRate or 0
 			output.TriggerTime = output.Time
 			output.Speed = skillData.triggerRate
 			skillData.showAverage = false
@@ -3389,6 +3408,11 @@ function calcs.offence(env, actor, activeSkill)
 				output.Speed = output.Speed * totemActionSpeed
 				output.CastRate = output.Speed
 			end
+			-- CastRate remains the animation rate. Speed counts individual
+			-- throws, each of which requires its own recovered cooldown use.
+			if globalOutput.TrapBatchSize then
+				output.Speed = output.Speed * globalOutput.TrapBatchSize
+			end
 			if globalOutput.Cooldown then
 				output.Cooldown = globalOutput.Cooldown
 				if not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
@@ -3506,8 +3530,12 @@ function calcs.offence(env, actor, activeSkill)
 					t_insert(breakdown.Speed, s_format(" 1 / %.2fs ^8(eff. attack time)", 1 / output.Speed))
 					t_insert(breakdown.Speed, s_format("= %.2f ^8(eff. attack rate)", output.Speed))
 				end
+				if globalOutput.TrapBatchSize then
+					t_insert(breakdown.Speed, s_format("x %d ^8(traps per throw with uses available)", globalOutput.TrapBatchSize))
+					t_insert(breakdown.Speed, s_format("= %.2f ^8(traps per second before cooldown)", output.CastRate * globalOutput.TrapBatchSize))
+				end
 				-- Cooldown:
-				if output.Cooldown and (1 / output.Cooldown) < output.CastRate and not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
+				if output.Cooldown and (1 / output.Cooldown) < output.CastRate * (globalOutput.TrapBatchSize or 1) and not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
 					t_insert(breakdown.Speed, s_format("\n"))
 					t_insert(breakdown.Speed, s_format("1 / %.2f ^8(skill cooldown)", output.Cooldown))
 					if output.Repeats > 1 then
@@ -6149,7 +6177,7 @@ function calcs.offence(env, actor, activeSkill)
 			local baseMaxVal = calcAilmentDamage(ailment, 100, hitMax, critMax, true) * ailmentPercentBase
 			local baseVal = calcAilmentDamage(ailment, ailmentCritChance, hitAvg, critAvg) * ailmentPercentBase
 
-			if baseVal > 0 and not (skillData.triggerOnHazard and output.Speed == 0) then
+			if baseVal > 0 and not (skillData.triggered and skillData.triggerRate == 0) then
 				skillFlags[ailment:lower()] = true
 				local effMult = 1
 				if env.mode_effective then

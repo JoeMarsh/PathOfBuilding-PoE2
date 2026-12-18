@@ -1009,8 +1009,11 @@ local function freezingTrapFragments(env, actor)
 			if source.socketGroup == skill.socketGroup and source.activeEffect.grantedEffect.id == "FreezingTrapPlayer"
 				and not getSkillFlags(env, source).disable then
 				local sourceData = getSourceData(env, source)
-				if sourceData and (sourceData.Env.player.output.ImpalesPerHit or 0) > 0 then
-					rate = (sourceData.HitSpeed or sourceData.Speed) * (sourceData.HitChance or 100) / 100 * uptime
+				local out = sourceData and sourceData.Env.player.output
+				if out and (out.ImpalesPerHit or 0) > 0 then
+					-- Speed includes Multitrap and cooldown recovery. Rearms
+					-- supply additional activations without spending more uses.
+					rate = out.Speed * (1 + (out.HazardRearmChance or 0) / 100) * (out.HitChance or 100) / 100 * uptime
 					skill.skillData.triggerSourceUUID = cacheSkillUUID(source, env)
 				end
 				break
@@ -1025,7 +1028,8 @@ local function freezingTrapFragments(env, actor)
 	skill.infoTrigger = "Freezing Trap"
 	if actor.breakdown then
 		actor.breakdown.SkillTriggerRate = {
-			"Assuming one trigger per Freezing Trap hit that extracts Impale",
+			"One hit per activation, including rearms, with no secondary overlap",
+			"One trigger per hit that extracts Impale",
 			s_format("= %.2f ^8(triggers per second)", rate),
 		}
 	end

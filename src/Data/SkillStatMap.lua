@@ -203,6 +203,7 @@ return function(mod, flag, skill)
 },
 ["skill_is_triggered_when_your_hazard_triggers"] = {
 	skill("triggerOnHazard", true),
+	skill("triggered", true),
 },
 ["sunder_armor_break_extra_magnitude"] = {
 	skill("sunderedArmourMagnitude", nil),
@@ -561,7 +562,10 @@ return function(mod, flag, skill)
 	flag("NoRepeatBonuses"),
 },
 ["hazard_rearm_%_chance"] = {
-	mod("HazardRearmChance", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Hazard } ),
+	mod("NormalHazardRearmChance", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Hazard } ),
+},
+["trap_rearm_surpassing_%_chance"] = {
+	mod("HazardRearmChance", "BASE", nil, 0, KeywordFlag.Trap),
 },
 ["hazard_rearm_surpassing_%_chance"] = {
 	mod("HazardRearmChance", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Hazard }),

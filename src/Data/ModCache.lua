@@ -7441,7 +7441,9 @@ c["Fire Damage from Hits also Contributes to Poison Magnitude"]={nil,"Fire Damag
 c["Fire Resistance is unaffected by Area Penalties"]={nil,"Fire Resistance is unaffected by Area Penalties "}
 c["Fire Skills have 20% chance to Poison on Hit"]={{[1]={flags=0,keywordFlags=32,name="PoisonChance",type="BASE",value=20}},nil}
 c["Fire Spells Convert 100% of Fire Damage to Chaos Damage"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={skillType=28,type="SkillType"},flags=0,keywordFlags=0,name="FireDamageConvertToChaos",type="BASE",value="100"}},nil}
-c["First Trap: +10% Surpassing chance to Rearm"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="HazardRearmChance",type="BASE",value=10}},nil}
+c["First Trap: +10% Surpassing chance to Rearm"]={nil,"First Trap: +10% Surpassing chance to Rearm "}
+c["First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm"]={nil,"First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm "}
+c["First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm Third Trap: +40% Surpassing chance to Rearm"]={nil,"First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm Third Trap: +40% Surpassing chance to Rearm "}
 c["First Trap: 11% chance for Damage with Hits to be Lucky"]={nil,"First Trap: 11% chance for Damage with Hits to be Lucky "}
 c["First Trap: 11% chance for Damage with Hits to be Lucky Second Trap: 33% chance for Damage with Hits to be Lucky"]={nil,"First Trap: 11% chance for Damage with Hits to be Lucky Second Trap: 33% chance for Damage with Hits to be Lucky "}
 c["First Trap: 11% chance for Damage with Hits to be Lucky Second Trap: 33% chance for Damage with Hits to be Lucky Third Trap: 66% chance for Damage with Hits to be Lucky"]={nil,"First Trap: 11% chance for Damage with Hits to be Lucky Second Trap: 33% chance for Damage with Hits to be Lucky Third Trap: 66% chance for Damage with Hits to be Lucky "}
@@ -10001,9 +10003,9 @@ c["Socketed Skills Summon your maximum number of Totems in formation"]={nil,"Soc
 c["Socketed Warcry Skills have +1 Cooldown Use"]={{[1]={[1]={keyword="warcry",slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSkillMod",type="LIST",value={mod={flags=0,keywordFlags=0,name="AdditionalCooldownUses",type="BASE",value=1}}}},nil}
 c["Sorcery Ward's Barrier can also take Physical and Chaos Damage from Hits"]={{[1]={flags=0,keywordFlags=0,name="Condition:CeremonialAblution",type="FLAG",value=true}},nil}
 c["Soul Eater"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHaveSoulEater",type="FLAG",value=true}},nil}
+end)();(function()
 c["Spear Projectile Attacks Consume a Frenzy Charge to fire 2 additional Projectiles"]={nil,"Spear Projectile Attacks Consume a Frenzy Charge to fire 2 additional Projectiles "}
 c["Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target"]={nil,"Spear Skills inflict a Bloodstone Lance on Hit, up to a maximum of 30 on each target "}
-end)();(function()
 c["Spectres have 75% increased maximum Life"]={{[1]={[1]={includeTransfigured=true,skillName="Raise Spectre",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Life",type="INC",value=75}}}},nil}
 c["Spell Hits Gain 27% of Damage as Extra Chaos Damage per Curse on target"]={{[1]={[1]={type="Multiplier",var="CurseOnEnemy"},flags=4,keywordFlags=131072,name="DamageGainAsChaos",type="BASE",value=27}},nil}
 c["Spell Hits Gain 27% of Damage as Extra Physical Damage per Curse on target"]={{[1]={[1]={type="Multiplier",var="CurseOnEnemy"},flags=4,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=27}},nil}
@@ -10186,9 +10188,9 @@ c["Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger 
 c["Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage"]={nil,"Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage "}
 c["Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup"]={nil,"Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup "}
 c["Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments"]={nil,"Traps Triggered by breaking Stealth grant bonuses to the skills they Trigger based on order Triggered: First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments "}
-c["Traps have 100% Surpassing Chance to Rearm"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="HazardRearmChance",type="BASE",value=100}},nil}
-c["Traps have 20% Surpassing Chance to Rearm"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="HazardRearmChance",type="BASE",value=20}},nil}
-c["Traps have 5% Surpassing Chance to Rearm"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="HazardRearmChance",type="BASE",value=5}},nil}
+c["Traps have 100% Surpassing Chance to Rearm"]={{[1]={flags=0,keywordFlags=4096,name="HazardRearmChance",type="BASE",value=100}},nil}
+c["Traps have 20% Surpassing Chance to Rearm"]={{[1]={flags=0,keywordFlags=4096,name="HazardRearmChance",type="BASE",value=20}},nil}
+c["Traps have 5% Surpassing Chance to Rearm"]={{[1]={flags=0,keywordFlags=4096,name="HazardRearmChance",type="BASE",value=5}},nil}
 c["Trarthan Ingenuity"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Trarthan Ingenuity"},[2]={flags=0,keywordFlags=0,name="Condition:HaveTrarthanIngenuity",type="FLAG",value=true}},nil}
 c["Trarthan Rebellion Technique"]={nil,"Trarthan Rebellion Technique "}
 c["Treat Cold Damage as though it was Physical for determining Impale Magnitude"]={nil,"Treat Cold Damage as though it was Physical for determining Impale Magnitude "}
