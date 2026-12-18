@@ -8612,7 +8612,7 @@ skills["ExplosiveShotAmmoPlayer"] = {
 	},
 	castTime = 1.5,
 	qualityStats = {
-		{ "dummy_stat_display_nothing", 0.001, {  } },
+		{ "active_skill_reload_speed_+%_final", 1, {  } },
 	},
 	altQualityStats = {
 		{ "base_number_of_crossbow_bolts", 0.1, {  } },
@@ -8736,7 +8736,6 @@ skills["ExplosiveShotPlayer"] = {
 	},
 	castTime = 1,
 	qualityStats = {
-		{ "active_skill_ignite_effect_+%_final", 1.5, {  } },
 	},
 	altQualityStats = {
 	},
@@ -24655,7 +24654,7 @@ skills["EvisceratePlayer"] = {
 	baseTypeName = "Eviscerate",
 	icon = "Art/2DArt/SkillIcons/DuelistKillZone.dds",
 	color = 1,
-	description = "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and increase the rest of the Skill use's effectiveness.",
+	description = "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and prolong the Skill use, causing you to teleport and Strike even more times in a larger area.",
 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.Physical] = true, [SkillType.Strike] = true, [SkillType.ConsumesCharges] = true, [SkillType.KillingBlowsSliceEnemies] = true, [SkillType.RequiresCharges] = true, [SkillType.HasUsageCondition] = true, [SkillType.SkillConsumesFrenzyChargesOnUse] = true, },
 	weaponTypes = {
 		["One Hand Sword"] = true,
@@ -24763,6 +24762,7 @@ skills["EvisceratePlayer"] = {
 			stats = {
 				"cannot_gain_frenzy_charges_during_skill",
 				"killing_blows_will_slice_enemies",
+				"display_skill_hits_with_both_weapons_when_dual_wielding",
 			},
 			levels = {
 				[1] = { actorLevel = 1, },
