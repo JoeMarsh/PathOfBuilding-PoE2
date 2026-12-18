@@ -1935,7 +1935,24 @@ function calcs.offence(env, actor, activeSkill)
 	-- amount per qualifying event, without granting a stack per projectile.
 	if not activeSkill.skillTypes[SkillType.UsedByProxy] and not skillFlags.minion then
 		if skillFlags.hit and not skillFlags.fakeHit then
+			-- A timed boost applies to the supported skill only. The same
+			-- condition may already be granted by a passive or weapon.
+			if skillData.vampiricBoostIntervalMs and skillModList:Sum("BASE", skillCfg, "VampiricInterval") == 0 then
+				output.VampiricSupportInterval = skillData.vampiricBoostIntervalMs / 1000
+				local boosted = { type = "Condition", var = "VampiricBoost" }
+				skillModList:NewMod("PhysicalDamage", "MORE", data.gameConstants.VampiricStrikePhysicalDamagePlusPercentFinal, "Vampiric Boost", 0, 0, boosted)
+				skillModList:NewMod("PhysicalDamageLifeLeech", "BASE", data.gameConstants.VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad / 100, "Vampiric Boost", ModFlag.Attack, 0, boosted)
+			end
 			output.RageOnHit = skillModList:Sum("BASE", skillCfg, "RageOnHit")
+			output.GainMaximumRageOnHitChance = skillModList:Sum("BASE", skillCfg, "GainMaximumRageOnHitChance")
+			-- Optional on-use payment, distinct from the ordinary skill cost.
+			if skillData.lifeLossPercentPerFiveRage then
+				output.LifeLossPercentPerFiveRage = skillData.lifeLossPercentPerFiveRage
+				output.RageLifeLossOnUse = m_floor((output.Life or 0) * m_floor((output.Rage or 0) / 5) * skillData.lifeLossPercentPerFiveRage / 100)
+			end
+			if skillData.maximumRageOnMeleeHitPercent and skillFlags.melee then
+				output.RageOnHit = output.RageOnHit + m_floor((output.MaximumRage or 0) * skillData.maximumRageOnMeleeHitPercent / 100)
+			end
 			output.RageOnIgnite = skillModList:Sum("BASE", skillCfg, "RageOnIgnite")
 		end
 		output.RageOnKill = skillModList:Sum("BASE", skillCfg, "RageOnKill")
@@ -7242,6 +7259,13 @@ function calcs.offence(env, actor, activeSkill)
 		output.CombinedAvgToMonsterLife = output.CombinedAvg / monsterLife * 100
 	end
 	-- Parry Stats
+	-- These are properties of a hit, independent of the current enemy debuff.
+	if skillFlags.hit then
+		output.FrenzyOnParriedConsumption = skillData.frenzyOnParriedConsumption
+		output.AppliesParriedOnHit = skillModList:Flag(skillCfg, "AppliesParriedOnHit")
+		output.PreservesParriedOnHit = skillModList:Flag(skillCfg, "PreservesParriedOnHit")
+		output.CountsAsConsumingParried = skillModList:Flag(skillCfg, "CountsAsConsumingParried")
+	end
 	-- NOTE: This section is mainly for skill-specific breakdowns. Actual application of damage modifier is handled in `CalcPerform`
 	local parryDebuffMagnitudeMod = calcLib.mod(skillModList, skillCfg, "ParryDebuffMagnitude")
 	if skillData.parryDebuffBaseMagnitude and parryDebuffMagnitudeMod and parryDebuffMagnitudeMod ~= 1 then

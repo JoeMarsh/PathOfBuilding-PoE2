@@ -1295,6 +1295,7 @@ local preFlagList = {
 	["^attacks with this weapon "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
 	["^attacks with this weapon [hd][ae][va][el] "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
 	["^hits with this weapon [hd][ae][va][el] "] = { flags = ModFlag.Hit, tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
+	["^hits with this weapon "] = { flags = ModFlag.Hit, tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
 	-- Skill types
 	["^attacks [ghd][ae][iva][eln] "] = { flags = ModFlag.Attack },
 	["^attacks using your weapons [ghd][ae][iva][eln] "] = { flags = ModFlag.Attack, tag = { type = "SkillType", skillType = SkillType.NonWeaponAttack, neg = true }},
@@ -2330,6 +2331,32 @@ local dmgTypes
 -- List of special modifiers
 ---@type table<string, Mod[]|fun(...: any):Mod[]?>
 local specialModList = {
+	["defend with (%d+)%% of armour while on low life"] = function(num)
+		return { mod("ArmourDefense", "MAX", num - 100, { type = "Condition", var = "LowLife" }) }
+	end,
+	["opening blows crush targets"] = {
+		mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed") }, { type = "Condition", var = "OpeningBlow" }),
+	},
+	["(%d+)%% of armour also applies to elemental damage for each of your elemental resistances which is below (%d+)%%"] = function(num, _, limit)
+		local mods = { }
+		for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
+			t_insert(mods, mod("ArmourAppliesToElementalDamageTaken", "BASE", num,
+				{ type = "StatThreshold", stat = elem .. "Resist", threshold = limit - 0.000001, upper = true }))
+		end
+		return mods
+	end,
+	["(%d+)%% chance that if you would gain rage on hit, you instead gain up to your maximum rage"] = function(num)
+		return { mod("GainMaximumRageOnHitChance", "BASE", num) }
+	end,
+	["engage applies parried on hit while in off%-hand"] = {
+		flag("AppliesParriedOnHit", { type = "SlotNumber", num = 2 }, { type = "SkillName", skillName = "Engage" }),
+	},
+	["hits do not remove the parried debuff while in your main hand"] = {
+		flag("PreservesParriedOnHit", { type = "SlotNumber", num = 1 }),
+	},
+	["all hits count as consuming the parried debuff while in your main hand"] = {
+		flag("CountsAsConsumingParried", { type = "SlotNumber", num = 1 }),
+	},
 	-- Explode mods
 	["enemies you kill have a (%d+)%% chance to explode, dealing a (.+) of their maximum life as (.+) damage"] = function(chance, _, amount, type)	-- Obliteration, Unspeakable Gifts (chaos cluster), synth implicit mod, current crusader body mod, Ngamahu Warmonger tattoo
 		return explodeFunc(chance, amount, type)

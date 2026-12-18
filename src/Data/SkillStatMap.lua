@@ -805,6 +805,16 @@ return function(mod, flag, skill)
 ["attack_speed_+%_with_atleast_20_rage"] = {
 	mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "MultiplierThreshold", var = "Rage", threshold = 20 })
 },
+["support_medveds_felling_attack_speed_+%_per_5_rage"] = {
+	mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Rage", div = 5 }),
+},
+["support_medveds_felling_gain_x%_of_maximum_rage_on_melee_hit"] = {
+	skill("maximumRageOnMeleeHitPercent", nil),
+	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" }),
+},
+["support_medveds_felling_lose_x%_of_life_per_5_rage_on_skill_use"] = {
+	skill("lifeLossPercentPerFiveRage", nil),
+},
 ["supported_skill_attack_speed_+%_per_5_rage"] = {
 	mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Rage", div = 5 })
 },
@@ -3130,6 +3140,9 @@ return function(mod, flag, skill)
 	mod("AftershockChance", "BASE", nil)
 },
 -- Final Strike
+["support_vampiric_strikes_empower_after_x_ms"] = {
+	skill("vampiricBoostIntervalMs", nil),
+},
 ["final_strike_is_ancestrally_boosted"] = {
 	flag("Condition:AncestrallyBoosted", { type = "Condition", var = "FinalStrike" }),
 	flag("MaxBoostedUptimeRatio", { type = "Condition", var = "FinalStrike"}),
@@ -3499,6 +3512,9 @@ return function(mod, flag, skill)
 },
 ["base_maximum_life_is_one"] = {
 	mod("Life", "OVERRIDE", nil),
+},
+["consume_parry_debuff_on_hit_to_gain_X_frenzy_charges"] = {
+	skill("frenzyOnParriedConsumption", nil),
 },
 ["set_max_frenzy_charges"] = {
 	mod("FrenzyChargesMax", "OVERRIDE", nil),
