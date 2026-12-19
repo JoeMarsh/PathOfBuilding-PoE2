@@ -29577,6 +29577,11 @@ skills["PestilentVolleyPlayer"] = {
 			label = "Projectiles",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "pestilent_volley_statset_0",
+			statMap = {
+				["pestilent_volley_explosion_radius_+_if_target_poisoned"] = {
+					mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Poisoned" }),
+				},
+			},
 			baseFlags = {
 				attack = true, -- Attack type without Spell or NonWeaponAttack
 				projectile = true, -- base_is_projectile stat on a hit/projectile skill
@@ -29647,7 +29652,12 @@ skills["PestilentVolleyPlayer"] = {
 		[2] = {
 			label = "Gas Cloud",
 			incrementalEffectiveness = 0.054999999701977,
-			statDescriptionScope = "pestilent_volley_statset_1",
+			statDescriptionScope = "pestilent_volley_statset_2",
+			statMap = {
+				["pestilent_volley_explosion_radius_+_if_target_poisoned"] = {
+					mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Poisoned" }),
+				},
+			},
 			baseFlags = {
 				area = true, -- is_area_damage stat
 				attack = true, -- Attack type without Spell or NonWeaponAttack
@@ -29724,7 +29734,12 @@ skills["PestilentVolleyPlayer"] = {
 		[3] = {
 			label = "Gas Explosion",
 			incrementalEffectiveness = 0.054999999701977,
-			statDescriptionScope = "pestilent_volley_statset_2",
+			statDescriptionScope = "pestilent_volley_statset_3",
+			statMap = {
+				["pestilent_volley_explosion_radius_+_if_target_poisoned"] = {
+					mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Poisoned" }),
+				},
+			},
 			baseFlags = {
 				area = true, -- is_area_damage stat
 				attack = true, -- Attack type without Spell or NonWeaponAttack
@@ -31685,6 +31700,12 @@ skills["ViperStrikePlayer"] = {
 			label = "Viper Strike",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
+			statMap = {
+				["number_of_additional_poison_stacks_while_dual_wielding"] = {
+					mod("PoisonStacks", "BASE", nil, 0, 0, { type = "Condition", var = "DualWielding" }),
+					flag("PoisonCanStack", { type = "Condition", var = "DualWielding" }),
+				},
+			},
 			baseFlags = {
 				area = true, -- is_area_damage stat
 				attack = true, -- Attack type without Spell or NonWeaponAttack

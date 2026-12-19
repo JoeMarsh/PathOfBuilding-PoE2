@@ -1060,10 +1060,12 @@ return function(mod, flag, skill)
 	mod("EnemyBleedDuration", "INC", nil),
 },
 ["toxic_pustule_max_burst_damage_+%_final_from_stored_poison"] = {
-	skill("pustuleMaxDamage", nil),
+	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+	div = 100,
 },
 ["toxic_pustule_max_additional_burst_base_radius_+"] = {
-	skill("pustuleMaxRadiusBonus", nil),
+	mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+	div = 100,
 },
 ["base_number_of_earthquakes_allowed"] = {
 	skill("detonationLimit", nil),
