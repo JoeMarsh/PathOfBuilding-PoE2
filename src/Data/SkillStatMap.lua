@@ -518,7 +518,7 @@ return function(mod, flag, skill)
 ["summon_sacred_wisps_on_hit"] = {
 	skill("triggeredBySacredWisps", true,  { type = "SkillType", skillTypeList = {SkillType.Spell, SkillType.RangedAttack}}),
 },
-["skill_double_hits_when_dual_wielding"] = {
+["display_skill_hits_with_both_weapons_when_dual_wielding"] = {
 	skill("doubleHitsWhenDualWielding", true),
 },
 ["display_skill_hits_with_both_weapons_when_dual_wielding"] = {
