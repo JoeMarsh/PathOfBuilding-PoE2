@@ -323,6 +323,7 @@ return function(mod, flag, skill)
 },
 ["cast_on_crit_gain_X_centienergy_per_monster_power_on_crit"] = {
 	skill("energyPerPowerOnCrit", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling"] = {
@@ -331,34 +332,42 @@ return function(mod, flag, skill)
 },
 ["cast_fire_spell_on_hit_gain_X_centienergy_per_monster_power_on_hit"] = {
 	skill("energyPerPowerOnMeleeHit", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_lightning_spell_on_hit_gain_X_centienergy_per_monster_power_on_hit"] = {
 	skill("energyPerPowerOnMeleeHit", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_on_shock_gain_X_centienergy_per_monster_power_on_shock"] = {
 	skill("energyPerPowerOnShock", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_on_ignite_gain_X_centienergy_per_monster_power_on_ignite"] = {
 	skill("energyPerPowerOnIgnite", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_on_freeze_gain_X_centienergy_per_monster_power_on_freeze"] = {
 	skill("energyPerPowerOnFreeze", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["elemental_invocation_gain_X_centienergy_per_monster_power_on_shock"] = {
 	skill("energyPerPowerOnShock", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["elemental_invocation_gain_X_centienergy_per_monster_power_on_ignite"] = {
 	skill("energyPerPowerOnIgnite", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["elemental_invocation_gain_X_centienergy_per_monster_power_on_freeze"] = {
 	skill("energyPerPowerOnFreeze", nil),
+	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff" }),
 	div = 100,
 },
 ["cast_on_block_gain_X_centienergy_on_block"] = {
@@ -428,6 +437,14 @@ return function(mod, flag, skill)
 ["support_mana_flare_%_of_current_mana_consumed"] = {
 	mod("FireMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Mana", percentVar = "CurrentManaPercentage" }),
 	mod("FireMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Mana", percentVar = "CurrentManaPercentage" }),
+	div = 100,
+},
+["cold_damage_can_inflict_bleeding"] = {
+	flag("ColdCanBleed"),
+},
+["support_blood_nova_%_of_current_life_consumed"] = {
+	mod("PhysicalMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "LifeUnreserved", percentVar = "CurrentLifePercentage" }),
+	mod("PhysicalMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "LifeUnreserved", percentVar = "CurrentLifePercentage" }),
 	div = 100,
 },
 ["chance_to_trigger_volcanic_eruption"] = {
@@ -1354,6 +1371,9 @@ return function(mod, flag, skill)
 ["hits_ignore_enemy_monster_physical_damage_reduction_%_chance"] = {
 	mod("ChanceToIgnoreEnemyPhysicalDamageReduction", "BASE", nil),
 },
+["active_skill_damage_+%_final_vs_unique_enemies"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Unique" }),
+},
 -- PvP Damage
 ["support_makes_skill_mine_pvp_damage_+%_final"] = {
 	mod("PvpDamageMultiplier", "MORE", nil),
@@ -1921,6 +1941,9 @@ return function(mod, flag, skill)
 },
 ["base_deal_no_chaos_damage"] = {
 	flag("DealNoChaos"),
+},
+["base_deal_no_damage_over_time"] = {
+	flag("DealNoDamage")
 },
 ["all_damage_can_ignite"] = {
 	flag("PhysicalCanIgnite"),

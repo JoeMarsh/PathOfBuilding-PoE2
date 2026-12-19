@@ -117,6 +117,9 @@ local configSettings = {
 	{ var = "multiplierCurrentManaPercentage", type = "count", label = "Current ^x7070FFMana^7 %:", ifSkillData = "currentManaPercentage", defaultState = 100, apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:CurrentManaPercentage", "BASE", m_max(m_min(val,100), 0), "Config")
 	end },
+	{ var = "multiplierCurrentLifePercentage", type = "count", label = "Current ^xE05030Life^7 %:", ifSkillData = "currentLifePercentage", defaultState = 100, tooltip = "Percentage of unreserved ^xE05030Life ^7you have when the skill consumes ^xE05030Life^7.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:CurrentLifePercentage", "BASE", m_max(m_min(val,100), 0), "Config")
+	end },
 	{ var = "conditionStationary", type = "count", label = "Time spent stationary", ifCond = "Stationary",
 		tooltip = "Applies mods that use `while stationary` and `per / every second while stationary`",
 		apply = function(val, modList, enemyModList)
@@ -351,6 +354,11 @@ local configSettings = {
 	{ label = "Cyclone:", ifSkill = { "Cyclone", "Arctic Cyclone" }, includeTransfigured = true },
 	{ var = "channellingCycloneCheck", type = "check", label = "Are you Channelling Cyclone?", ifSkill = "Cyclone", includeTransfigured = true, apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:ChannellingCyclone", "FLAG", true, "Config")
+	end },
+	{ var = "cycloneElement", type = "list", label = "Cyclone Elemental Ground:", ifSkill = { "Cyclone", "Arctic Cyclone" }, tooltip = "Cyclone has overlapped an Elemental Ground Surface and taken on its Element.", list = {{val="NONE",label="None"},{val="Cold",label="^x3F6DB3Cold"},{val="Fire",label="^xB97123Fire"},{val="Lightning",label="^xADAA47Lightning"}}, apply = function(val, modList, enemyModList)
+		if val ~= "NONE" then
+			modList:NewMod("Condition:Cyclone"..val, "FLAG", true, "Config")
+		end
 	end },
 	{ var = "cycloneIgnitedGround", type = "check", label = "Over ^xB97123Ignited^7 Ground?", ifSkill = { "Cyclone", "Arctic Cyclone" }, tooltip = "Cyclone gains damage as ^xB97123Fire^7 while over Ignited Ground.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:IgnitedGroundBoostChance", "BASE", 100, "Config")
@@ -745,8 +753,7 @@ and gains 1.5 metres of base radius. The initial impact and detonation time are 
 	{ var = "vortexCastOnFrostbolt", type = "check", label = "Cast on Frostbolt?", ifSkill = "Vortex of Projection", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:CastOnFrostbolt", "FLAG", true, "Config", { type = "SkillName", skillName = "Vortex of Projection" })
 	end },
-	{ label = "Meta Skills:", ifSkillType = SkillType.Meta },
-	{ var = "monsterPower", type = "count", label = "Monster Power:", ifSkillType = SkillType.Meta, defaultPlaceholderState = 20, tooltip = "Meta Skills gain Energy in proportion to the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)
+	{ var = "monsterPower", type = "count", label = "Monster Power:", ifFlag = "UsesMonsterPower", defaultPlaceholderState = 20, tooltip = "Some Skills scale with the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MonsterPower", "OVERRIDE", val, "Config")
 	end },
 	{ var = "multiplierCharmChargesUsedPerSecond", type = "float", label = "Charm Charges used per second:", ifSkill = "Cast on Charm Use", apply = function(val, modList, enemyModList)
@@ -867,6 +874,15 @@ Huge sets the radius to 11.
 	end },
 	{ var = "overrideSiphoningCharges", type = "count", label = "# of Siphoning Charges (if not maximum):", ifOption = "useSiphoningCharges", apply = function(val, modList, enemyModList)
 		modList:NewMod("SiphoningCharges", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierSacrificialFlame", type = "count", label = "# of Sacrificial Flames:", ifMult = "SacrificialFlame", tooltip = "Infernal Step grants a Sacrificial Flame each time it is used.", defaultPlaceholderState = 3, apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:SacrificialFlame", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierLeviathanScale", type = "countAllowZero", label = "# of Leviathan Scales:", ifMult = "LeviathanScale", defaultPlaceholderState = 10, tooltip = "Each Leviathan Scale grants:\n\t4% more Armour\n\t+25% of Armour also applies to Lightning Damage\nScales never expire, but one is lost each time you are Stunned. Maximum 10.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:LeviathanScale", "BASE", val, "Config")
+	end },
+	{ var = "multiplierDarkWhisper", type = "countAllowZero", label = "# of Dark Whispers:", ifFlag = "Condition:CanGainDarkWhispers", defaultPlaceholderState = 10, tooltip = "Curses you inflict have 4% increased Magnitudes for each Dark Whisper you have. Maximum 10.\nDark Whispers last for 8 seconds, and are refreshed whenever you gain more.", apply = function(val, modList, enemyModList)
+		modList:NewMod("CurseEffect", "INC", 4 * m_min(val, 10), "Dark Whispers", { type = "Condition", var = "CanGainDarkWhispers" })
 	end },
 	{ var = "useChallengerCharges", type = "check", label = "Do you use Challenger Charges?", ifMult = "ChallengerCharge", apply = function(val, modList, enemyModList)
 		modList:NewMod("UseChallengerCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
