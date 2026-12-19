@@ -95,6 +95,19 @@ Adds (15-20) to (30-40) Cold Damage
 Leeches (8-10)% of Physical Damage as Mana
 50% increased Freeze Buildup
 Cannot be Frozen
+]],[[
+Sable Edge
+Covetous Blade
+Requires Level 65
+Implicits: 2
+Leeches (15-20)% of Physical Damage as Life
+Grants Skill: Level 18 Feasting Blade
+(346-348)% increased Physical Damage
++3 to Level of all Melee Skills
++(25-28) to Strength and Dexterity
+Bleeding you inflict deals damage 100% faster
+25% increased Attack Speed while Leeching
+Life Leech effects are not removed when Unreserved Life is Filled
 ]],
 
 }

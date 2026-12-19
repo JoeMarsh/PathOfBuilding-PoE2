@@ -372,5 +372,17 @@ Mana Flasks gain 0.5 charges per Second
 {tags:chaos}When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50%
 {tags:chaos}That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way
 Consume all Power Charges every 8 seconds to cause Mana Flasks to gain 20 Flask Charges per Power Charge Consumed
+]],[[
+Reins of the Lord
+Scarlet Pendant
+Requires Level 60
+Implicits: 1
+(15-25)% of Skill Mana Costs Converted to Life Costs
+46% increased Armour
++246 to maximum Life
+28% increased Magnitude of Bleeding you inflict
+Losing Life causes you to gain that much Corrupted Blood
+106% reduced additional Life Loss from Corrupted Blood
+When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood
 ]],
 }

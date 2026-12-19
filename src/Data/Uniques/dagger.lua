@@ -22,6 +22,16 @@ Adds (6-9) to (11-16) Physical Damage
 100% increased Critical Hit chance with Ambushing Skills
 Hits Daze enemies that are on full life
 Recover (22-33) Mana when you Kill an Enemy with a Critical Hit
+]],[[
+Winter's Bite
+Glass Shank
+Implicits: 0
+No Physical Damage
+Adds 10 to 16 Cold Damage
+Hits with this Weapon Impale Frozen Enemies 5 times
+Treat Cold Damage as though it was Physical for determining Impale Magnitude
+Freezes targets with Opening Blows
+46% less Freeze Duration on Enemies
 ]],
 
 }
