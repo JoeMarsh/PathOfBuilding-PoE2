@@ -3191,6 +3191,9 @@ return function(mod, flag, skill)
 ["slam_aftershock_chance_%"] = {
 	mod("AftershockChance", "BASE", nil)
 },
+["base_number_of_earthquakes_allowed"] = {
+	mod("ActiveEarthquakeLimit", "BASE", nil),
+},
 -- Final Strike
 ["support_vampiric_strikes_empower_after_x_ms"] = {
 	skill("vampiricBoostIntervalMs", nil),
