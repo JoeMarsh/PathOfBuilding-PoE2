@@ -8215,8 +8215,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
 c["Grants Skill: Kalguuran Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKalguurPlayer"}}},nil}
 c["Grants Skill: Karui Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKaruiPlayer"}}},nil}
 c["Grants Skill: Keeper of the Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ChayulaClonePlayer"}}},nil}
-c["Grants Skill: Kelari's Deception"]={nil,nil}
-c["Grants Skill: Kelari's Judgement"]={nil,nil}
+c["Grants Skill: Kelari's Deception"]={{[1]={flags=0,keywordFlags=0,name="Command:ExplosiveTeleportSandDjinn",type="FLAG",value=true}},nil}
+c["Grants Skill: Kelari's Judgement"]={{[1]={flags=0,keywordFlags=0,name="Command:HandSlamSandDjinn",type="FLAG",value=true}},nil}
 c["Grants Skill: Kelari's Malediction"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CorpseBeetlesPlayer"}}},nil}
 c["Grants Skill: Kelari, the Tainted Sands"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonSandDjinnPlayer"}}},nil}
 c["Grants Skill: Level 11 Azmerian Swarms"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AzmerianSwarmPlayer"}}},nil}
@@ -8363,9 +8363,9 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
 c["Grants Skill: Meditate"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MeditatePlayer"}}},nil}
 c["Grants Skill: Mirage Deadeye"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaMirageDeadeyePlayer"}}},nil}
 c["Grants Skill: Moment of Vulnerability"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MomentOfVulnerabilityPlayer"}}},nil}
-c["Grants Skill: Navira's Fracturing"]={nil,nil}
-c["Grants Skill: Navira's Oasis"]={nil,nil}
-c["Grants Skill: Navira's Well"]={nil,nil}
+c["Grants Skill: Navira's Fracturing"]={{[1]={flags=0,keywordFlags=0,name="Command:ChilledGroundBurstWaterDjinn",type="FLAG",value=true}},nil}
+c["Grants Skill: Navira's Oasis"]={{[1]={flags=0,keywordFlags=0,name="Command:ChilledGroundOasisConvertWaterDjinn",type="FLAG",value=true}},nil}
+c["Grants Skill: Navira's Well"]={{[1]={flags=0,keywordFlags=0,name="Command:ESRechargeForceRestartWaterDjinn",type="FLAG",value=true}},nil}
 c["Grants Skill: Navira, the Last Mirage"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonWaterDjinnPlayer"}}},nil}
 c["Grants Skill: Parry"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ParrySwordTwoHandPlayer"}}},nil}
 c["Grants Skill: Pinnacle of Power"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PinnacleOfPowerPlayer"}}},nil}
@@ -8375,9 +8375,9 @@ c["Grants Skill: Queen's Procession"]={nil,nil}
 c["Grants Skill: Raise Shield"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ShieldBlockPlayer"}}},nil}
 c["Grants Skill: Remnants of Kalguur"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaRemnantsOfKalguurPlayer"}}},nil}
 c["Grants Skill: Ritual Sacrifice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="RitualSacrificePlayer"}}},nil}
-c["Grants Skill: Ruzhan's Fury"]={nil,nil}
-c["Grants Skill: Ruzhan's Gambit"]={nil,nil}
-c["Grants Skill: Ruzhan's Reckoning"]={nil,nil}
+c["Grants Skill: Ruzhan's Fury"]={{[1]={flags=0,keywordFlags=0,name="Command:MassFusilladeFireDjinn",type="FLAG",value=true}},nil}
+c["Grants Skill: Ruzhan's Gambit"]={{[1]={flags=0,keywordFlags=0,name="Command:FireRuneFireDjinn",type="FLAG",value=true}},nil}
+c["Grants Skill: Ruzhan's Reckoning"]={{[1]={flags=0,keywordFlags=0,name="Command:MeteorFireDjinn",type="FLAG",value=true}},nil}
 c["Grants Skill: Ruzhan, the Blazing Sword"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonFireDjinnPlayer"}}},nil}
 c["Grants Skill: Sand of the Dunes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SandDiskPlayer"}}},nil}
 c["Grants Skill: Scapegoat"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ScapegoatPlayer"}}},nil}
