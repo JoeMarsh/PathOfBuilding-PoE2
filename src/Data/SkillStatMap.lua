@@ -3199,6 +3199,7 @@ return function(mod, flag, skill)
 -- Final Strike
 ["support_vampiric_strikes_empower_after_x_ms"] = {
 	skill("vampiricBoostIntervalMs", nil),
+	flag("Condition:Empowered", { type = "Condition", var = "WarcryMaxHit" }),
 	flag("Condition:Empowered", { type = "Condition", var = "VampiricBoost" }),
 	flag("MaxEmpoweredUptimeRatio", { type = "Condition", var = "VampiricBoost" }),
 },
