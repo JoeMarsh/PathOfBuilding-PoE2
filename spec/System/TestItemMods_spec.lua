@@ -16,6 +16,28 @@ describe("TetsItemMods", function()
 		assert.are.equals(150, mods[1].value)
 	end)
 
+	it("clears catalyst quality when removing a catalyst and reopening an item", function()
+		local tab = build.itemsTab
+		tab:CreateDisplayItemFromRaw("Rarity: Rare\nTest Ring\nBreach Ring\nImplicits: 0\n{tags:life}+50 to maximum Life")
+		local item = tab.displayItem
+		local catalyst = tab.controls.displayItemCatalyst
+		local quality = tab.controls.displayItemCatalystQualityEdit
+		catalyst:SetSel(2)
+		assert.are.equal(50, item.catalystQuality)
+		quality:SetText("17", true)
+		assert.matches("CatalystQuality: 17", item:BuildRaw())
+
+		catalyst:SetSel(1)
+		assert.is_nil(item.catalystQuality)
+		assert.are.equal("0", quality.buf)
+		assert.is_nil(item:BuildRaw():match("CatalystQuality:"))
+
+		item.catalystQuality = 17
+		tab:SetDisplayItem(item)
+		assert.is_nil(item.catalystQuality)
+		assert.are.equal("0", quality.buf)
+	end)
+
 	it("gives Hand Wraps defences per 2 player levels, rounded down before quality", function()
 		local item = new("Item"):Item([[
 Rarity: NORMAL
@@ -916,6 +938,11 @@ Has +1 to maximum Runic Ward per 2 player levels
 
 		build.skillsTab:PasteSocketGroup("skillId:MeleeQuarterstaffPlayer Quarterstaff Strike 20/0  1")
 		runCallback("OnFrame")
+
+		local physical = build.calcsTab.calcsEnv.player.breakdown.MainHand.Physical
+		assert.are.equal("You can't deal Physical damage", physical[1])
+		assert.are.equal("DealNoPhysical", physical.modList[1].mod.name)
+		assert.are.equal("Custom", physical.modList[1].mod.source)
 
 		local baseBleedPlusAvatarWithoutBlistering = build.calcsTab.mainOutput.BleedDPS
 		assert.True(baseBleedPlusAvatarWithoutBlistering == nil) -- fire cannot bleed, deal no physical = no bleed
