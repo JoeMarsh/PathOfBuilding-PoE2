@@ -7,6 +7,10 @@ return function(mod, flag, skill)
 	return {
 --
 -- Ascendancy buffs use the granted skill's level and quality.
+["ailment_bearer_elemental_damage_+%_final"] = {
+	mod("ElementalDamage", "MORE", nil, 0, 0, { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
+	flag("AllDamageContributesToElementalAilments", { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
+},
 ["skill_grants_%_of_physical_hit_damage_you_deal_causes_additional_blood_loss"] = {
 	mod("PhysicalHitBloodLoss", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
 },

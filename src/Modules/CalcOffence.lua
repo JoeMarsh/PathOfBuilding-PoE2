@@ -5949,6 +5949,11 @@ function calcs.offence(env, actor, activeSkill)
 				end
 				return true
 			end
+			-- Unbound Avatar adds eligible damage types without bypassing Elemental Focus.
+			if (ailmentType == "Shock" or ailmentType == "Chill" or ailmentType == "Freeze" or ailmentType == "Ignite")
+				and skillModList:Flag(cfg, "AllDamageContributesToElementalAilments") then
+				return not skillModList:Flag(cfg, "Cannot"..ailmentType) and not skillModList:Flag(cfg, damageType.."Cannot"..ailmentType)
+			end
 			-- Process overrides eg. LightningCanFreeze
 			if skillModList:Flag(cfg, damageType.."Can"..ailmentType) or skillModList:Flag(cfg, "Can"..ailmentType) then
 				return true

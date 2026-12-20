@@ -222,6 +222,32 @@ function PassiveSpecClass:Load(xml, dbFileName)
 			end
 		end
 		local variantOverrides = { }
+		-- Earlier exports stored a choice as an effect on its parent. Current
+		-- trees can represent the same choice as a separate, free child.
+		local allocated = { }
+		for _, id in ipairs(hashList) do
+			allocated[id] = true
+		end
+		local function importChoice(parentId, choiceId)
+			local parent = self.nodes[parentId]
+			local choice = self.nodes[choiceId]
+			if not (allocated[parentId] and parent and parent.isMultipleChoice and choice and choice.isMultipleChoiceOption) then
+				return false
+			end
+			local linked = false
+			for _, option in ipairs(parent.linked) do
+				if option.id == choiceId then
+					linked = true
+				elseif option.isMultipleChoiceOption and allocated[option.id] then
+					return false
+				end
+			end
+			if linked and not allocated[choiceId] then
+				t_insert(hashList, choiceId)
+				allocated[choiceId] = true
+			end
+			return linked
+		end
 		for _, node in ipairs(xml) do
 			if type(node) == "table" and node.elem == "Overrides" then
 				for _, child in ipairs(node) do
@@ -229,7 +255,7 @@ function PassiveSpecClass:Load(xml, dbFileName)
 						local nodeId = tonumber(child.attrib.nodeId)
 						if self:SwitchVariantNode(nodeId, tonumber(child.attrib.effectId)) then
 							variantOverrides[nodeId] = self.hashOverrides[nodeId]
-						else
+						elseif not importChoice(nodeId, tonumber(child.attrib.effectId)) then
 							ConPrintf("[PassiveSpecClass:Load] Invalid variant override for node " .. tostring(child.attrib.nodeId))
 						end
 					end
