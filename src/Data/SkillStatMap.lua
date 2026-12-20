@@ -1064,13 +1064,16 @@ return function(mod, flag, skill)
 	mod("EnemyBleedDuration", "INC", nil),
 },
 ["toxic_pustule_max_burst_damage_+%_final_from_stored_poison"] = {
-	skill("pustuleMaxDamage", nil),
+	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+	div = 100,
 },
 ["toxic_pustule_max_additional_burst_base_radius_+"] = {
-	skill("pustuleMaxRadiusBonus", nil),
+	mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+	div = 100,
 },
 ["base_number_of_earthquakes_allowed"] = {
 	skill("detonationLimit", nil),
+	mod("ActiveEarthquakeLimit", "BASE", nil),
 },
 ["base_skill_detonation_time"] = {
 	mod("DetonationTime", "BASE", nil),
@@ -3169,10 +3172,12 @@ return function(mod, flag, skill)
 	mod("MinionModifier", "LIST", { mod = mod("CooldownRecovery", "INC", nil, 0, 0, {type = "Condition", var = "CommandableSkill"}) }),
 },
 ["gain_unholy_might_for_X_ms_on_command"] = {
-	flag("Condition:UnholyMight", { type = "GlobalEffect", effectType = "Buff", effectName = "Kurgal's Leash" }, { type = "Condition", var = "CommandableSkill" }),
+	flag("Condition:UnholyMight", { type = "GlobalEffect", effectType = "Buff", effectName = "Kurgal's Leash" }),
+	value = true,
 },
 ["minion_gain_unholy_might_for_X_ms_on_command"] = {
-	mod("MinionModifier", "LIST", { mod = flag("Condition:UnholyMight", { type = "Condition", var = "CommandableSkill" }) }),
+	mod("MinionModifier", "LIST", { mod = flag("Condition:UnholyMight") }),
+	value = true,
 },
 ["is_resummoning_minion"] = {
 	flag("RevivingMinion")
@@ -3198,6 +3203,7 @@ return function(mod, flag, skill)
 -- Final Strike
 ["support_vampiric_strikes_empower_after_x_ms"] = {
 	skill("vampiricBoostIntervalMs", nil),
+	flag("Condition:Empowered", { type = "Condition", var = "WarcryMaxHit" }),
 	flag("Condition:Empowered", { type = "Condition", var = "VampiricBoost" }),
 	flag("MaxEmpoweredUptimeRatio", { type = "Condition", var = "VampiricBoost" }),
 },
@@ -3245,6 +3251,9 @@ return function(mod, flag, skill)
 ["base_curse_duration_+%"] = {
 	mod("Duration", "INC", nil, 0, KeywordFlag.Curse),
 },
+["support_impending_doom_curse_duration_+%_final"] = {
+	mod("Duration", "MORE", nil, 0, KeywordFlag.Curse),
+},
 ["curse_skill_effect_duration_+%"] = {
 	mod("Duration", "INC", nil, 0, KeywordFlag.Curse),
 },
@@ -3261,6 +3270,18 @@ return function(mod, flag, skill)
 -- Hex
 ["curse_maximum_doom"] = {
 	mod("MaxDoom", "BASE", nil),
+},
+["curse_apply_as_curse_zone"] = {
+	skill("curseZone", true),
+},
+["maximum_curse_zones_allowed"] = {
+	skill("curseZoneLimit", nil),
+},
+["support_spell_cascade_number_of_cascades_per_side"] = {
+	skill("spellCascadesPerSide", nil),
+},
+["trigger_doom_blast_when_curse_is_removed"] = {
+	skill("doomBlastOnCurseRemoved", true),
 },
 ["triggered_vicious_hex_explosion"] = {
 	skill("triggeredWhenHexEnds", nil, { type = "SkillType", skillType = SkillType.Triggerable }, { type = "SkillType", skillType = SkillType.Spell }),

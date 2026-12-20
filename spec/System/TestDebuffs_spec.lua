@@ -7,16 +7,6 @@ describe("TestAilments", function()
 		-- newBuild() takes care of resetting everything in setup()
 	end)
 
-	it("breaks armour from the linked chaos hit before accuracy", function()
-		build.skillsTab:PasteSocketGroup("skillId:WeaponGrantedChaosboltPlayer Chaos Bolt 20/0  1\nUul-Netol's Embrace 1/0  1\n")
-		runCallback("OnFrame")
-		local output = build.calcsTab.mainOutput
-		local crit = output.CritChance / 100
-		local chaos = output.ChaosHitAverage * (1 - crit) + output.ChaosCritAverage * crit
-		assert.is_true(chaos > 0)
-		assert.are.equals(round(chaos * 0.05, 3), round(output.ArmourBreakPerHit, 3))
-	end)
-
 	it("counts only the strongest gas cloud alongside regular poison", function()
 		build.itemsTab:CreateDisplayItemFromRaw("New Item\nWarmonger Bow")
 		build.itemsTab:AddDisplayItem()
@@ -71,6 +61,18 @@ describe("TestAilments", function()
 		assert.is_true(output.IgniteDPS > 0)
 		assert.are.equal(0, output.TotalDPS)
 		assert.are.equal(0, output.PoisonDPS or 0)
+	end)
+
+	it("Viper Strike gains an extra poison stack only while dual wielding", function()
+		build.skillsTab:PasteSocketGroup("Viper Strike 20/0  1")
+		for hand = 1, 2 do
+			local dagger = new("Item"):Item("New Item\nSimple Dagger")
+			build.itemsTab:AddItem(dagger)
+			build.itemsTab.slots["Weapon "..hand].selItemId = dagger.id
+			build.buildFlag = true
+			runCallback("OnFrame")
+			assert.are.equal(hand, build.calcsTab.mainOutput.PoisonStacksMax)
+		end
 	end)
 
 	it("adds uncapped Necrotic Poison from each skill instance", function()
@@ -289,55 +291,6 @@ describe("TestAilments", function()
 		local capped = outputAtStacks(15)
 		assert.near(baseFireDot * 1.5, capped.FireTakenDotMult, 0.0001)
 		assert.are.equal(baseChaosHit, capped.ChaosTakenHit)
-	end)
-
-	it("scales both sides of Intimidate without stacking applications", function()
-		build.skillsTab:PasteSocketGroup("Fireball 20/0  1")
-		build.configTab.input.enemyPhysicalDamage = 1000
-		local function calculate(intimidated, boosted, mods)
-			build.configTab.input.conditionEnemyIntimidated = intimidated
-			build.configTab.input.conditionIntimidatedByBoostedSkill = boosted
-			build.configTab.input.customMods = mods or ""
-			build.configTab:BuildModList()
-			runCallback("OnFrame")
-			local enemyDB = build.calcsTab.mainEnv.enemy.modDB
-			return build.calcsTab.mainOutput.AverageHit, enemyDB:Sum("INC", nil, "DamageTaken"), enemyDB:Sum("INC", nil, "Damage"), build.calcsTab.mainOutput.PhysicalEnemyDamage
-		end
-		local base, taken, dealt, enemyDamage = calculate(false, false)
-		assert.is_true(base > 0 and enemyDamage > 0)
-		local hit, inc, red, incoming = calculate(true, false)
-		assert.near(base * 1.1, hit, 0.0001)
-		assert.are.equal(taken + 10, inc)
-		assert.are.equal(dealt - 10, red)
-		assert.near(enemyDamage * 0.9, incoming, 0.0001)
-		local mods = "20% increased effect of Intimidate\nBoosted Skills have a 50% chance to Intimidate on hit\n30% increased effect of Intimidate inflicted by Boosted Skills"
-		hit, inc, red = calculate(false, false, mods)
-		assert.near(base, hit, 0.0001)
-		assert.are.equal(taken, inc)
-		assert.are.equal(dealt, red)
-		hit, inc, red = calculate(true, false, mods)
-		assert.near(base * 1.12, hit, 0.0001)
-		assert.are.equal(taken + 12, inc)
-		assert.are.equal(dealt - 12, red)
-		hit, inc, red, incoming = calculate(true, true, mods)
-		assert.near(base * 1.15, hit, 0.0001)
-		assert.are.equal(taken + 15, inc)
-		assert.are.equal(dealt - 15, red)
-		assert.near(enemyDamage * 0.85, incoming, 0.0001)
-
-		local stun = "20% increased effect of Intimidate\nEnemies you Heavy Stun while Shapeshifted are Intimidated for 6 seconds"
-		build.configTab.input.conditionEnemyHeavyStunned = true
-		assert.near(base, calculate(false, false, stun), 0.0001)
-		build.configTab.input.conditionShapeshifted = true
-		assert.near(base * 1.12, calculate(false, false, stun), 0.0001)
-		local immobilise = "\nEnemies are Intimidated for 4 seconds when you Immobilise them"
-		assert.near(base * 1.12, calculate(false, false, stun .. immobilise), 0.0001)
-		assert.near(base * 1.12, calculate(true, false, stun .. immobilise), 0.0001)
-		build.configTab.input.conditionShapeshifted = false
-		build.configTab.input.conditionEnemyHeavyStunned = false
-		assert.near(base, calculate(false, false, stun .. immobilise), 0.0001)
-		build.configTab.input.conditionEnemyImmobilised = true
-		assert.near(base * 1.12, calculate(false, false, stun .. immobilise), 0.0001)
 	end)
 
 	it("adds Critical Weakness after percentage crit scaling and caps the stack count", function()

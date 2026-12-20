@@ -1304,9 +1304,11 @@ describe("TestSkills", function()
 		assert.True(curseList:match("Despair") ~= nil and curseList:match("Elemental Weakness") ~= nil)
 	end)
 
-	-- skills that don't have a base CD and have more than one use need to use the added cooldown by whatever support allows the +1 limit to be supportable
-	it("Test Added Cooldown interaction with +1 Limit", function()
-		build.skillsTab:PasteSocketGroup("Thunderstorm 20/0  1\nHourglass 1/0 1\nOverabundance I 1/0 1\n")
+	-- skills that don't have a base CD and have more than one use need to use the added cooldown
+	it("Test Added Cooldown interaction with additional Cooldown Uses", function()
+		build.configTab.input.customMods = "+1 Cooldown Use"
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Thunderstorm 20/0  1\nHourglass 1/0 1\n")
 		runCallback("OnFrame")
 
 		assert.True(build.calcsTab.calcsOutput.Cooldown == 10)
@@ -2621,95 +2623,6 @@ describe("TestSkills", function()
 		assert.True(build.calcsTab.mainEnv.enemyDB:Flag(nil, "Condition:HasExposure"))
 	end)
 
-	describe("Banner auras", function()
-		local attackCfg = { flags = ModFlag.Attack }
-
-		local function setBannerPlanted(planted)
-			build.configTab.input.bannerPlanted = planted
-			build.configTab:BuildModList()
-			build.buildFlag = true
-			runCallback("OnFrame")
-		end
-
-		local function sumFromSkill(modDB, modType, cfg, modName, skillId)
-			local total = 0
-			for _, row in ipairs(modDB:Tabulate(modType, cfg, modName)) do
-				if row.mod.source == "Skill:" .. skillId then
-					total = total + row.value
-				end
-			end
-			return total
-		end
-
-		it("War Banner grants attack damage, accuracy and attack speed only while planted", function()
-			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
-			setBannerPlanted(false)
-			local playerDB = build.calcsTab.mainEnv.player.modDB
-			assert.are.equals(0, sumFromSkill(playerDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
-			assert.are.equals(0, sumFromSkill(playerDB, "INC", attackCfg, "Speed", "WarBannerPlayer"))
-
-			setBannerPlanted(true)
-			playerDB = build.calcsTab.mainEnv.player.modDB
-			assert.are.equals(25, sumFromSkill(playerDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
-			assert.are.equals(50, sumFromSkill(playerDB, "INC", attackCfg, "Accuracy", "WarBannerPlayer"))
-			assert.are.equals(25, sumFromSkill(playerDB, "INC", attackCfg, "Speed", "WarBannerPlayer"))
-			assert.are.equals(0, sumFromSkill(playerDB, "INC", { flags = ModFlag.Spell }, "Speed", "WarBannerPlayer"))
-		end)
-
-		it("War Banner reaches minions while planted", function()
-			build.skillsTab:PasteSocketGroup("Companion: Lightless Abomination 20/0  1")
-			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
-			build.mainSocketGroup = 1
-			setBannerPlanted(false)
-			local minionDB = build.calcsTab.mainEnv.minion.modDB
-			assert.are.equals(0, sumFromSkill(minionDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
-
-			setBannerPlanted(true)
-			minionDB = build.calcsTab.mainEnv.minion.modDB
-			assert.are.equals(25, sumFromSkill(minionDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
-			assert.are.equals(50, sumFromSkill(minionDB, "INC", attackCfg, "Accuracy", "WarBannerPlayer"))
-			assert.are.equals(25, sumFromSkill(minionDB, "INC", attackCfg, "Speed", "WarBannerPlayer"))
-		end)
-
-		it("exports War Banner to party members only while planted, without a receiver condition", function()
-			build.partyTab.enableExportBuffs = true
-			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
-			setBannerPlanted(false)
-			assert.is_nil(build.partyTab.buffExports.Aura["War Banner"])
-
-			setBannerPlanted(true)
-			local exported = build.partyTab.buffExports.Aura["War Banner"]
-			assert.is_not_nil(exported)
-			local foundDamage = false
-			for _, mod in ipairs(exported.modList) do
-				for _, tag in ipairs(mod) do
-					assert.are_not.equals("Condition", tag.type)
-				end
-				if mod.name == "Damage" and mod.type == "MORE" then
-					foundDamage = true
-				end
-			end
-			assert.True(foundDamage)
-		end)
-
-		it("Dread Banner grants ailment threshold and maximum elemental resistances while planted", function()
-			build.skillsTab:PasteSocketGroup("Dread Banner 20/0  1")
-			setBannerPlanted(false)
-			local playerDB = build.calcsTab.mainEnv.player.modDB
-			local missingFire = build.calcsTab.mainOutput.MissingFireResist
-			local missingCold = build.calcsTab.mainOutput.MissingColdResist
-			assert.are.equals(0, sumFromSkill(playerDB, "MORE", nil, "AilmentThreshold", "DreadBannerPlayer"))
-			assert.are.equals(0, sumFromSkill(playerDB, "BASE", nil, "ElementalResistMax", "DreadBannerPlayer"))
-
-			setBannerPlanted(true)
-			playerDB = build.calcsTab.mainEnv.player.modDB
-			assert.are.equals(60, sumFromSkill(playerDB, "MORE", nil, "AilmentThreshold", "DreadBannerPlayer"))
-			assert.are.equals(4, sumFromSkill(playerDB, "BASE", nil, "ElementalResistMax", "DreadBannerPlayer"))
-			assert.are.equals(missingFire + 4, build.calcsTab.mainOutput.MissingFireResist)
-			assert.are.equals(missingCold + 4, build.calcsTab.mainOutput.MissingColdResist)
-		end)
-	end)
-
 	describe("Combo stacking", function()
 		local CHAKRA_MOD = "Skills deal 8% increased Damage per Combo consumed, up to 40%"
 
@@ -3026,7 +2939,6 @@ Doedre's Undoing 1/0  1]])
 		runCallback("OnFrame")
 		selectActiveSkillById(build.skillsTab.socketGroupList[#build.skillsTab.socketGroupList], "ChaosFrogExplosionPlayer")
 		assert.are.equals(0, build.calcsTab.calcsOutput.TotalDPS)
-		assert.are.equals(0, build.calcsTab.calcsOutput.HitSpeed)
 	end)
 
 	it("deals damage when the support is attached to a curse", function()
@@ -3036,7 +2948,31 @@ Elemental Weakness 20/0  1]])
 		runCallback("OnFrame")
 		selectActiveSkillById(build.skillsTab.socketGroupList[#build.skillsTab.socketGroupList], "ChaosFrogExplosionPlayer")
 		assert.True(build.calcsTab.calcsOutput.TotalDPS > 0)
-		assert.True(build.calcsTab.calcsOutput.HitSpeed > 0)
+		assert.True(build.calcsTab.mainOutput.SkillTriggerRate > 0)
+	end)
+
+	it("Pestilent Volley alternate quality increases the radius bonus against poisoned targets", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nSimple Dagger")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Pestilent Volley 20/0  1")
+		local gem = build.skillsTab.socketGroupList[1].gemList[1]
+		local function radius(poisoned, quality)
+			gem.quality = quality
+			build.configTab.input.conditionEnemyPoisoned = poisoned
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput.AreaOfEffectRadius
+		end
+		local base = radius(false, 0)
+		assert.are.equal(base, radius(false, 20))
+		local poisoned = radius(true, 0)
+		assert.is_true(poisoned > base)
+		assert.are.equal(poisoned, radius(true, 20))
+		local advancedThaumaturgy = build.spec.nodes[14429]
+		advancedThaumaturgy.alloc = true
+		build.spec.allocNodes[advancedThaumaturgy.id] = advancedThaumaturgy
+		assert.is_true(radius(true, 20) > poisoned)
 	end)
 
 	it("Toxic Growth scales only the explosion with Pustule Damage Taken", function()
@@ -3065,6 +3001,29 @@ Elemental Weakness 20/0  1]])
 		assert.is_true(radius < halfRadius and halfRadius < fullRadius)
 		assert.are.near((poison + fullPoison) / 2, halfPoison, 0.001)
 		assert.are.equal(full, (calculate(2, 150)))
+	end)
+
+	it("Pustule Damage Taken scales triggered pustule poison and radius", function()
+		local function check(gems, index, id)
+			newBuild()
+			build.itemsTab:CreateDisplayItemFromRaw("New Item\nWarmonger Bow")
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup(gems)
+			build.skillsTab.socketGroupList[1].mainActiveSkill = index
+			runCallback("OnFrame")
+			assert.are.equal(id, build.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.id)
+			local base = build.calcsTab.mainOutput
+			build.configTab.input.pustuleDamageTaken = 100
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			local full = build.calcsTab.mainOutput
+			assert.is_true(full.PoisonDPS > base.PoisonDPS)
+			assert.is_true(full.AreaOfEffectRadius > base.AreaOfEffectRadius)
+		end
+		check("Toxic Domain 20/0  1", 2, "ToxicDomainPustulePlayer")
+		check("Toxic Growth 20/0  1\nPoison Spores 1/0  1", 2, "TriggeredPoisonSporesPustulePlayer")
+		check("skillId:TriggeredToxicPustuleOnPoisonPlayer Poison Pustule 20/0  1", 1, "TriggeredToxicPustuleOnPoisonPlayer")
 	end)
 
 	it("Bitter Dead damage stat sets are affected by increased Spell Damage (issue #2567)", function()

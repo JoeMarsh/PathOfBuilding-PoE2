@@ -235,6 +235,10 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
 			end
 		end
 	end
+	-- Burning ground and other ignite spells set fakeHit directly in their base flags.
+	if skillFlags.fakeHit then
+		activeSkill.fakeHitAilment = "Ignite"
+	end
 
 	-- Process support skills
 	activeSkill.effectList = { activeEffect }

@@ -381,6 +381,11 @@ local configSettings = {
 	{ var = "demonFormStacks", type = "count", label = "Demonflame Stacks", ifSkill = "Demon Form", defaultPlaceholderState = 10, apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:DemonFlameStacks", "BASE", val, "Config", { type = "Condition", var = "DemonForm" } )
 	end },
+	{ label = "Imminent Doom:", ifSkillData = "doomBlastOnCurseRemoved", ifFlag = "ChoosesDoomBlastSource" },
+	{ var = "doomBlastSource", type = "list", label = "Doom Blast Trigger Source:", ifSkillData = "doomBlastOnCurseRemoved", ifFlag = "ChoosesDoomBlastSource", list = {{val="expiration",label="Curse Expiration"},{val="replacement",label="Curse Replacement"},{val="hexblast",label="Hexblast Replacement"}} },
+	{ var = "curseOverlaps", type = "count", label = "Curse overlaps:", ifSkillData = "doomBlastOnCurseRemoved", ifFlag = "UsesCurseOverlaps", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:CurseOverlaps", "BASE", val, "Config", { type = "Condition", var = "Effective" })
+	end },
 	{ label = "Embrace Madness:", ifSkill = "Embrace Madness" },
 	{ var = "embraceMadnessActive", type = "check", label = "Is Embrace Madness active?", ifSkill = "Embrace Madness", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:AffectedByGloriousMadness", "FLAG", true, "Config")
@@ -710,11 +715,10 @@ local configSettings = {
 	{ var = "tornadoShotSecondaryHitChance", type = "count", label = "% chance for second proj to hit:", tooltip = "Override to the percent chance for the secondary projectiles to hit, default of 60% or 80% with helm enchant. (20% per secondary projectile)", ifSkill = "Tornado Shot", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "tornadoShotSecondaryHitChance", value = val }, "Config", { type = "SkillName", skillName = "Tornado Shot" })
 	end },
-	{ label = "Toxic Growth:", ifSkill = "Toxic Growth" },
-	{ var = "pustuleDamageTaken", type = "count", label = "Pustule Damage Taken %:", ifSkill = "Toxic Growth", tooltip = [[Enter the percentage of the Poison damage needed to fully grow each pustule.
-Leave blank or enter 0 for no bonus. At 100%, the explosion deals 300% more damage
-and gains 1.5 metres of base radius. The initial impact and detonation time are unchanged.]], apply = function(val, modList, enemyModList)
-		modList:NewMod("SkillData", "LIST", { key = "pustuleGrowth", value = m_min(m_max(val, 0), 100) / 100 }, "Config", { type = "SkillId", skillId = "ToxicGrowthPlayer" })
+	{ label = "Pustules:", ifMult = "PustuleGrowth" },
+	{ var = "pustuleDamageTaken", type = "count", label = "Pustule Damage Taken %:", ifMult = "PustuleGrowth", tooltip = [[Enter the percentage of the Poison damage done to each pustule to scale the explosion bonuses.
+Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = function(val, modList)
+		modList:NewMod("Multiplier:PustuleGrowth", "BASE", m_min(m_max(val, 0), 100), "Config")
 	end },
 	{ label = "Toxic Rain:", ifSkill = "Toxic Rain", includeTransfigured = true },
 	{ var = "toxicRainPodOverlap", type = "count", label = "# of Overlapping Pods:", tooltip = "Maximum is limited by the number of Projectiles.", ifSkill = "Toxic Rain", includeTransfigured = true, apply = function(val, modList, enemyModList)

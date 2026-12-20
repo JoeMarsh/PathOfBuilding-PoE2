@@ -2629,6 +2629,19 @@ function calcs.offence(env, actor, activeSkill)
 				total = s_format("= %.2fs", output.DetonationTime),
 			})
 		end
+		-- Limit on the active patches that each detonate once (e.g. Earthquake's Jagged Ground), "+X to Limit" included
+		if skillData.hitRateLimitedByDetonation then
+			local baseLimit = skillModList:Sum("BASE", skillCfg, "ActiveEarthquakeLimit")
+			local additionalLimit = skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses")
+			output.ActiveEarthquakeLimit = m_floor(baseLimit + additionalLimit)
+			if breakdown then
+				breakdown.ActiveEarthquakeLimit = {
+					s_format("%g ^8(base limit)", baseLimit),
+					s_format("+ %g ^8(additional limit)", additionalLimit),
+					s_format("= %d", output.ActiveEarthquakeLimit),
+				}
+			end
+		end
 	end
 
 	if skillModList:Sum("BASE", skillCfg, "CorruptedBlood") > 0 then
@@ -2923,8 +2936,12 @@ function calcs.offence(env, actor, activeSkill)
 	-- Cache global damage disabling flags
 	local canDealDamageOverTime = not skillModList:Flag(skillCfg, "DealNoDamageOverTime")
 	local canDeal = { }
+	local damageDisableMods = breakdown and { }
 	for _, damageType in ipairs(dmgTypeList) do
 		canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")
+		if damageDisableMods and not canDeal[damageType] then
+			damageDisableMods[damageType] = skillModList:Tabulate("FLAG", skillCfg, "DealNo"..damageType, "DealNoDamage")
+		end
 	end
 
 	-- Calculate damage conversion percentages
@@ -3519,7 +3536,7 @@ function calcs.offence(env, actor, activeSkill)
 					output.Speed = m_min(output.Speed, 1 / output.Cooldown * output.Repeats)
 				end
 			end
-			if output.Cooldown and skillFlags.selfCast or skillData.maxHitRatePerEnemy or skillData.hitTimeOverride then
+			if output.Cooldown and skillFlags.selfCast or skillData.maxHitRatePerEnemy or skillData.hitTimeOverride or skillData.hitRateLimitedByDetonation then
 				skillFlags.notAverage = true
 				skillFlags.showAverage = false
 				skillData.showAverage = false
@@ -3687,6 +3704,11 @@ function calcs.offence(env, actor, activeSkill)
 			if skillFlags.brand and not skillModList:Flag(nil, "UnlimitedBrandDuration") then
 				output.BrandTicks = m_floor(output.Duration * output.HitSpeed)
 			end
+		elseif skillData.hitRateLimitedByDetonation and output.Time and (globalOutput.DetonationTime or 0) > 0 and (globalOutput.ActiveEarthquakeLimit or 0) > 0 and not skillData.triggeredOnDeath then
+			-- Each use creates a patch that hits once when it detonates, and none while the limit of patches is reached
+			-- (e.g. Earthquake's Aftershock), so the hit rate is capped at limit / detonation time
+			output.HitTime = m_max(output.Time, globalOutput.DetonationTime / globalOutput.ActiveEarthquakeLimit)
+			output.HitSpeed = 1 / output.HitTime
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
 			output.HitTime = output.Time * skillData.hitTimeMultiplier
 			if skillFlags.channelRelease and skillData.minChannelTime then
@@ -3800,6 +3822,10 @@ function calcs.offence(env, actor, activeSkill)
 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath then
 			output.HitTime = skillData.hitTimeOverride
 			output.HitSpeed = 1 / output.HitTime
+		elseif skillData.hitRateLimitedByDetonation and output.Time and (output.DetonationTime or 0) > 0 and (output.ActiveEarthquakeLimit or 0) > 0 and not skillData.triggeredOnDeath then
+			-- Recompute from the combined attack time of both weapons when dual wielding
+			output.HitTime = m_max(output.Time, output.DetonationTime / output.ActiveEarthquakeLimit)
+			output.HitSpeed = 1 / output.HitTime
 		elseif skillData.timeOverride and not skillData.triggeredOnDeath then
 			output.Time = skillData.timeOverride
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
@@ -3848,6 +3874,13 @@ function calcs.offence(env, actor, activeSkill)
 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath then
 			breakdown.HitSpeed = { }
 			t_insert(breakdown.HitSpeed, s_format("1 / %.2f ^8(hit time override)", output.HitTime))
+			t_insert(breakdown.HitSpeed, s_format("= %.2f", output.HitSpeed))
+		elseif skillData.hitRateLimitedByDetonation and output.HitSpeed and not skillData.triggeredOnDeath then
+			breakdown.HitTime = { }
+			t_insert(breakdown.HitTime, s_format("max(%.3f, %.2fs / %d) ^8max(%s time, detonation time / limit)", output.Time, globalOutput.DetonationTime, globalOutput.ActiveEarthquakeLimit, isAttack and "attack" or "cast"))
+			t_insert(breakdown.HitTime, s_format("= %.3f", output.HitTime))
+			breakdown.HitSpeed = { }
+			t_insert(breakdown.HitSpeed, s_format("1 / %.2f ^8(hit time)", output.HitTime))
 			t_insert(breakdown.HitSpeed, s_format("= %.2f", output.HitSpeed))
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
 			breakdown.HitTime = { }
@@ -3902,6 +3935,20 @@ function calcs.offence(env, actor, activeSkill)
 				s_format("= %.1f%% ^8(movement speed while casting)", output.MovementSpeedWhileUsingSkillPercent),
 			}
 		end
+	end
+
+	-- Only boosted hits leech. Weight their share of physical damage, not just their count.
+	-- The engine prices ordinary and boosted uses separately against its rotation.
+	local vampirismCooldown = not ENGINE_INIT and not skillModList:Flag(skillCfg, "Condition:VampiricBoost") and output.VampiricSupportInterval or 0
+	if env.mode_buffs and vampirismCooldown > 0 and output.Speed and output.Speed > 0 then
+		local uptime = m_min(1 / (output.Speed * vampirismCooldown), 1)
+		output.VampirismUptimeRatio = uptime * 100
+		local share = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 1 or uptime
+		local more = data.gameConstants.VampiricStrikePhysicalDamagePlusPercentFinal
+		local leech = data.gameConstants.VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad / 100
+		local damageShare = share * (100 + more) / (100 + more * share)
+		skillModList:NewMod("PhysicalDamage", "MORE", more * share, "Vampirism")
+		skillModList:NewMod("PhysicalDamageLifeLeech", "BASE", leech * damageShare, "Vampirism", ModFlag.Attack)
 	end
 
 	-- dynamic way of calculating the Ancestral Boost from a single source without duplicating the code
@@ -4288,7 +4335,7 @@ function calcs.offence(env, actor, activeSkill)
 		local maxEmpoweredUptimeRatio = (skillModList:Flag(cfg, "MaxBoostedUptimeRatio") or skillModList:Flag(cfg, "MaxEmpoweredUptimeRatio")) and 100
 		local warcryList = { "InfernalCryUptimeRatio" }
 		local ancestralBoostList = { "AncestralEmpowermentCombinedUptimeRatio", "AncestralEmpowermentUptimeRatio", "FistOfWarUptimeRatio", "AncestralCallUptimeRatio" }
-		local combinedList = {}
+		local combinedList = { "VampirismUptimeRatio" }
 		for _, ratio in ipairs(warcryList) do
 			t_insert(combinedList, ratio)
 		end
@@ -4310,13 +4357,20 @@ function calcs.offence(env, actor, activeSkill)
 			t_insert(globalBreakdown.ExertedAttackUptimeRatio, s_format("= %d%%", globalOutput.ExertedAttackUptimeRatio))
 		end
 		if globalOutput.ExertedAttackUptimeRatio > 0 and not globalOutput.ExertedAttackUptimeRatioCalculated then
-			local incExertedAttacks = skillModList:Sum("INC", cfg, "EmpoweredIncrease")
+			-- Evaluate Empowered bonuses for the boosted portion only.
+			local empoweredCfg = nil
+			if globalOutput.VampirismUptimeRatio then
+				empoweredCfg = copyTable(cfg, true)
+				empoweredCfg.skillCond = copyTable(cfg.skillCond, true)
+				empoweredCfg.skillCond.Empowered = true
+			end
+			local incExertedAttacks = skillModList:Sum("INC", empoweredCfg or cfg, "EmpoweredIncrease")
 			if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
 				skillModList:NewMod("Damage", "INC", incExertedAttacks, "Empowered Attacks", ModFlag.Attack)
 			else
 				skillModList:NewMod("Damage", "INC", incExertedAttacks * globalOutput.ExertedAttackUptimeRatio / 100, "Uptime Scaled Empowered Attacks", ModFlag.Attack)
 			end
-			globalOutput.ExertedAttackAvgDmg = calcLib.mod(skillModList, skillCfg, "EmpoweredIncrease")
+			globalOutput.ExertedAttackAvgDmg = calcLib.mod(skillModList, empoweredCfg or skillCfg, "EmpoweredIncrease")
 			globalOutput.ExertedAttackHitEffect = globalOutput.ExertedAttackAvgDmg * globalOutput.ExertedAttackUptimeRatio / 100
 			globalOutput.ExertedAttackMaxHitEffect = globalOutput.ExertedAttackAvgDmg
 			if globalBreakdown then
@@ -4638,7 +4692,16 @@ function calcs.offence(env, actor, activeSkill)
 		output.DoubleDamageEffect = output.DoubleDamageChance / 100
 		output.ScaledDamageEffect = output.ScaledDamageEffect * (1 + output.DoubleDamageEffect + output.TripleDamageEffect)
 
-		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS")
+		-- Calculate chance for slam skills to cause an additional aftershock, which repeats the hit
+		-- Chance is not capped: each full 100% is a guaranteed aftershock and the remainder is a chance for one more
+		-- Some slams have a separate stat set for the aftershock (e.g. Earthquake): only that set can cause additional aftershocks
+		output.AftershockEffect = 1
+		if activeSkill.skillTypes[SkillType.Slam] and not skillData.cannotCauseAftershock then
+			output.AftershockChance = skillModList:Sum("BASE", cfg, "AftershockChance")
+			output.AftershockEffect = 1 + output.AftershockChance / 100
+		end
+
+		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS") * output.AftershockEffect
 		-- Triggered skills that keep hitting for their duration overlap instead of replacing each other
 		if skillData.triggerOverlapsDuration and skillData.triggerRate and globalOutput.Duration and not isGeyser(activeSkill) then
 			globalOutput.TriggerOverlaps = skillData.triggerRate * globalOutput.Duration
@@ -5084,7 +5147,8 @@ function calcs.offence(env, actor, activeSkill)
 				else
 					if breakdown then
 						breakdown[damageType] = {
-							"You can't deal "..damageType.." damage"
+							"You can't deal "..damageType.." damage",
+							modList = damageDisableMods[damageType],
 						}
 					end
 				end
@@ -5495,6 +5559,8 @@ function calcs.offence(env, actor, activeSkill)
 		end
 		combineStat("PvpAverageDamage", "DPS")
 		combineStat("DpsMultiplier", "DPS")
+		combineStat("AftershockChance", "AVERAGE")
+		combineStat("AftershockEffect", "AVERAGE")
 		combineStat("TotalDPS", "DPS")
 		combineStat("ImpaleSourcePhysical", "AVERAGE")
 		combineStat("ImpaleSourceDamage", "AVERAGE")
@@ -5657,8 +5723,13 @@ function calcs.offence(env, actor, activeSkill)
 				output.HitSpeed and s_format("x %.2f ^8(hit rate)", output.HitSpeed) or s_format("x %.2f ^8(cast rate)", output.Speed),
 			}
 		end
-		if output.DpsMultiplier ~= 1 then
-			t_insert(breakdown.TotalDPS, s_format("x %g ^8(DPS multiplier for this skill)", output.DpsMultiplier))
+		local dpsMultiplier = output.DpsMultiplier
+		if output.AftershockEffect and output.AftershockEffect ~= 1 then
+			t_insert(breakdown.TotalDPS, s_format("x %.2f ^8(%d%% Surpassing chance to cause an Aftershock)", output.AftershockEffect, output.AftershockChance))
+			dpsMultiplier = round(dpsMultiplier / output.AftershockEffect, 4)
+		end
+		if dpsMultiplier ~= 1 then
+			t_insert(breakdown.TotalDPS, s_format("x %g ^8(DPS multiplier for this skill)", dpsMultiplier))
 		end
 		if quantityMultiplier > 1 then
 			t_insert(breakdown.TotalDPS, s_format("x %g ^8(quantity multiplier for this skill)", quantityMultiplier))
