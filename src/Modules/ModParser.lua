@@ -3552,11 +3552,7 @@ local specialModList = {
 	["targets can be affected by two of your chills at the same time"] = { flag("ChillCanStack"), mod("ChillStacksMax", "OVERRIDE", 2) },
 	["your chills can slow targets by up to a maximum of (%d+)%%"] = function(num) return { mod("ChillMax", "OVERRIDE", num)} end,
 	["%+(%d+) to limit for elemental skills"] = function(num) return {
-<<<<<<< HEAD
 		mod("AdditionalSkillLimit", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Cold, SkillType.Fire, SkillType.Lightning }})
-=======
-		mod("SkillLimit", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Cold, SkillType.Fire, SkillType.Lightning }})
->>>>>>> 09b676c5f (Add support for Imminent Doom trigger (#2923))
 	} end,
 	-- Monk - Chayula
 	["base maximum nightguard is (%d+)"] = function(num) return { flag("PlayerHasNightguard"), mod("Nightguard", "BASE", num) } end,
