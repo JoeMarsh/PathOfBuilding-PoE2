@@ -149,6 +149,12 @@ end
 
 -- Keep calculated buffs out of the skill's persistent list, which is reused across passes.
 function calcs.getSkillBuffs(env, activeSkill, skillModList)
+	-- A cast curse may persist across a swap. A curse aura requires a reservation
+	-- on the current set even when other-set skills are included for calculation.
+	if activeSkill.skillTypes[SkillType.Aura] and activeSkill.skillTypes[SkillType.AppliesCurse]
+		and activeSkill.socketGroup and env.weaponSet and activeSkill.socketGroup["set"..env.weaponSet] == false then
+		return { }
+	end
 	local buffs = activeSkill.buffList
 	if env.mode_buffs and skillModList and activeSkill.skillTypes[SkillType.GeneratesRemnants] then
 		local purpleFlameBuff = buildPurpleFlameBuff(env, activeSkill, skillModList)
