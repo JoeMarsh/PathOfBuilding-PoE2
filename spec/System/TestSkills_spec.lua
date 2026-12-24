@@ -3239,4 +3239,22 @@ Elemental Weakness 20/0  1]])
 		runCallback("OnFrame")
 		assert.are.near(0.5, build.calcsTab.mainOutput.HitTime, 0.001)
 	end)
+
+	it("Multitrap throws two more Traps, takes one stored use and deals 20% less damage", function()
+		local function trap(support)
+			newBuild()
+			build.itemsTab:CreateDisplayItemFromRaw("New Item\nHeavy Trap")
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup("Freezing Trap 20/0  1" .. support)
+			runCallback("OnFrame")
+			local skill = build.calcsTab.mainEnv.player.mainSkill
+			return skill.skillModList:More(skill.skillCfg, "Damage"), build.calcsTab.mainOutput.StoredUses, skill.skillData.additionalTrapAttempts
+		end
+		local damage, uses, extra = trap("")
+		local multiDamage, multiUses, multiExtra = trap("\nMultitrap 1/0  1")
+		assert.are.near(0.8, multiDamage / damage, 0.001)
+		assert.are.equals(uses - 1, multiUses)
+		assert.is_nil(extra)
+		assert.are.equals(2, multiExtra)
+	end)
 end)

@@ -2843,7 +2843,7 @@ return function(mod, flag, skill)
 ["base_number_of_additional_traps_to_attempt_to_throw"] = {
 	skill("additionalTrapAttempts", nil),
 },
-["support_clustertrap_damage_+%_final"] = {
+["support_multithrow_damage_+%_final"] = {
 	mod("Damage", "MORE", nil),
 },
 -- Mine
