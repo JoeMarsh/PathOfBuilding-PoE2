@@ -78,11 +78,6 @@ function M.rules(mod, flag)
 			mod("Damage", "MORE", 2, per("SwarmAdvance"), { type = "SkillId", skillId = "QueensProcessionReservationPlayer" }),
 		},
 		["grants sands of time"] = { flag("SandsOfTime") },
-		["you have stolen sight while a blinded enemy is in your presence"] = {
-			mod("Accuracy", "MORE", 20, condition("StolenSight")),
-			mod("Evasion", "MORE", 20, condition("StolenSight")),
-			mod("CritChance", "INC", 30, condition("StolenSight")),
-		},
 		["you and your keeper of the flame melee hits grant the other flame training"] = {
 			mod("DamageGainAsChaos", "BASE", 4, nil, ModFlag.Attack, 0, per("FlameTraining")),
 			mod("MinionModifier", "LIST", { mod = mod("DamageGainAsChaos", "BASE", 4, nil, ModFlag.Attack, 0,
@@ -295,7 +290,6 @@ function M.options()
 		count("FlameTraining", "Your Flame Training stacks:", 5, 41076),
 		count("KeeperTraining", "Keeper's Training stacks:", 5, 41076),
 		count("SandsSpeed", "Sands speed bonus %:", 60, 10731, "1 to 60. Area bonus is 61 minus speed. Blank uses the mid-point of the cycle."),
-		toggle("StolenSight", "Blinded enemy in Presence?"),
 		toggle("CrushedPrimed", "Crushed a Primed enemy?"),
 		toggle("VampiricBoost", "Vampirically boosted Strike?"),
 		toggle("PresenceKill", "Enemy in Presence on kill?"),

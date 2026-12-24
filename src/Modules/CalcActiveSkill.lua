@@ -814,6 +814,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		skillCond = { },
 		skillDist = env.mode_effective and effectiveRange,
 		slotName = activeSkill.slotName,
+		skillSource = activeSkill.socketGroup?.source,
 	}
 	-- The skill types cover every part. Only the gas explosion has native
 	-- fire damage, and a timed detonation may follow a separate impact.
