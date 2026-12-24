@@ -377,6 +377,16 @@ local function checkAsThoughWeaponTypes(weaponData, weaponTypes)
 	return false
 end
 
+-- Whether a skill's list of usable weapons names nothing but shields
+local function onlyShieldTypes(weaponTypes)
+	for weaponType in pairs(weaponTypes) do
+		if weaponType ~= "Targe" and weaponType ~= "Buckler" and weaponType ~= "Crest Shield" and weaponType ~= "Tower Shield" then
+			return false
+		end
+	end
+	return true
+end
+
 -- Get weapon flags and info for given weapon
 local function getWeaponFlags(env, weaponData, weaponTypes, gemTags)
 	local info = env.data.weaponTypeInfo[weaponData.type]
@@ -570,6 +580,18 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		skillFlags.disable = true
 		activeSkill.disableReason = "This skill requires a Shield"
 	end
+	-- Some skills, such as Magma Barrier, only list shields as usable weapons. "Targe" stands for every shield but bucklers.
+	-- They need that shield in the off hand and place no demand on the main hand weapon.
+	local usableWeaponTypes = activeGrantedEffect.weaponTypes
+	if usableWeaponTypes and onlyShieldTypes(usableWeaponTypes) then
+		local offHand = activeSkill.actor.itemList["Weapon 2"]
+		local isBuckler = offHand and offHand.type == "Buckler"
+		if not activeSkill.summonSkill and not (offHand and offHand.base.tags.shield and usableWeaponTypes[isBuckler and "Buckler" or "Targe"]) then
+			skillFlags.disable = true
+			activeSkill.disableReason = "This skill requires a Shield"
+		end
+		usableWeaponTypes = nil
+	end
 
 	local skillStats = calcLib.buildSkillInstanceStats(activeEffect, activeGrantedEffect, activeStatSet, env.useAltGemQualityStats)
 
@@ -591,7 +613,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		activeSkill.weapon2Flags = 0
 	else
 		-- Set weapon flags
-		local weaponTypes = { not useMainHandMartialWeapon and activeGrantedEffect.weaponTypes or nil }
+		local weaponTypes = { not useMainHandMartialWeapon and usableWeaponTypes or nil }
 		for _, skillEffect in pairs(activeSkill.effectList) do
 			if skillEffect.grantedEffect.support and skillEffect.grantedEffect.weaponTypes then
 				t_insert(weaponTypes, skillEffect.grantedEffect.weaponTypes)

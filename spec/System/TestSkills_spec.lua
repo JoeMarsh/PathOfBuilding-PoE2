@@ -3203,4 +3203,40 @@ Elemental Weakness 20/0  1]])
 			end
 		end
 	end)
+
+	it("Skills that only need a shield accept any main hand weapon", function()
+		local function reasonWith(skill, offHand)
+			newBuild()
+			for _, item in ipairs({ "Akoyan Spear", offHand }) do
+				build.itemsTab:CreateDisplayItemFromRaw("New Item\n" .. item)
+				build.itemsTab:AddDisplayItem()
+			end
+			build.skillsTab:PasteSocketGroup(skill .. " 20/0  1")
+			runCallback("OnFrame")
+			return build.calcsTab.mainEnv.player.activeSkillList[1].disableReason
+		end
+		assert.is_nil(reasonWith("Magma Barrier", "Blacksteel Tower Shield"))
+		assert.is_nil(reasonWith("Magma Barrier", "Leather Buckler"))
+		assert.are.equals("This skill requires a Shield", reasonWith("Magma Barrier"))
+		assert.is_nil(reasonWith("Fortifying Cry", "Blacksteel Tower Shield"))
+		assert.are.equals("This skill requires a Shield", reasonWith("Fortifying Cry", "Leather Buckler"))
+	end)
+
+	it("Charged Staff adds its Lightning damage to Quarterstaff attacks", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nRazor Quarterstaff")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("skillId:MeleeQuarterstaffPlayer Quarterstaff Strike 20/0  1")
+		build.skillsTab:PasteSocketGroup("Charged Staff 20/0  1")
+		build.configTab.input.usePowerCharges = true
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.is_true(build.calcsTab.mainOutput.MainHand.LightningMaxBase > 0)
+	end)
+
+	it("Thunderstorm hits an enemy once every half second", function()
+		build.skillsTab:PasteSocketGroup("Thunderstorm 20/0  1")
+		runCallback("OnFrame")
+		assert.are.near(0.5, build.calcsTab.mainOutput.HitTime, 0.001)
+	end)
 end)
