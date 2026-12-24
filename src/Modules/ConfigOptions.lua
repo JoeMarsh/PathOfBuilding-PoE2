@@ -37,76 +37,6 @@ local function FullLifeTooltip(modList, build)
 	return out
 end
 
-local function questModsRewards(source, line, modList)
-	local strippedLine = StripEscapes(line):gsub("^[%s?]+", ""):gsub("[%s?]+$", "")
-	local mods, extra = modLib.parseMod(strippedLine)
-
-	if mods and not extra then
-		for i = 1, #mods do
-			local mod = mods[i]
-
-			if mod then
-				mod = modLib.setSource(mod, source)
-				modList:AddMod(mod)
-			end
-		end
-	end
-end
-
-local function addQuestModsRewardsConfigOptions(configSettings)
-	table.insert(configSettings, { section = "Quest Rewards", col = 3 })
-
-	-- Loop through sections of line to apply multiple mods
-	local function applyModsFromString(source, str, modList)
-		for line in tostring(str):gmatch("[^\r\n]+") do
-			if line ~= "" then
-				questModsRewards(source, line, modList)
-			end
-		end
-	end
-
-	for _, quest in ipairs(data.questRewards) do
-		if quest.useConfig == false then
-			goto continue
-		end
-		local key = "quest" .. quest.Description .. quest.Area .. quest.Info
-		local label = string.format("%s: %s", quest.Description, quest.Area)
-		local source = string.format("Quest:%s: %s", quest.Description, quest.Area)
-		if quest.Stat then
-			table.insert(configSettings, {
-				var = key,
-				label = label,
-				type = "check",
-				defaultState = true,
-				tooltip = "^x88FFFF" .. quest.Info .. "^7\n" .. quest.Stat,
-				apply = function(val, modList, enemyModList)
-					applyModsFromString(source, quest.Stat, modList)
-				end
-			})
-		elseif quest.Options then
-			local listOptions = { { label = "^1Nothing^7", val = "None" } }
-			for _, option in ipairs(quest.Options) do
-				table.insert(listOptions, { label = option, val = option })
-			end
-			table.insert(configSettings, {
-				var = key,
-				label = label,
-				type = "list",
-				list = listOptions,
-				defaultIndex = 1,
-				tooltip = "^x88FFFF" .. quest.Info .. "^7\nOne of the following:\n" .. table.concat(quest.Options, "\n"),
-				apply = function(val, modList, enemyModList)
-				if val == "None" then
-					return
-				end
-				applyModsFromString(source, val, modList)
-				end
-			})
-		end
-		::continue::
-	end
-end
-
 local configSettings = {
 	-- Section: General options
 	{ section = "General", col = 1 },
@@ -272,6 +202,8 @@ local configSettings = {
 	{ label = "Banner Skills:", ifSkill = { "Dread Banner", "War Banner", "Defiance Banner" } },
 	{ var = "bannerPlanted", type = "check", label = "Is Banner Planted?", ifSkill = { "Dread Banner", "War Banner", "Defiance Banner" }, apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:BannerPlanted", "FLAG", true, "Config")
+		-- Placing a Banner uses a Skill that requires Glory, and Banners have a base duration of 10 seconds
+		modList:NewMod("Condition:UsedGlorySkillInPast20Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "bannerValour", type = "count", label = "Banner Valour:", tooltip = "The amount of valour consumed for the placed banner", ifSkill = { "Dread Banner", "War Banner", "Defiance Banner" }, apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:ValourStacks", "BASE", val, "Config", { type = "IgnoreCond" }, { type = "Condition", var = "Combat" })
@@ -358,6 +290,7 @@ local configSettings = {
 	{ var = "cycloneElement", type = "list", label = "Cyclone Elemental Ground:", ifSkill = { "Cyclone", "Arctic Cyclone" }, tooltip = "Cyclone has overlapped an Elemental Ground Surface and taken on its Element.", list = {{val="NONE",label="None"},{val="Cold",label="^x3F6DB3Cold"},{val="Fire",label="^xB97123Fire"},{val="Lightning",label="^xADAA47Lightning"}}, apply = function(val, modList, enemyModList)
 		if val ~= "NONE" then
 			modList:NewMod("Condition:Cyclone"..val, "FLAG", true, "Config")
+			modList:NewMod("Multiplier:"..({ Cold = "Chilled", Fire = "Ignited", Lightning = "Shocked" })[val].."GroundBoostChance", "BASE", 100, "Config")
 		end
 	end },
 	{ var = "cycloneIgnitedGround", type = "check", label = "Over ^xB97123Ignited^7 Ground?", ifSkill = { "Cyclone", "Arctic Cyclone" }, tooltip = "Cyclone gains damage as ^xB97123Fire^7 while over Ignited Ground.", apply = function(val, modList, enemyModList)
@@ -549,8 +482,8 @@ local configSettings = {
 		modList:NewMod("Multiplier:StoicismCap", "BASE", 30, "Config")
 	end },
 	{ label = "Parry:", ifFlag = "CanParry" },
-	{ var = "parryActive", type = "check", label = "Enemy has Parry Debuff", ifFlag = "CanParry", tooltip = "The Parry debuff grants:\n\tEnemies take 50% more Attack Damage", apply = function(val, modList, enemyModList)
-		modList:NewMod("Condition:ParryActive", "FLAG", true, "Config")
+	{ var = "parryActive", type = "check", label = "Enemy has Parry Debuff", ifFlag = "CanParry", tooltip = "Parried enemies cannot Evade Attacks and take 50% more Attack Damage.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:ParryActive", "FLAG", true, "Config", { type = "Condition", var = "CannotParry", neg = true })
 	end },
 	{ label = "Perforate:", ifSkill = "Perforate", includeTransfigured = true },
 	{ var = "perforateSpikeOverlap", type = "count", label = "# of Overlapping Spikes:", tooltip = "Affects the DPS of Perforate in Blood Stance.\nMaximum is limited by the number of Spikes of Perforate.", ifSkill = "Perforate", includeTransfigured = true, apply = function(val, modList, enemyModList)
@@ -1086,6 +1019,9 @@ Huge sets the radius to 11.
 	{ var = "conditionUsedManaFlaskInPast8Sec", type = "check", label = "Used a ^x7070FFMana ^7Flask in past 8 Seconds?", ifCond = "UsedManaFlaskInPast8Sec", tooltip = "Having a Mana flask active also counts as having used one in the past 8 seconds.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:UsedManaFlaskInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "bloodwellChargesConsumed", type = "countAllowZero", label = "Flask charges consumed for Bloodwell:", ifFlag = "Bloodwell", tooltip = "Bloodwell grants 1% of Damage as Extra Physical Damage per 10 Flask charges consumed.\nIf not specified, the Flask is assumed to be used at maximum charges.", apply = function(val, modList, enemyModList)
+		modList:NewMod("BloodwellChargesConsumed", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionNoLifeFlaskUsesLeft", type = "check", label = "Are you out of Life Flask uses?", ifCond = "NoLifeFlaskUsesLeft", tooltip = "This is automatically enabled if you have a flask active,\nbut you can use this option to force it if necessary.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:NoLifeFlaskUsesLeft", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
@@ -1232,7 +1168,7 @@ Huge sets the radius to 11.
 		modList:NewMod("Condition:HitProjectileRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:HitRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
-	{ var = "conditionBlazingCritical", type = "check", label = "Is Blazing Critical active?", ifCond = "BlazingCritical", tooltip = "Only a Critical Hit with the supported skill grants this buff.", apply = function(val, modList, enemyModList)
+	{ var = "conditionBlazingCritical", type = "check", label = "Is Blazing Critical active?", ifCond = "BlazingCritical", tooltip = "Only Critical Hits with the supported skill grant this buff.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:BlazingCritical", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionCritRecently", type = "check", label = "Have you Crit Recently?", ifCond = "CritRecently", implyCondList = { "SkillCritRecently", "CritInPast8Sec" }, tooltip = "This also implies that your Skills have Crit Recently.", apply = function(val, modList, enemyModList)
@@ -1592,6 +1528,9 @@ Huge sets the radius to 11.
 		modList:NewMod("Condition:UsedVaalSkillRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:UsedSkillRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionUsedGlorySkillInPast20Sec", type = "check", label = "Used a Glory Skill in the past 20s?", ifCond = "UsedGlorySkillInPast20Sec", tooltip = "You will automatically be considered to have used a Skill that Requires Glory in the past 20 seconds\nif your main skill requires Glory or your Banner is planted,\nbut you can use this option to force it if necessary.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:UsedGlorySkillInPast20Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionUsedSkillFromReadyStanceRecently", type = "check", label = "Used a Skill from Ready Stance Recently?", ifCond = "UsedSkillFromReadyStanceRecently", implyCond = "UsedSkillRecently", tooltip = "This also implies that you have used a Skill Recently.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:UsedSkillFromReadyStanceRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 		modList:NewMod("Condition:UsedSkillRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
@@ -1845,6 +1784,11 @@ Huge sets the radius to 11.
 	{ var = "decayConsumed", type = "count", label = "Decay consumed per explosion:", ifSkill = "Herald of Chayula", tooltip = "Amount of Decay on one enemy when the explosion is triggered.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:DecayConsumed", "BASE", m_max(val, 0), "Config")
 	end },
+	{ var = "multiplierPoisonsConverted", type = "count", label = "# of Poisons converted:", ifSkill = "Acidic Concoction",
+		tooltip = "Number of regular Poisons converted to Necrotic Poison by Acidic Concoction.\nIf you hit multiple enemies, use the highest number converted on a single enemy.\nThis increases the Gas Cloud's damage and area of effect.",
+		apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("Multiplier:PoisonsConverted", "BASE", val, "Config", { type = "Condition", var = "Effective" })
+	end },
 	{ var = "decayInflictedPerSecond", type = "count", label = "Additional Decay inflicted per second:", ifFlag = "DecayInteraction", tooltip = "Decay inflicted on the enemy per second by sources Path of Building does not calculate,\nsuch as Herald of Chayula or allies.\nThis is added to the Decay inflicted by your skills when working out how long the enemy has Decay.", apply = function(val, modList, enemyModList)
 		modList:NewMod("DecayInflictedPerSecond", "BASE", val, "Config")
 	end },
@@ -1881,7 +1825,7 @@ Huge sets the radius to 11.
 	{ var = "overrideBuffBlinded", type = "count", label = "Effect of Blind (if not maximum):", ifOption = "conditionEnemyBlinded", tooltip = "If you have a guaranteed source of Blind, the strongest one will apply.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("BlindEffect", "OVERRIDE", val, "Config", {type = "GlobalEffect", effectType = "Buff" })
 	end },
-	{ var = "conditionEnemyPinned", type = "check", label = "Is the enemy Pinned?", tooltip ="Pinned enemies cannot move and cannot evade 4 seconds.\n They are also Light Stunned when they become pinned.", apply = function(val, modList, enemyModList)
+	{ var = "conditionEnemyPinned", type = "check", label = "Is the enemy Pinned?", tooltip = s_format("Pinned enemies cannot move, be moved or Evade. They are Light Stunned when they become Pinned.\nPin lasts %g seconds on enemies by default.", data.gameConstants.PinDuration), apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Pinned", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 		enemyModList:NewMod("Condition:Immobilised", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 		enemyModList:NewMod("CannotEvade", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
@@ -2001,14 +1945,14 @@ Huge sets the radius to 11.
 	{ var = "multiplierFreezeShockIgniteOnEnemy", type = "count", label = "# of ^x3F6DB3Freeze ^7/ ^xADAA47Shock ^7/ ^xB97123Ignite ^7on enemy:", ifMult = "FreezeShockIgniteOnEnemy", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:FreezeShockIgniteOnEnemy", "BASE", val, "Config", { type = "Condition", var = "Effective" })
 	end },
-	{ var = "conditionEnemyFireExposure", type = "check", label = "Is the enemy Exposed to ^xB97123Fire?", ifFlag = "Condition:CanApplyFireExposure", tooltip = "This applies -20% ^xB97123Fire Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
-		enemyModList:NewMod("FireExposure", "BASE", 20, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyFireExposure" })
+	{ var = "conditionEnemyFireExposure", type = "check", label = "Is the enemy Exposed to ^xB97123Fire?", ifFlag = "Condition:CanApplyFireExposure", tooltip = "This applies -30% ^xB97123Fire Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("FireExposure", "BASE", 30, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyFireExposure" })
 	end },
-	{ var = "conditionEnemyColdExposure", type = "check", label = "Is the enemy Exposed to ^x3F6DB3Cold?", ifFlag = "Condition:CanApplyColdExposure", tooltip = "This applies -20% ^x3F6DB3Cold Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
-		enemyModList:NewMod("ColdExposure", "BASE", 20, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyColdExposure" })
+	{ var = "conditionEnemyColdExposure", type = "check", label = "Is the enemy Exposed to ^x3F6DB3Cold?", ifFlag = "Condition:CanApplyColdExposure", tooltip = "This applies -30% ^x3F6DB3Cold Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("ColdExposure", "BASE", 30, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyColdExposure" })
 	end },
-	{ var = "conditionEnemyLightningExposure", type = "check", label = "Is the enemy Exposed to ^xADAA47Lightning?", ifFlag = "Condition:CanApplyLightningExposure", tooltip = "This applies -20% ^xADAA47Lightning Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
-		enemyModList:NewMod("LightningExposure", "BASE", 20, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyLightningExposure" })
+	{ var = "conditionEnemyLightningExposure", type = "check", label = "Is the enemy Exposed to ^xADAA47Lightning?", ifFlag = "Condition:CanApplyLightningExposure", tooltip = "This applies -30% ^xADAA47Lightning Resistance ^7to the enemy.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("LightningExposure", "BASE", 30, "Config", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanApplyLightningExposure" })
 	end },
 	{ var = "conditionEnemyIsolated", type = "check", label = "Is the enemy Isolated?", ifEnemyCond = "Isolated", tooltip = "A target is Isolated if none of its allies are within 6m of it.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Isolated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
@@ -2428,6 +2372,4 @@ for i, entry in ipairs(configSettings) do
 		break
 	end
 end
-addQuestModsRewardsConfigOptions(configSettings)
-
 return configSettings

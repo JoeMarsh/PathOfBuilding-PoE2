@@ -21,6 +21,9 @@ describe("PoE2 Impale", function()
 		build.itemsTab:AddItem(new("Item"):Item("New Item\nSlim Mace"))
 		build.skillsTab:PasteSocketGroup("Bonestorm 20/0  1")
 		build.skillsTab:PasteSocketGroup("Rolling Slam 1/0  1")
+		-- Since 1.0 the first part only describes the skill and deals no damage.
+		build.skillsTab.socketGroupList[2].gemList[1].statSet = { RollingSlamPlayer = 2 }
+		build.skillsTab.socketGroupList[2].gemList[1].statSetCalcs = { RollingSlamPlayer = 2 }
 		build.mainSocketGroup = 2
 		build.calcsTab.input.skill_number = 2
 		input, groups = build.configTab.input, build.skillsTab.socketGroupList

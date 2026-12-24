@@ -414,10 +414,11 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 				skillEnv.triggerSourceCache = fullEnv.triggerSourceCache
 			end
 			activeSkill = findActiveSkillInEnv(skillEnv, sourceSkill) or activeSkill
+			local livingLightning = calcs.isLivingLightningSkill(activeSkill)
 			local uuid = cacheStore and cacheSkillUUID(activeSkill, skillEnv)
 			-- The selected Impale source can change another skill's damage independently of its own mods.
 			local canCacheSkill = not fullEnv.configInput.impaleSource or fullEnv.configInput.impaleSource == ""
-			canCacheSkill = canCacheSkill and not crossSetSkill and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
+			canCacheSkill = canCacheSkill and not crossSetSkill and not livingLightning and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
 			local cachedPasses
 			if canCacheSkill and surfaceSame and activeSkill.baseSkillModList then
 				local ref = cacheStore.refs[uuid]
@@ -428,6 +429,8 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 			local activeSkillCount, enabled
 			if not cachedPasses then
 				activeSkillCount, enabled = calcs.getActiveSkillCount(activeSkill)
+				-- Source lookups exclude the skill being evaluated to prevent trigger loops.
+				skillEnv.player.mainSkill = activeSkill
 			end
 			local hound = activeSkill.activeEffect.grantedEffect.id == "SummonInfernalHoundPlayer"
 			-- Duplicate saved groups share one pack, including cached Full DPS passes.
@@ -453,7 +456,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 				for _, pass in ipairs(cachedPasses) do
 					mergeFullDPSPass(fullDPS, sources, pass)
 				end
-			elseif enabled then
+			elseif enabled and (not livingLightning or calcs.canTriggerLivingBolt(skillEnv, activeSkill)) then
 				if activeSkill.skillData.minionCastsSocketedSpells and activeSkill.minion then
 					-- Demon Magus: one pass per socketed Spell (not cached)
 					usedEnv = calcSocketedSpellMinionDPS(build, mode, override, fullDPS, sources, skillEnv, sourceSkill, activeSkill, activeSkillCount)
@@ -466,7 +469,6 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 						ownRef[i] = mod
 					end
 				end
-				skillEnv.player.mainSkill = activeSkill
 				calcs.perform(skillEnv, true)
 				if hound then
 					-- One cast summons every allowed Hound (Loyal Pack), so the count is the limit, not the socket group's count
@@ -919,6 +921,9 @@ function calcs.buildOutput(build, mode)
 		end
 		if env.modDB:Flag(nil, "ChaoticMight") then
 			t_insert(combatList, "Chaotic Might")
+		end
+		if env.modDB:Flag(nil, "Bloodwell") then
+			t_insert(combatList, "Bloodwell")
 		end
 		if env.modDB:Flag(nil, "Tailwind") then
 			t_insert(combatList, "Tailwind")

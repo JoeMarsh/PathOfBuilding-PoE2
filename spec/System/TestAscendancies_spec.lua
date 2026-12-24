@@ -95,7 +95,7 @@ describe("Ascendancies", function()
 				count = count + 1
 			end
 		end
-		assert.are.equals(476, count, "Update the selectable node count for new tree versions")
+		assert.are.equals(478, count, "Update the selectable node count for new tree versions")
 	end)
 
 	it("Covenants grant 10% more of their damage type at gem level 1", function()
@@ -276,10 +276,12 @@ describe("Ascendancies", function()
 		local function group(id)
 			return string.format('<Skill enabled="true" includeInFullDPS="true" mainActiveSkill="1"><Gem skillId="SummonBeastPlayer" level="18" quality="0" enabled="true" count="1" skillMinion="%s" skillMinionCalcs="%s"/></Skill>\n', id, id)
 		end
-		local one, oneEnv = evaluate(39887, { buildXml = library, skillsXml = group(first) })
+		-- Reserving needs Spirit, which quest rewards no longer give by default.
+		local spirit = { customMods = "+200 to Spirit" }
+		local one, oneEnv = evaluate(39887, { buildXml = library, skillsXml = group(first), config = spirit })
 		assert.is_nil(oneEnv.itemWarnings.uniqueBeast)
 		assert.is_true(one.SpiritReserved > 0)
-		local two, twoEnv = evaluate(39887, { buildXml = library, skillsXml = group(first)..group(second) })
+		local two, twoEnv = evaluate(39887, { buildXml = library, skillsXml = group(first)..group(second), config = spirit })
 		assert.is_true(twoEnv.itemWarnings.uniqueBeast)
 		assert.are.equals(one.SpiritReserved, two.SpiritReserved)
 		local beasts = { }

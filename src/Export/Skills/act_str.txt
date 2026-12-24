@@ -1182,14 +1182,6 @@ statMap = {
 #set ThunderstormPlayer
 #flags auto
 statMap = {
-	["lightning_storm_hit_frequency_ms"] = {
-		skill("hitTimeOverride", nil),
-		div = 1000,
-	},
-	["lightning_storm_hit_prevention_duration_ms"] = {
-		skill("maxHitRatePerEnemy", nil),
-		div = 1000,
-	},
 	["thunderstorm_wet_debuff_shock_chance_on_+%_final"] = {
 		mod("EnemyShockChance", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Thunderstorm"}),
 	},
@@ -1332,9 +1324,10 @@ preDamageFunc = cycloneSandDiskHitTime,
 #flags auto
 statMap = {
 	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
-		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold" }),
-		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire" }),
-		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning" }),
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
 	},
 },
 #mods
@@ -1342,6 +1335,12 @@ statMap = {
 #flags auto
 infoMessage = "Damage of every disk hitting",
 statMap = {
+	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
+	},
 	["cyclone_sand_coating_disk_frequency_ms"] = {
 		skill("sandDiskSpawnInterval", nil),
 		div = 1000,
@@ -1357,6 +1356,12 @@ statMap = {
 infoMessage = "Damage of every wave hitting",
 #baseMod skill("castTimeOverridesAttackTime", true)
 statMap = {
+	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
+	},
 	["cyclone_blood_coating_wave_frequency_ms"] = {
 		skill("castTimeOverride", nil),
 		div = 1000,
@@ -1389,6 +1394,7 @@ statMap = {
 #mods
 #set BladePlungeSandDisksPlayer
 #flags auto
+infoMessage = "DPS of a single disk",
 #mods
 #skillEnd
 
@@ -1452,9 +1458,10 @@ preDamageFunc = cycloneSandDiskHitTime,
 #flags auto
 statMap = {
 	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
-		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold" }),
-		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire" }),
-		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning" }),
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
 	},
 },
 #mods
@@ -1462,6 +1469,12 @@ statMap = {
 #flags auto
 infoMessage = "Damage of every disk hitting",
 statMap = {
+	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
+	},
 	["cyclone_sand_coating_disk_frequency_ms"] = {
 		skill("sandDiskSpawnInterval", nil),
 		div = 1000,
@@ -1477,6 +1490,12 @@ statMap = {
 infoMessage = "Damage of every wave hitting",
 #baseMod skill("castTimeOverridesAttackTime", true)
 statMap = {
+	["twister_gain_%_elemental_damage_of_corresponding_type"] = {
+		mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Multiplier", var = "ChilledGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Multiplier", var = "IgnitedGroundBoostChance", limit = 100 }),
+		mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "ShockedGroundBoostChance", limit = 100 }),
+		div = 100,
+	},
 	["cyclone_blood_coating_wave_frequency_ms"] = {
 		skill("castTimeOverride", nil),
 		div = 1000,
@@ -1567,6 +1586,7 @@ statMap = {
 #mods
 #set GladiatorsProwessSandSlashPlayer
 #flags auto
+infoMessage = "DPS of a single disk",
 #mods
 #skillEnd
 
@@ -1647,12 +1667,6 @@ infoMessage = "Damage of every wave hitting",
 #set PerforateFinalStrikeMiniSandPlayer
 #flags auto
 infoMessage = "DPS of a single disk",
-statMap = {
-	["sand_disk_hit_frequency_ms"] = {
-		skill("hitTimeOverride", nil),
-		div = 1000,
-	},
-},
 #mods
 #skillEnd
 
@@ -1683,6 +1697,7 @@ statMap = {
 #mods
 #set ChannelledSandScourSandSlashPlayer
 #flags auto
+infoMessage = "DPS of a single disk",
 #mods
 #skillEnd
 
@@ -1692,6 +1707,7 @@ statMap = {
 #mods
 #set SandblastSandDiskPlayer
 #flags auto
+infoMessage = "DPS of a single disk",
 #mods
 #skillEnd
 
@@ -1767,6 +1783,7 @@ statMap = {
 #mods
 #set WorldcutterSandPlayer
 #flags auto -channelRelease
+infoMessage = "DPS while the sandstorm hits the enemy",
 statMap = {
 	["world_cutter_damage_+%_final_per_additional_stage"] = {
 		mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "WorldcutterStageAfterFirst" }),

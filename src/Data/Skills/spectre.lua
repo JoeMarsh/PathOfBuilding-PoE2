@@ -4,7 +4,7 @@
 -- Spectre active skills
 -- Skill data (c) Grinding Gear Games
 --
-			return function(skills, mod, flag, skill)
+return function(skills, mod, flag, skill)
 ---@cast mod SkillModFunction
 --ABTT = Add Buff to Target Triggered
 --CGE = Monster Cast Ground Effect
@@ -8901,8 +8901,8 @@ skills["MudBurrowerGoopExplode"] = {
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
 				area = true, -- is_area_damage stat
-				projectile = true, -- base_is_projectile stat on a hit/projectile skill
 				spell = true,
+				projectile = true, -- base_is_projectile stat on a hit/projectile skill
 			},
 			stats = {
 				"is_area_damage",
@@ -10877,4 +10877,4 @@ skills["BlackStriderWebProjectile"] = {
 			},
 		},
 	}
-}			end
+}end

@@ -40,6 +40,9 @@ function ItemDBClass:ItemDBControl(anchor, rect, itemsTab, db, dbType)
 	self.leagueList = { "Any league", "No league" }
 	self.typeList = { "Any type", "Armour", "Jewellery", "One Handed Melee", "Two Handed Melee" }
 	self.slotList = { "Any slot", "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring", "Belt", "Jewel" }
+	if dbType == "UNIQUE" then
+		t_insert(self.slotList, "Charm")
+	end
 	local baseY = dbType == "RARE" and -22 or -62
 	self.controls.slot = new("DropDownControl"):DropDownControl({ "BOTTOMLEFT", self, "TOPLEFT" }, { 0, baseY, 179, 18 }, self.slotList, function(index, value)
 		self.listBuildFlag = true
@@ -113,11 +116,6 @@ function ItemDBClass:DoesItemMatchFilters(item)
 			local weaponInfo = self.itemsTab.build.data.weaponTypeInfo[item.type]
 			if not (weaponInfo and weaponInfo.melee and ((typeSel == 4 and weaponInfo.oneHand) or (typeSel == 5 and not weaponInfo.oneHand))) then 
 				return false
-			end
-			if item.type == "Staff" then
-				if item.base.subType ~= "Warstaff" then
-					return false
-				end
 			end
 		elseif item.type ~= self.typeList[typeSel] then
 			return false

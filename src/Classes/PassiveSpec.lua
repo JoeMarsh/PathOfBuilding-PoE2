@@ -221,41 +221,31 @@ function PassiveSpecClass:Load(xml, dbFileName)
 				masteryEffects[tonumber(mastery)] = tonumber(effect)
 			end
 		end
-		local variantOverrides = { }
-		-- Earlier exports stored a choice as an effect on its parent. Current
-		-- trees can represent the same choice as a separate, free child.
-		local allocated = { }
-		for _, id in ipairs(hashList) do
-			allocated[id] = true
-		end
+		-- Some saved trees encode a choice as an effect on its parent rather than a separate node.
 		local function importChoice(parentId, choiceId)
-			local parent = self.nodes[parentId]
-			local choice = self.nodes[choiceId]
-			if not (allocated[parentId] and parent and parent.isMultipleChoice and choice and choice.isMultipleChoiceOption) then
+			local parent, choice = self.nodes[parentId], self.nodes[choiceId]
+			if not (parent and parent.isMultipleChoice and choice and choice.isMultipleChoiceOption
+				and isValueInArray(hashList, parentId) and isValueInArray(parent.linked, choice)) then
 				return false
 			end
-			local linked = false
 			for _, option in ipairs(parent.linked) do
-				if option.id == choiceId then
-					linked = true
-				elseif option.isMultipleChoiceOption and allocated[option.id] then
-					return false
+				if option.isMultipleChoiceOption and isValueInArray(hashList, option.id) then
+					return true -- An explicit allocation takes precedence.
 				end
 			end
-			if linked and not allocated[choiceId] then
-				t_insert(hashList, choiceId)
-				allocated[choiceId] = true
-			end
-			return linked
+			t_insert(hashList, choiceId)
+			return true
 		end
+		local variantOverrides = { }
 		for _, node in ipairs(xml) do
 			if type(node) == "table" and node.elem == "Overrides" then
 				for _, child in ipairs(node) do
 					if child.elem == "VariantOverride" then
 						local nodeId = tonumber(child.attrib.nodeId)
-						if self:SwitchVariantNode(nodeId, tonumber(child.attrib.effectId)) then
+						local effectId = tonumber(child.attrib.effectId)
+						if self:SwitchVariantNode(nodeId, effectId) then
 							variantOverrides[nodeId] = self.hashOverrides[nodeId]
-						elseif not importChoice(nodeId, tonumber(child.attrib.effectId)) then
+						elseif not importChoice(nodeId, effectId) then
 							ConPrintf("[PassiveSpecClass:Load] Invalid variant override for node " .. tostring(child.attrib.nodeId))
 						end
 					end
@@ -1130,6 +1120,11 @@ function PassiveSpecClass:AllocNode(node, altPath)
 		return
 	end
 
+	if node.isOnlyWeaponSet and self.allocMode == 0 then
+		-- Node can only be allocated to a weapon set, but we are not in weapon set allocation mode
+		return
+	end
+
 	-- Allocate all nodes along the path
 	if #node.intuitiveLeapLikesAffecting > 0 then
 		if node.isMultipleChoiceVariant and not self.hashOverrides[node.id] then
@@ -1141,7 +1136,7 @@ function PassiveSpecClass:AllocNode(node, altPath)
 	else
 		for _, pathNode in ipairs(path) do
 			pathNode.alloc = true
-			pathNode.allocMode = (node.ascendancyName or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
+			pathNode.allocMode = ((pathNode.ascendancyName and not pathNode.isOnlyWeaponSet) or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
 			-- set path attribute nodes to latest chosen attribute or default to Strength if allocating before choosing an attribute
 			if pathNode.isAttribute then 
 				self:SwitchAttributeNode(pathNode.id, self.attributeIndex or 1)
@@ -1165,6 +1160,26 @@ function PassiveSpecClass:AllocNode(node, altPath)
 		for _, optNode in ipairs(parent.linked) do
 			if optNode.isMultipleChoiceOption and optNode.alloc and optNode ~= node then
 				self:DeallocSingleNode(optNode)
+			end
+		end
+	end
+
+	if node.isOnlyWeaponSet then
+		-- Check if the parent already have a weapon set allocated to dealloc
+		local parent = nil
+		for _, possibleParent in ipairs(node.linked) do
+			if possibleParent.alloc and possibleParent ~= node then
+				parent = possibleParent
+				break
+			end
+		end
+		assert(parent)
+		if parent then
+			-- search for alloc nodes linked to this parent and dealloc them
+			for _, linkedNode in ipairs(parent.linked) do
+				if linkedNode.alloc and linkedNode.isOnlyWeaponSet and linkedNode ~= node and linkedNode.allocMode == node.allocMode then
+					self:DeallocSingleNode(linkedNode)
+				end
 			end
 		end
 	end
@@ -2240,6 +2255,12 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
 		node.pathDist = (node.alloc and #node.intuitiveLeapLikesAffecting == 0) and 0 or 1000
 		node.path = nil
 		node.pathRoot = nil
+		-- Detached quest reward nodes can be allocated on their own
+		if node.isFreeAllocate and #node.linked == 0 and not node.alloc then
+			node.path = { node }
+			node.pathRoot = node
+			node.pathDist = 1
+		end
 		if node.isJewelSocket or node.expansionJewel then
 			node.distanceToClassStart = 0
 		end
@@ -3066,11 +3087,12 @@ function PassiveSpecClass:SwitchVariantNode(nodeId, effectId)
 	if not treeNode or not treeNode.isMultipleChoiceVariant then
 		return false
 	end
-	for _, option in ipairs(treeNode.options) do
+	for index, option in ipairs(treeNode.options) do
 		if option.effectId == effectId then
 			local newNode = copyTableSafe(treeNode, true, true)
 			self:ReplaceNode(newNode, option)
 			newNode.variantEffectId = effectId
+			newNode.variantIndex = index
 			self.hashOverrides[nodeId] = newNode
 			self.build.treeTab.viewer.searchStrCached = ""
 			if self.nodes[nodeId] then

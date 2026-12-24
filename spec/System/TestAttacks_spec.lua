@@ -20,6 +20,23 @@ describe("TestAttacks", function()
 		-- newBuild() takes care of resetting everything in setup()
 	end)
 
+	it("uses both swords for Eviscerate's average burst damage", function()
+		for _, base in ipairs({ "Kopis", "Shortsword" }) do
+			build.itemsTab:CreateDisplayItemFromRaw("New Item\n" .. base)
+			build.itemsTab:AddDisplayItem()
+		end
+		build.skillsTab:PasteSocketGroup("Eviscerate 20/0  1")
+		build.configTab.input.useFrenzyCharges = true
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+
+		local output = build.calcsTab.mainOutput
+		assert.True(output.AverageBurstHits > 1)
+		assert.True(output.MainHand.AverageDamage > output.OffHand.AverageDamage)
+		local average = (output.MainHand.AverageDamage + output.OffHand.AverageDamage) / 2
+		assert.are.near(average * output.AverageBurstHits, output.AverageBurstDamage, 0.0001)
+	end)
+
 	it("adds Blade of Night's Ambushing attack speed to the gem's attack speed multiplier", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item
@@ -40,55 +57,46 @@ describe("TestAttacks", function()
 		assert.are.near(1.2 / 0.8, build.calcsTab.mainOutput.Speed / normalStrikesRate, 0.0001)
 	end)
 
-	it("ignores attack speed only when the skill fixes its attack time", function()
-		local function attack(skill, weapons, mods, stages)
-			newBuild()
-			for _, weapon in ipairs(weapons) do
-				build.itemsTab:CreateDisplayItemFromRaw("New Item\n" .. weapon)
-				build.itemsTab:AddDisplayItem()
-			end
-			build.skillsTab:PasteSocketGroup(skill)
-			build.mainSocketGroup = 1
-			build.skillsTab.displayGroup.gemList[1].skillStageCount = stages
-			build.configTab.input.customMods = mods
-			build.configTab:BuildModList()
-			runCallback("OnFrame")
-			return build.calcsTab.mainOutput
-		end
-
-		local fastMaul = "Temple Maul\n25% increased Attack Speed"
-		local speedMods = "20% increased Attack Speed\n30% more Attack Speed"
-		local slam = attack("Supercharged Slam 20/0  1", { fastMaul }, speedMods)
-		assert.are.near(0.85, slam.Time, 1e-6)
-		assert.are.equal(1, slam.ChannelTime)
-		assert.are.equal(1, slam.HitTime)
-
-		local gem = build.skillsTab.displayGroup.gemList[1]
-		gem.statSet = { SuperchargedSlamPlayer = 2 }
-		gem.skillStageCount = 3
-		build.buildFlag = true
+	it("uses Explosive Concoction's own damage and attack time while keeping added attack damage", function()
+		build.skillsTab:PasteSocketGroup("skillId:ExplosiveConcoctionPlayer Explosive Concoction 1/0  1")
+		build.itemsTab:CreateDisplayItemFromRaw([[
+			Rarity: Rare
+			Test Ring
+			Ruby Ring
+			Adds 7 to 12 Physical Damage to Attacks
+			Adds 3 to 5 Fire Damage to Attacks
+		]])
+		build.itemsTab:AddDisplayItem()
+		build.configTab.input.customMods = "Adds 100 to 200 Physical Damage to Unarmed Attacks\n100% increased Attack Speed with Unarmed Attacks"
+		build.configTab:BuildModList()
 		runCallback("OnFrame")
-		local aftershock = build.calcsTab.mainOutput
-		assert.are.near(2.55, aftershock.ChannelTime, 1e-6)
-		assert.are.near(1 / 2.55, aftershock.HitSpeed, 1e-6)
-		assert.are.near(aftershock.AverageDamage * aftershock.DpsMultiplier / 2.55, aftershock.TotalDPS, 1e-6)
 
-		local hourglass = attack("Supercharged Slam 20/0  1\nHourglass 1/0  1", { "Oak Greathammer" }, "20% reduced Action Speed", 3)
-		local channelTime = 3 * 0.85 / 0.8
-		assert.are.near(channelTime, hourglass.ChannelTime, 1e-6)
-		assert.are.near(1 / (channelTime + hourglass.Cooldown), hourglass.HitSpeed, 1e-6)
+		local output = build.calcsTab.mainOutput
+		assert.are.equals(7, output.MainHand.PhysicalMinBase)
+		assert.are.equals(12, output.MainHand.PhysicalMaxBase)
+		assert.are.equals(17 + 3, output.MainHand.FireMinBase)
+		assert.are.equals(25 + 5, output.MainHand.FireMaxBase)
+		assert.are.near(0.85 / 0.714, output.Speed, 0.0001)
+	end)
 
-		local draw = attack("Perfect Draw 20/0  1", { "Shortsword", "Shortsword\n25% increased Attack Speed" }, speedMods)
-		assert.are.near(1 / 1.5, draw.MainHand.CastRate, 1e-6)
-		assert.are.near(1 / 1.5, draw.OffHand.CastRate, 1e-6)
-		assert.are.equal(1.5, build.calcsTab.calcsOutput.Time)
-		assert.are.equal(math.ceil(8 * data.misc.ServerTickRate) / data.misc.ServerTickRate, draw.Cooldown)
-		assert.are.near(1 / draw.Cooldown, draw.Speed, 1e-6)
+	it("shows DPS for one Explosive Concoction Mini Flask and prevents it from Igniting", function()
+		build.skillsTab:PasteSocketGroup("skillId:ExplosiveConcoctionPlayer Explosive Concoction 20/0  1")
+		runCallback("OnFrame")
+		assert.is_true(build.calcsTab.mainOutput.IgniteDPS > 0)
 
-		local strike = attack("skillId:Melee2HMacePlayer Mace Strike 20/0  1", { fastMaul }, speedMods)
-		assert.are.near(1.2 * 1.25 * 1.2 * 1.3, strike.Speed, 1e-6)
-		local wall = attack("Shield Wall 20/0  1", { "Shortsword", "Splintered Tower Shield" }, "20% increased Attack Speed")
-		assert.are.near(1.2, wall.OffHand.Speed, 1e-6)
+		local gem = build.skillsTab.socketGroupList[1].gemList[1]
+		gem.statSet = { ExplosiveConcoctionPlayer = 2 }
+		local function miniFlaskDPS(quality)
+			gem.quality = quality
+			build.buildFlag = true
+			runCallback("OnFrame")
+			local output = build.calcsTab.mainOutput
+			assert.are.equals(0, output.IgniteDPS or 0)
+			assert.is_true(output.TotalDPS > 0)
+			return output.TotalDPS
+		end
+		local baseDPS = miniFlaskDPS(0)
+		assert.are.equals(baseDPS, miniFlaskDPS(20))
 	end)
 
 	it("creates an item and has the correct crit chance", function()
@@ -158,6 +166,39 @@ describe("TestAttacks", function()
 
 		-- the weapon-local crit damage must NOT reach the spell (it isn't using the weapon)
 		assert.are.equals(baseSpellCritMulti, build.calcsTab.mainOutput.CritMultiplier)
+	end)
+
+	it("Glacial Cascade Final Burst deals more damage to Frozen enemies", function()
+		build.itemsTab:CreateDisplayItemFromRaw([[
+			New Item
+			Wrapped Quarterstaff
+		]])
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Glacial Cascade 19/0  1")
+		build.mainSocketGroup = 1
+		-- select the Final Burst stat set
+		build.skillsTab.socketGroupList[1].gemList[1].statSet = { GlacialCascadePlayer = 2 }
+		build.buildFlag = true
+		runCallback("OnFrame")
+
+		local mainSkill = build.calcsTab.mainEnv.player.mainSkill
+		local statSet = mainSkill.activeEffect.statSet.statSet
+		assert.are.equals("Final Burst", statSet.label)
+		local consumeFreeze = statSet.levels[19][1]
+		assert.True(consumeFreeze > 0)
+		local baseMore = mainSkill.skillModList:More(mainSkill.skillCfg, "Damage")
+		local baseHit = build.calcsTab.mainOutput.MainHand.AverageHit
+		assert.True(baseHit > 0)
+
+		build.configTab.input.conditionEnemyFrozen = true
+		build.configTab:BuildModList()
+		runCallback("OnFrame")
+
+		mainSkill = build.calcsTab.mainEnv.player.mainSkill
+		local frozenMore = mainSkill.skillModList:More(mainSkill.skillCfg, "Damage")
+		assert.True(math.abs(frozenMore / baseMore - (1 + consumeFreeze / 100)) < 1e-9)
+		-- hit damage is rounded, so only check it went up by roughly the same amount
+		assert.True(build.calcsTab.mainOutput.MainHand.AverageHit / baseHit > 1 + consumeFreeze / 100 - 0.1)
 	end)
 
 	it("Herald of Blood explosion is affected by increased Area of Effect for Attacks (issue #2573)", function()
@@ -801,5 +842,56 @@ describe("TestAttacks", function()
 		local accuracyBreakdown = breakdown.AccuracyHitChance or breakdown.MainHand.AccuracyHitChance
 		assert.truthy(accuracyBreakdown)
 		assert.truthy(accuracyBreakdown[#accuracyBreakdown]:find("100.5m: ", 1, true))
+	end)
+
+	it("ignores attack speed only when the skill fixes its attack time", function()
+		local function attack(skill, weapons, mods, stages)
+			newBuild()
+			for _, weapon in ipairs(weapons) do
+				build.itemsTab:CreateDisplayItemFromRaw("New Item\n" .. weapon)
+				build.itemsTab:AddDisplayItem()
+			end
+			build.skillsTab:PasteSocketGroup(skill)
+			build.mainSocketGroup = 1
+			build.skillsTab.displayGroup.gemList[1].skillStageCount = stages
+			build.configTab.input.customMods = mods
+			build.configTab:BuildModList()
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput
+		end
+
+		local fastMaul = "Temple Maul\n25% increased Attack Speed"
+		local speedMods = "20% increased Attack Speed\n30% more Attack Speed"
+		local slam = attack("Supercharged Slam 20/0  1", { fastMaul }, speedMods)
+		assert.are.near(0.85, slam.Time, 1e-6)
+		assert.are.equal(1, slam.ChannelTime)
+		assert.are.equal(1, slam.HitTime)
+
+		local gem = build.skillsTab.displayGroup.gemList[1]
+		gem.statSet = { SuperchargedSlamPlayer = 2 }
+		gem.skillStageCount = 3
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local aftershock = build.calcsTab.mainOutput
+		assert.are.near(2.55, aftershock.ChannelTime, 1e-6)
+		assert.are.near(1 / 2.55, aftershock.HitSpeed, 1e-6)
+		assert.are.near(aftershock.AverageDamage * aftershock.DpsMultiplier / 2.55, aftershock.TotalDPS, 1e-6)
+
+		local hourglass = attack("Supercharged Slam 20/0  1\nHourglass 1/0  1", { "Oak Greathammer" }, "20% reduced Action Speed", 3)
+		local channelTime = 3 * 0.85 / 0.8
+		assert.are.near(channelTime, hourglass.ChannelTime, 1e-6)
+		assert.are.near(1 / (channelTime + hourglass.Cooldown), hourglass.HitSpeed, 1e-6)
+
+		local draw = attack("skillId:PerfectDrawPlayer Perfect Draw 20/0  1", { "Shortsword", "Shortsword\n25% increased Attack Speed" }, speedMods)
+		assert.are.near(1 / 1.5, draw.MainHand.CastRate, 1e-6)
+		assert.are.near(1 / 1.5, draw.OffHand.CastRate, 1e-6)
+		assert.are.equal(1.5, build.calcsTab.calcsOutput.Time)
+		assert.are.equal(math.ceil(8 * data.misc.ServerTickRate) / data.misc.ServerTickRate, draw.Cooldown)
+		assert.are.near(1 / draw.Cooldown, draw.Speed, 1e-6)
+
+		local strike = attack("skillId:Melee2HMacePlayer Mace Strike 20/0  1", { fastMaul }, speedMods)
+		assert.are.near(1.2 * 1.25 * 1.2 * 1.3, strike.Speed, 1e-6)
+		local wall = attack("Shield Wall 20/0  1", { "Shortsword", "Splintered Tower Shield" }, "20% increased Attack Speed")
+		assert.are.near(1.2, wall.OffHand.Speed, 1e-6)
 	end)
 end)

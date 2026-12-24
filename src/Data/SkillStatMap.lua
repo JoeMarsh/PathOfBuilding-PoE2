@@ -4,13 +4,13 @@
 -- Stat data (c) Grinding Gear Games
 --
 return function(mod, flag, skill)
+	local hitTimeOverride = {
+		skill("hitTimeOverride", nil),
+		div = 1000,
+	}
 	return {
 --
 -- Ascendancy buffs use the granted skill's level and quality.
-["ailment_bearer_elemental_damage_+%_final"] = {
-	mod("ElementalDamage", "MORE", nil, 0, 0, { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
-	flag("AllDamageContributesToElementalAilments", { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
-},
 ["skill_grants_%_of_physical_hit_damage_you_deal_causes_additional_blood_loss"] = {
 	mod("PhysicalHitBloodLoss", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
 },
@@ -56,6 +56,10 @@ return function(mod, flag, skill)
 ["active_skill_requires_X_glory"] = { skill("gloryCost", nil) },
 -- Skill data modifiers
 --
+["ailment_bearer_elemental_damage_+%_final"] = {
+	mod("ElementalDamage", "MORE", nil, 0, 0, { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
+	flag("AllDamageContributesToElementalAilments", { type = "Condition", var = "Unbound" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Unbound Avatar" }),
+},
 ["base_skill_effect_duration"] = {
 	skill("duration", nil),
 	div = 1000,
@@ -68,6 +72,19 @@ return function(mod, flag, skill)
 	skill("durationTertiary", nil),
 	div = 1000,
 },
+["twister_hit_interval_ms"] = hitTimeOverride,
+["solar_orb_base_pulse_frequency_ms"] = hitTimeOverride,
+["lightning_storm_hit_frequency_ms"] = hitTimeOverride,
+["blade_pillar_beam_frequency_ms"] = hitTimeOverride,
+["archon_of_chayula_tornado_attack_interval_ms"] = hitTimeOverride,
+["active_skill_damage_tick_interval_ms"] = hitTimeOverride,
+["world_cutter_sand_hit_frequency_ms"] = hitTimeOverride,
+["voltaic_barrier_damage_interval_ms"] = hitTimeOverride,
+["batwing_brume_batstorm_hit_interval_ms"] = hitTimeOverride,
+["lightning_storm_hit_prevention_duration_ms"] = {
+	skill("maxHitRatePerEnemy", nil),
+},
+["sand_disk_hit_frequency_ms"] = hitTimeOverride,
 ["spell_minimum_base_physical_damage"] = {
 	skill("PhysicalMin", nil),
 },
@@ -239,10 +256,6 @@ return function(mod, flag, skill)
 	skill("minChannelTime", true),
 	div = 1000,
 },
-["solar_orb_base_pulse_frequency_ms"] = {
-	skill("hitTimeOverride", nil),
-	div = 1000,
-},
 ["global_always_hit"] = {
 	skill("cannotBeEvaded", true),
 },
@@ -269,6 +282,10 @@ return function(mod, flag, skill)
 },
 ["additive_arrow_speed_modifiers_apply_to_area_of_effect"] = {
 	skill("arrowSpeedAppliesToAreaOfEffect", true),
+},
+["additive_modifiers_to_light_radius_also_apply_to_area_of_effect"] = {
+	mod("LightRadiusAppliesToAreaOfEffect", "BASE", nil),
+	value = 100,
 },
 ["modifiers_to_warcry_damage_also_apply_to_this"] = {
 	flag("WarcryDamageAppliesToSkill"),
@@ -521,9 +538,6 @@ return function(mod, flag, skill)
 },
 ["summon_sacred_wisps_on_hit"] = {
 	skill("triggeredBySacredWisps", true,  { type = "SkillType", skillTypeList = {SkillType.Spell, SkillType.RangedAttack}}),
-},
-["display_skill_hits_with_both_weapons_when_dual_wielding"] = {
-	skill("doubleHitsWhenDualWielding", true),
 },
 ["display_skill_hits_with_both_weapons_when_dual_wielding"] = {
 	skill("doubleHitsWhenDualWielding", true),
@@ -1359,7 +1373,6 @@ return function(mod, flag, skill)
 },
 ["active_skill_damage_+%_final_while_dual_wielding"] = {
 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "DualWielding" }),
-	skill("doubleHitsWhenDualWielding", true),
 },
 ["active_skill_additive_minion_damage_modifiers_apply_to_all_damage_at_%_value"] = {
 	flag("MinionDamageAppliesToPlayer"),
@@ -1589,6 +1602,9 @@ return function(mod, flag, skill)
 ["base_chance_to_inflict_bleeding_%"] = {
 	mod("BleedChance", "BASE", nil),
 },
+["base_aggravate_bleeding_on_attack_hit_chance_%"] = {
+	skill("aggravateBleedingOnHitChance", nil),
+},
 ["global_bleed_on_hit"] = {
 	mod("BleedChance", "BASE", nil),
 	value = 100,
@@ -1599,9 +1615,6 @@ return function(mod, flag, skill)
 },
 ["display_statset_no_hit_damage"] = {
 	skillFlag = "fakeHit",
-},
-["base_deal_no_damage"] = {
-	flag("DealNoDamage"),
 },
 ["display_fake_attack_hit_bleed"] = {
 	fakeHitAilment = "Bleed",
@@ -1966,8 +1979,11 @@ return function(mod, flag, skill)
 ["base_deal_no_chaos_damage"] = {
 	flag("DealNoChaos"),
 },
+["base_deal_no_damage"] = {
+	flag("DealNoDamage"),
+},
 ["base_deal_no_damage_over_time"] = {
-	flag("DealNoDamage")
+	flag("DealNoDamageOverTime"),
 },
 ["all_damage_can_ignite"] = {
 	flag("PhysicalCanIgnite"),
@@ -3267,6 +3283,9 @@ return function(mod, flag, skill)
 ["base_curse_delay_+%"] = {
 	mod("CurseDelay", "INC", nil),
 },
+["support_blasphemy_curse_effect_+%_final"] = {
+	mod("CurseEffect", "MORE", nil),
+},
 -- Hex
 ["curse_maximum_doom"] = {
 	mod("MaxDoom", "BASE", nil),
@@ -3381,25 +3400,30 @@ return function(mod, flag, skill)
 		value = 50,
 	},
 	{
+		flag("CannotEvade", { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
+		value = true,
+	},
+	{
 		skill("parryDebuffBaseMagnitude", 50),
 		value = 50,
 	},
 	{
-		flag("CanParry"),
+		flag("CanParry", { type = "Condition", var = "CannotParry", neg = true }),
 		value = true,
 	},
 },
 ["base_parry_buff_damage_taken_+%_final_to_apply"] = {
 	mod("DamageTaken", "MORE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
+	flag("CannotEvade", { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
 	skill("parryDebuffBaseMagnitude", nil),
-	flag("CanParry"),
+	flag("CanParry", { type = "Condition", var = "CannotParry", neg = true }),
 },
 ["base_parry_duration_ms"] = {
 	skill("parryDebuffDuration", nil),
 	div = 1000,
 	},
 ["base_cannot_apply_parried"] = {
-	flag("CannotParry"),
+	flag("Condition:CannotParry"),
 },
 ["base_maximum_active_block_distance_for_non_projectiles"] = {
 	skill("parryRangeNonProj", nil),
@@ -3463,10 +3487,10 @@ return function(mod, flag, skill)
 	mod("AdditionalCooldownUses", "BASE", nil)
 },
 ["base_limit_+"] = {
-	mod("AdditionalSkillLimit", "BASE", nil),
+	mod("SkillLimit", "BASE", nil),
 },
 ["support_storm_skill_limit_+"] = {
-	mod("AdditionalSkillLimit", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Storm }),
+	mod("SkillLimit", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Storm }),
 },
 ["kill_enemy_on_hit_if_under_10%_life"] = {
 	flag("CanCull"), -- none of the skills with this stat say anything about a 10% threshold
@@ -3753,9 +3777,6 @@ return function(mod, flag, skill)
 ["quality_display_lightning_arrow_is_gem"] = {
 	-- Display Only
 },
-["quality_display_active_skill_base_area_of_effect_radius_is_gem"] = {
-	-- Display Only
-},
 ["quality_display_base_skill_effect_duration_is_gem"] = {
 	-- Display Only
 },
@@ -3766,9 +3787,6 @@ return function(mod, flag, skill)
 	-- Display Only
 },
 ["quality_display_active_skill_damage_+%_final_vs_immobilised_enemies_is_gem"] = {
-	-- Display Only
-},
-["quality_display_base_number_of_projectiles_is_gem"] = {
 	-- Display Only
 },
 ["quality_display_sandstorm_swipe_is_gem"] = {
