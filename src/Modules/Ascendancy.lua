@@ -59,11 +59,13 @@ function M.rules(mod, flag)
 			mod("IgniteSpreadRadius", "BASE", 1.5), mod("IgniteSpreadDelay", "BASE", 0.5),
 		},
 		["chosen skill has 100% increased runic ward cost efficiency and no reservation"] = { flag("ForgeRunes") },
+		["chosen skill has 100% increased runic ward cost efficiency and no base reservation"] = { flag("ForgeRunes") },
 		["bear spirit gains embrace of the wild"] = { mod("BearIntercept", "BASE", 8) },
 		["damage of enemies hitting you is unlucky"] = { flag("UnluckyIncomingDamage") },
 		["totems only use skills when you fire an attack projectile"] = { flag("TotemRequiresShot") },
 		["conduit of the stormy seas creates two conduits"] = { mod("ConduitCount", "BASE", 2) },
 		["conduit of the stormy seas also triggers brinerot arc when you use a strike within the its radius"] = { mod("ArcEvents", "BASE", 1, per("ConduitStrikes")) },
+		["conduit of the stormy seas also triggers brinerot arc when you use a strike within its radius"] = { mod("ArcEvents", "BASE", 1, per("ConduitStrikes")) },
 		["create 3 tempests with 40% less durability"] = { mod("Tempests", "BASE", 3), mod("TempestDurability", "MORE", -40) },
 		["tempests destroyed by projectiles trigger icy slam under enemies within their radius"] = { mod("IcyEvents", "BASE", 1, per("TempestKills")) },
 		["trigger dart traps when one of your hazards detonate"] = { mod("DartEvents", "BASE", 1, per("HazardDetonations")) },
@@ -111,6 +113,7 @@ function M.rules(mod, flag)
 		["deflecting grants a frenzy charge if you haven't deflected recently"] = { mod("FrenzyOnDeflect", "BASE", 1, condition("DeflectedRecently", true)) },
 		["expend an owl feather when you dodge to trigger primal bounty"] = { mod("FeathersPerDodge", "BASE", 1) },
 		["dodging can expend up to 3 owl feathers, granting primal bounty 100% more empowerment effect per additional feather expended"] = { mod("FeathersPerDodge", "BASE", 2) },
+		["dodging can expend up to 2 owl feathers, granting primal bounty 100% more empowerment effect per additional feather expended"] = { mod("FeathersPerDodge", "BASE", 1) },
 		["expend all vivid wisps to trigger vivid stampede when you attack"] = { flag("SpendWisps") },
 		["100% surpassing chance per enemy power to gain mountain's teachings on immobilising an enemy, up to a maximum of 30"] = { mod("TeachingGain", "BASE", 1, per("ImmobilisedPower")) },
 		["lose a mountain's teaching when you are hit, or when you use or sustain an attack that benefits from mountain's teachings"] = { mod("TeachingLoss", "BASE", 1, per("TeachingEvents")) },
@@ -158,7 +161,10 @@ function M.rules(mod, flag)
 		["when you gain combo, gain an additional combo"] = { mod("ComboPerGain", "BASE", 1) },
 		["-0.2 seconds to current energy shield recharge delay per combo expended when using skills"] = { mod("ComboDelayReduction", "BASE", 0.2, per("ComboSpent")) },
 		["sacrifice 5% of maximum energy shield when you cast a spell"] = { mod("SacrificePerSpell", "BASE", 1, { type = "PercentStat", stat = "EnergyShield", percent = 5 }) },
-		["35% surpassing chance for slam skills you use yourself to cause an aftershock"] = { mod("SelfSlamAftershocks", "BASE", 35) },
+		["35% surpassing chance for slam skills you use yourself to cause an aftershock"] = {
+			mod("AftershockChance", "BASE", 35, { type = "SkillType", skillType = SkillType.Slam }),
+			mod("SelfSlamAftershocks", "BASE", 35),
+		},
 		["every third slam skill that doesn't create fissures which you use yourself causes 3 additional aftershocks ahead and to each side of the initial area"] = { mod("ThirdSlamAftershocks", "BASE", 3) },
 		["repeatable spells have 20% chance to repeat an additional time"] = { mod("RepeatChance", "BASE", 20, skill("Spell")) },
 		["repeatable attacks have 20% chance to repeat an additional time"] = { mod("RepeatChance", "BASE", 20, skill("Attack")) },
@@ -316,10 +322,6 @@ function M.options()
 		count("TargetLife", "Target maximum Life:", 1000000000, {3704,17646}),
 		toggle("ConcentrationRecovering", "No Concentration lost in 5s?"),
 		count("DarknessSpent", "Darkness spent:", 100000, 10414),
-		{ var = "pactManaPercent", type = "countAllowZero", ifSkill = "Pyromantic Pact", label = "Pact current Mana %:", defaultPlaceholderState = 100,
-			tooltip = "Percentage of maximum Mana available before casting. Capped by unreserved Mana." },
-		{ var = "pactHighMana", type = "check", ifSkill = "Pyromantic Pact", label = "Pact at High Mana?",
-			tooltip = "Double both Pyromantic Pact effects while at High Mana." },
 		count("MissingConcentration", "Enemy missing Concentration %:", 100, 46535, "Enter the percentage depleted, from 0 to 100. No Mercy scales from 0% to 40% more damage."),
 		count("AscMissingMana", "Missing Mana %:", 100, 39204, "Each full 10% missing grants 20% increased Arcane Surge effect."),
 		count("AscMissingLife", "Missing unreserved Life %:", 100, 62804, "Each full 5% missing grants 10% increased Life Recovery Rate."),
@@ -369,17 +371,6 @@ function M.beforeDefence(db)
 			end
 		end
 	end
-end
-function M.pact(env)
-	local db, out = env.modDB, env.player.output
-	local cost = db:Max(nil, "PactManaPermyriad") or 0
-	if cost <= 0 then return end
-	local scale = env.configInput.pactHighMana and 2 or 1
-	local pct = math.max(0, math.min(100, env.configInput.pactManaPercent or 100))
-	local mana = math.min(out.ManaUnreserved or out.Mana, out.Mana * pct / 100)
-	local extra = (db:Max(nil, "PactFirePerHundred") or 0) * math.floor(math.max(0, mana) / 100)
-	db:NewMod("ManaCostBase", "BASE", math.floor(out.Mana * cost * scale / 10000), "Pyromantic Pact", 0, 0, skill("Spell"), skill("Channel", true))
-	db:NewMod("DamageGainAsFire", "BASE", extra * scale, "Pyromantic Pact", 0, 0, skill("Spell"), skill("Channel", true))
 end
 -- These are event estimates, not extra hits on every target. Keep them
 -- separate from Total DPS when the game does not guarantee overlap or uptime.

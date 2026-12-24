@@ -179,6 +179,9 @@ describe("Build display stats", function()
 		build.mainSocketGroup = 2
 		build.calcsTab.input.skill_number = 2
 		build.skillsTab.socketGroupList[2].includeInFullDPS = true
+		-- The first part of Rolling Slam only describes the skill and deals no damage.
+		build.skillsTab.socketGroupList[2].gemList[1].statSet = { RollingSlamPlayer = 2 }
+		build.skillsTab.socketGroupList[2].gemList[1].statSetCalcs = { RollingSlamPlayer = 2 }
 		build.configTab:BuildModList()
 		runCallback("OnFrame")
 		local base = build.calcsTab.mainOutput

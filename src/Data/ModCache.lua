@@ -4514,7 +4514,7 @@ c["340% increased Armour and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name=
 c["35 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=35}},nil}
 c["35 to 53 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=35},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=53}},nil}
 c["35% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{},"% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill "}
-c["35% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={flags=0,keywordFlags=0,name="SelfSlamAftershocks",type="BASE",value=35}},nil}
+c["35% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=35},[2]={flags=0,keywordFlags=0,name="SelfSlamAftershocks",type="BASE",value=35}},nil}
 c["35% chance for Spell Skills to fire 2 additional Projectiles"]={{[1]={flags=2,keywordFlags=0,name="TwoAdditionalProjectilesChance",type="BASE",value=35}},nil}
 c["35% chance to Chill Attackers for 4 seconds on Block"]={{}," to Chill Attackers  on Block "}
 c["35% chance to Daze on Hit"]={{[1]={flags=4,keywordFlags=0,name="DazeChance",type="BASE",value=35}},nil}
@@ -8117,11 +8117,7 @@ c["Chill Attackers for 4 seconds on Block"]={nil,"Chill Attackers for 4 seconds 
 c["Chill Effect and Freeze Duration on you are based on 100% of Energy Shield"]={nil,"Chill Effect and Freeze Duration on you are based on 100% of Energy Shield "}
 c["Chill Enemy for 1 second when Hit, reducing their Action Speed by 30%"]={nil,"Chill Enemy for 1 second when Hit, reducing their Action Speed by 30% "}
 c["Choose a culture from which to learn and unlock passive benefits"]={nil,"Choose a culture from which to learn and unlock passive benefits "}
-c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation "}
-c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Conductive Runes"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Conductive Runes "}
-c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Fragments Of The Past"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Fragments Of The Past "}
-c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Leylines"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Leylines "}
-c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Remnants of Kalguur"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation Grants Skill: Remnants of Kalguur "}
+c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation"]={{[1]={flags=0,keywordFlags=0,name="ForgeRunes",type="FLAG",value=true}},nil}
 c["Cold Damage also Contributes to Bleeding Magnitude"]={{[1]={flags=0,keywordFlags=0,name="ColdCanBleed",type="FLAG",value=true}},nil}
 c["Cold Damage from Hits Contributes to Flammability and Ignite Magnitudes instead of Chill Magnitude or Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="ColdCanIgnite",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ColdCannotChill",type="FLAG",value=true},[3]={flags=0,keywordFlags=0,name="ColdCannotFreeze",type="FLAG",value=true}},nil}
 c["Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="ColdCanIgnite",type="FLAG",value=true}},nil}
@@ -8176,7 +8172,7 @@ c["Companions in your Presence have Onslaught while you are Shapeshifted"]={nil,
 c["Completing a Heist generates 3 additional Reveals"]={nil,"Completing a Heist generates 3 additional Reveals "}
 c["Conductivity has no Reservation if Cast as an Aura"]={{[1]={[1]={type="SkillId"},[2]={skillType=39,type="SkillType"},[3]={neg=true,skillType=109,type="SkillType"},flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="manaReservationFlat",value=0}},[2]={[1]={type="SkillId"},[2]={skillType=39,type="SkillType"},[3]={neg=true,skillType=109,type="SkillType"},flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="lifeReservationFlat",value=0}},[3]={[1]={type="SkillId"},[2]={skillType=39,type="SkillType"},[3]={neg=true,skillType=109,type="SkillType"},flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="manaReservationPercent",value=0}},[4]={[1]={type="SkillId"},[2]={skillType=39,type="SkillType"},[3]={neg=true,skillType=109,type="SkillType"},flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="lifeReservationPercent",value=0}}},nil}
 c["Conduit"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Conduit"},[2]={flags=0,keywordFlags=0,name="Condition:HaveConduit",type="FLAG",value=true}},nil}
-c["Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"]={nil,"also Triggers Brinerot Arc when you use a Strike within its radius "}
+c["Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"]={{[1]={[1]={type="Multiplier",var="ConduitStrikes"},flags=0,keywordFlags=0,name="ArcEvents",type="BASE",value=1}},nil}
 c["Conduit of the Stormy Seas creates two Conduits"]={{[1]={flags=0,keywordFlags=0,name="ConduitCount",type="BASE",value=2}},nil}
 c["Consecrated Ground created by this Flask has Tripled Radius"]={nil,"Consecrated Ground created by this Flask has Tripled Radius "}
 c["Consecrated Ground created during Effect applies 9% increased Damage taken to Enemies"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="OnConsecratedGround"},flags=0,keywordFlags=0,name="DamageTakenConsecratedGround",type="INC",value=9}}}},nil}
@@ -8453,8 +8449,7 @@ c["Dodge Roll avoids all Hits Gain Overencumbrance for 4 seconds when you Dodge 
 c["Dodge Roll cannot Avoid Damage"]={{},nil}
 c["Dodge Roll passes through Enemies"]={nil,"Dodge Roll passes through Enemies "}
 c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more "}
-c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended "}
-c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster "}
+c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended"]={{[1]={flags=0,keywordFlags=0,name="FeathersPerDodge",type="BASE",value=1}},nil}
 c["Double Activation Delay of Curses"]={{[1]={flags=0,keywordFlags=0,name="CurseDelay",type="MORE",value=100}},nil}
 c["Double Adaptation Effect"]={{[1]={flags=0,keywordFlags=0,name="DoubleAdaptation",type="FLAG",value=true}},nil}
 c["Double the number of your Poisons that targets can be affected by at the same time"]={{[1]={flags=0,keywordFlags=0,name="PoisonCanStack",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="PoisonStacks",type="MORE",value=100}},nil}
@@ -8502,8 +8497,6 @@ c["Empowered Attacks deal 50% increased Damage"]={{[1]={[1]={type="Condition",va
 c["Empowered Attacks deal 8% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=8}},nil}
 c["Empowered Attacks deal 93% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=93}},nil}
 c["Empowered Attacks have 50% increased Stun Buildup"]={nil,"Empowered Attacks have 50% increased Stun Buildup "}
-c["Empowerment effect per additional Feather expended"]={nil,"Empowerment effect per additional Feather expended "}
-c["Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster"]={nil,"Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster "}
 c["Enables a set of passives associated with the selected Skill"]={nil,"Enables a set of passives associated with the selected Skill "}
 c["Enemies Blinded by you have 15% reduced Critical Hit Chance"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Blinded"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=-15}}}},nil}
 c["Enemies Blinded by you have 30% reduced Critical Hit Chance"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Blinded"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=-30}}}},nil}
@@ -10003,7 +9996,6 @@ c["Hits with this Weapon have no Critical Damage Bonus"]={{[1]={[1]={type="Condi
 c["Hits with this Weapon inflict 4 Gruelling Madness"]={nil,"inflict 4 Gruelling Madness "}
 c["Hits with this Weapon inflict 5 Gruelling Madness"]={nil,"inflict 5 Gruelling Madness "}
 c["Hits with this Weapon inflict 5 Gruelling Madness Enemies in your Presence have additional Power equal to their Gruelling Madness"]={nil,"inflict 5 Gruelling Madness Enemies in your Presence have additional Power equal to their Gruelling Madness "}
-end)();(function()
 c["Hits with this weapon Penetrate infinite Cold Resistance of Chilled monsters"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={skillType=1,type="SkillType"},[3]={actor="enemy",type="ActorCondition",var="Chilled"},flags=4,keywordFlags=0,name="ColdPenetration",type="BASE",value=math.huge}},nil}
 c["Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monsters"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={skillType=1,type="SkillType"},[3]={actor="enemy",type="ActorCondition",var="Shocked"},flags=4,keywordFlags=0,name="LightningPenetration",type="BASE",value=math.huge}},nil}
 c["Hits with this weapon do not count towards the number of Hits Bells take to destroy"]={nil,"do not count towards the number of Hits Bells take to destroy "}
@@ -10011,6 +10003,7 @@ c["Hits with this weapon have 2 to 4 Added Physical Damage per 10 Spirit"]={{[1]
 c["Hits with this weapon have 2 to 5 Added Physical Damage per 1% Block Chance"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={skillType=1,type="SkillType"},[3]={div=1,stat="BlockChance",type="PerStat"},flags=4,keywordFlags=0,name="PhysicalMin",type="BASE",value=2},[2]={[1]={type="Condition",var="{Hand}Attack"},[2]={skillType=1,type="SkillType"},[3]={div=1,stat="BlockChance",type="PerStat"},flags=4,keywordFlags=0,name="PhysicalMax",type="BASE",value=5}},nil}
 c["Hollow Palm Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Hollow Palm Technique"},[2]={flags=0,keywordFlags=0,name="Condition:HaveHollowPalmTechnique",type="FLAG",value=true}},nil}
 c["Hulking Form"]={nil,"Hulking Form "}
+end)();(function()
 c["Ice Crystals have 0% reduced maximum Life per 5% Cold Resistance you have"]={nil,"Ice Crystals have 0% reduced maximum Life per 5% Cold Resistance you have "}
 c["Ice Crystals have 3% reduced maximum Life per 5% Cold Resistance you have"]={nil,"Ice Crystals have 3% reduced maximum Life per 5% Cold Resistance you have "}
 c["If you would gain a Charge, Allies in your Presence gain that Charge instead"]={nil,"If you would gain a Charge, that Charge instead "}

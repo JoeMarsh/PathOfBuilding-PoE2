@@ -47,12 +47,6 @@ return function(mod, flag, skill)
 ["skill_buff_grants_recover_energy_shield_%_on_kill"] = {
 	mod("EnergyShieldOnKill", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "PercentStat", stat = "EnergyShield", percent = 1 }),
 },
-["pyromantic_pact_max_mana_permyriad_to_add_to_non_channelled_spell_mana_cost"] = {
-	mod("PactManaPermyriad", "MAX", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
-},
-["pyromantic_pact_all_damage_%_to_gain_as_fire_to_grant_to_non_channelling_spells_per_100_current_mana"] = {
-	mod("PactFirePerHundred", "MAX", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
-},
 ["active_skill_requires_X_glory"] = { skill("gloryCost", nil) },
 -- Skill data modifiers
 --

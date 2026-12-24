@@ -24831,7 +24831,7 @@ skills["CovenantOfBeidatPlayer"] = {
 			statDescriptionScope = "covenant_of_beidat",
 			statMap = {
 				["skill_buff_grants_spell_damage_+%_final"] = {
-					mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff" }),
+					mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff", applyMinions = true }),
 				},
 			},
 			baseFlags = {
@@ -24967,7 +24967,7 @@ skills["CovenantOfGhorrPlayer"] = {
 			statDescriptionScope = "covenant_of_ghorr",
 			statMap = {
 				["skill_buff_grants_damage_over_time_+%_final"] = {
-					mod("Damage", "MORE", nil, ModFlag.Dot, 0, { type = "GlobalEffect", effectType = "Buff" }),
+					mod("Damage", "MORE", nil, ModFlag.Dot, 0, { type = "GlobalEffect", effectType = "Buff", applyMinions = true }),
 				},
 			},
 			baseFlags = {

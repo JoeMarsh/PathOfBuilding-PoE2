@@ -3861,7 +3861,6 @@ function calcs.perform(env, skipEHP)
 	-- Defence/offence calculations
 	require("Modules.Ascendancy").beforeDefence(modDB)
 	calcs.defence(env, env.player)
-	require("Modules.Ascendancy").pact(env)
 	local function getSkillExposureEffect(source, element)
 		local effect = 0
 		for _, activeSkill in ipairs(env.player.activeSkillList) do
