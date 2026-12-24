@@ -340,6 +340,21 @@ Implicits: 0
 		assert.are.equal(3, weaponSet)
 	end)
 
+	it("leaves quest rewards out of the planner passives", function()
+		local quest = build.spec.nodes[46213]
+		assert.is_true(quest.isQuestReward)
+		build.spec:AllocNode(quest)
+		assert.is_not_nil(build.spec.allocNodes[46213])
+		local exported = BuildExportPoE2.BuildTable(build, { }, {
+			specIndex = build.treeTab.activeSpec,
+			skillSetId = build.skillsTab.activeSkillSetId,
+			itemSetId = build.itemsTab.activeItemSetId,
+		})
+		for _, passive in ipairs(exported.passives) do
+			assert.are_not.equal(quest.stringId, passive.id)
+		end
+	end)
+
 	it("keeps linked loadout identifiers in filenames", function()
 		local paths = {}
 		BuildExportPoE2.WriteFile = function(_, path)

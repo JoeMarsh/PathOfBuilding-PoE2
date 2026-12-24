@@ -76,8 +76,9 @@ local function buildPassives(spec)
 	for nodeId, node in pairs(spec.allocNodes) do
 		local idStr = type(node) == "table" and node.stringId
 		-- Skip cluster-jewel synthetic subgraph nodes; they aren't in the
-		-- vanilla PassiveSkills table the loader looks up.
-		if idStr and type(nodeId) == "number" and nodeId < 65536 then
+		-- vanilla PassiveSkills table the loader looks up. Quest rewards come
+		-- from the campaign, so the planner has no place for them either.
+		if idStr and not node.isQuestReward and type(nodeId) == "number" and nodeId < 65536 then
 			local note = notes[nodeId]
 			local override = spec.hashOverrides and spec.hashOverrides[nodeId]
 			local obj = { id = idStr, weapon_set = node.allocMode }
