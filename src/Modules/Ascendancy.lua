@@ -73,10 +73,6 @@ function M.rules(mod, flag)
 		["consuming redblade-forged causes a forged mirage to echo the strike"] = { mod("MirageStrikes", "BASE", 1, per("ForgedConsumed")) },
 		["final strikes can be performed twice in succession"] = { mod("FinalStrikeUses", "BASE", 2, skill("PerformsFinalStrike")) },
 		["fissures branch an additional time"] = { mod("ExtraBranches", "BASE", 1, skill("CreatesFissure")) },
-		["grants skill: queen's procession"] = {
-			mod("ExtraSkill", "LIST", { skillId = "QueensProcessionReservationPlayer", level = 1 }),
-			mod("Damage", "MORE", 2, per("SwarmAdvance"), { type = "SkillId", skillId = "QueensProcessionReservationPlayer" }),
-		},
 		["grants sands of time"] = { flag("SandsOfTime") },
 		["you and your keeper of the flame melee hits grant the other flame training"] = {
 			mod("DamageGainAsChaos", "BASE", 4, nil, ModFlag.Attack, 0, per("FlameTraining")),
@@ -286,7 +282,6 @@ function M.options()
 		count("DiskHits", "Sand Disk hits:", 10000, 37),
 		count("HazardDetonations", "Hazards detonated:", 10000, 38263),
 		count("ForgedConsumed", "Redblade-Forged consumed:", 10000, 15479),
-		count("SwarmAdvance", "Swarm's Advance stacks:", 50, 38813),
 		count("FlameTraining", "Your Flame Training stacks:", 5, 41076),
 		count("KeeperTraining", "Keeper's Training stacks:", 5, 41076),
 		count("SandsSpeed", "Sands speed bonus %:", 60, 10731, "1 to 60. Area bonus is 61 minus speed. Blank uses the mid-point of the cycle."),
@@ -431,9 +426,13 @@ function M.calculate(env)
 	local types, cfg, list = active.skillTypes, active.skillCfg, active.skillModList
 	if active.activeEffect.grantedEffect.id == "QueensProcessionReservationPlayer" then
 		local level = active.activeEffect.grantedEffectLevel
-		put("SwarmMin", level.selfMin)
-		put("SwarmMax", level.selfMax)
-		put("SwarmLoss", (level.selfMin + level.selfMax) / 2 * (out.Speed or 0))
+		local selfMin = active.skillData.swarmSelfDamageMin or level.selfMin
+		local selfMax = active.skillData.swarmSelfDamageMax or level.selfMax
+		if selfMin and selfMax then
+			put("SwarmMin", selfMin)
+			put("SwarmMax", selfMax)
+			put("SwarmLoss", (selfMin + selfMax) / 2 * (out.Speed or 0))
+		end
 	end
 	put("NecroticTime", 16 * list:Sum("BASE", cfg, "NecroticChance") / 100)
 	for _, element in ipairs({"Fire", "Cold", "Lightning"}) do
