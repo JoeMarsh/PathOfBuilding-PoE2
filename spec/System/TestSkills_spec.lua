@@ -3348,4 +3348,42 @@ Elemental Weakness 20/0  1]])
 		assert.are.near(0.14, build.calcsTab.mainOutput.Time, 0.0001)
 		assert.are.near(1 / 0.14, build.calcsTab.mainOutput.Speed, 0.001)
 	end)
+
+	it("applies Exsanguinate more hit damage per time chained up to ChainMax", function()
+		build.configTab.input.enemyArmour = 0
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("skillId:ExsanguinatePlayer Exsanguinate 20/0  1")
+		build.mainSocketGroup = 1
+		runCallback("OnFrame")
+
+		local baseHit = build.calcsTab.mainOutput.AverageHit
+		assert.are.equals(2, build.calcsTab.mainOutput.ChainMax)
+		assert.are.equals(0, build.calcsTab.mainOutput.Chain)
+		assert.is_true(baseHit > 0)
+
+		build.configTab.input.skillChainCount = 1
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.are.equals(1, build.calcsTab.mainOutput.Chain)
+		assert.are.near(baseHit * 1.2, build.calcsTab.mainOutput.AverageHit, baseHit * 0.005)
+
+		-- Chained count is clamped to ChainMax (2)
+		build.configTab.input.skillChainCount = 5
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.are.equals(2, build.calcsTab.mainOutput.Chain)
+		assert.are.near(baseHit * 1.4, build.calcsTab.mainOutput.AverageHit, baseHit * 0.005)
+
+		-- Extra chains raise the cap and allow further per-chain scaling
+		build.configTab.input.customMods = "Skills Chain +2 times"
+		build.configTab.input.skillChainCount = 4
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.are.equals(4, build.calcsTab.mainOutput.ChainMax)
+		assert.are.equals(4, build.calcsTab.mainOutput.Chain)
+		assert.are.near(baseHit * 1.8, build.calcsTab.mainOutput.AverageHit, baseHit * 0.005)
+	end)
 end)
