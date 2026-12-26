@@ -143,8 +143,8 @@ describe("Ascendancies", function()
 
 	it("Queen's Procession scales with Swarm's Advance stacks", function()
 		local ring = { { slot = "Ring 1", raw = "Rarity: RARE\nTest Ring\nIron Ring\n--------\nAdds 100 to 150 Physical Damage to Attacks" } }
-		local base = evaluate(38813, { skill = "QueensProcessionReservationPlayer", items = ring, config = { multiplierSwarmsAdvance = 0 } }).AverageHit
-		local stacked = evaluate(38813, { skill = "QueensProcessionReservationPlayer", items = ring, config = { multiplierSwarmsAdvance = 50 } }).AverageHit
+		local base = evaluate(38813, { skill = "QueensProcessionReservationPlayer", items = ring, config = { enemyArmour = 0, multiplierSwarmsAdvance = 0 } }).MainHand.AverageHit
+		local stacked = evaluate(38813, { skill = "QueensProcessionReservationPlayer", items = ring, config = { enemyArmour = 0, multiplierSwarmsAdvance = 50 } }).MainHand.AverageHit
 		assert.is_true(base > 0)
 		-- 50 stacks double the hit, give or take rounding.
 		assert.are.near(2, stacked / base, 0.02)

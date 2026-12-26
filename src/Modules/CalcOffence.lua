@@ -1056,10 +1056,6 @@ function calcs.offence(env, actor, activeSkill)
 		end
 	end
 
-	if activeSkill.activeEffect.grantedEffect.id == "QueensProcessionReservationPlayer" then
-		skillData.timeOverride = 0.3 / m_max(0.01, calcLib.mod(skillModList, skillCfg, "CooldownRecovery"))
-	end
-
 	local thrownSlot = skillModList:Sum("BASE", skillCfg, "Multiplier:ThrownSlot")
 	if thrownSlot == 1 or thrownSlot == 2 then
 		local hand = actor.itemList["Weapon "..thrownSlot]

@@ -1080,8 +1080,6 @@ do
 	end
 end
 
-local procession = LoadModule("Data/QueensProcession")
-data.skills.QueensProcessionReservationPlayer = procession.skill
 for skillId, grantedEffect in pairs(data.skills) do
 	-- Supports granting both an Attack and a Spell version of a skill, e.g. "Mana Flare (<<support_context_spell>>)"
 	local name, context = grantedEffect.name:match("^(.-)%s*%(<<support_context_(%a+)>>%)$")
@@ -1129,7 +1127,6 @@ end
 
 -- Load gems
 data.gems = LoadModule("Data/Gems")
-data.gems["Metadata/Items/Gems/SkillGemAscendancyQueensProcession"] = procession.gem
 data.characterMeleeSkills = LoadModule("Data/CharacterMeleeSkills")
 data.assets = LoadModule("Data/Assets")
 data.skillAssets = LoadModule("Data/Skills/SkillAssets")
