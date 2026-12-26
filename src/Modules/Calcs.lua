@@ -118,6 +118,7 @@ function calcs.getMiscCalculator(build)
 				local specEnv = {
 					cachedPlayerDB = cachedPlayerDB, cachedEnemyDB = cachedEnemyDB, cachedMinionDB = cachedMinionDB,
 					fullDPSCache = not override and { store = fullDPSStore } or nil,
+					prepareMeleeHits = fastCalcOptions.prepareMeleeHits,
 				}
 				if fastCalcOptions.reusePassives and override and (override.addNodes or override.removeNodes) then
 					if passiveRecording == nil then
@@ -179,6 +180,20 @@ local function captureFields(output)
 		captured.NecroticPoisonDPS, captured.PoisonDPS = captured.PoisonDPS, nil
 	end
 	return captured
+end
+
+local function capturePlayer(skill, count, output, minionOut)
+	local name = calcs.getActiveSkillDisplayName(skill)
+	local minionContributed = minionOut and minionOut.TotalDPS and minionOut.TotalDPS > 0
+	return {
+		out = captureFields(output),
+		name = name,
+		count = count,
+		trigger = skill.infoTrigger,
+		skillPart = minionContributed and skill.infoMessage2 or skill.skillPartName,
+		sourceName = name,
+		dotScale = skill.activeEffect.statSet.skillFlags.DotCanStack and count or 1,
+	}
 end
 
 local mergeStatsSpec = {
@@ -394,6 +409,26 @@ end
 function calcs.calcFullDPS(build, mode, override, specEnv)
 	local fullEnv, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode, override, specEnv)
 	fullEnv.triggerSourceCache = mode == "CALCULATOR" and (specEnv and specEnv.triggerSourceCache or {}) or nil
+	local function refresh()
+		calcs.initEnv(build, mode, override, {
+			cachedPlayerDB = cachedPlayerDB, cachedEnemyDB = cachedEnemyDB, cachedMinionDB = cachedMinionDB,
+			env = fullEnv, accelerate = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skills = true, everything = true },
+		})
+	end
+	local meleePasses
+	if specEnv and specEnv.prepareMeleeHits and override and (override.addNodes or override.removeNodes) then
+		calcs.prepareMeleeHits(fullEnv, refresh, function(skill, output)
+			-- A source may itself be a Full DPS contributor. Harvest its pass now
+			-- but merge in the original order so ties and sums are unchanged.
+			if skill.socketGroup.includeInFullDPS and not fullEnv.minion then
+				local count, enabled = calcs.getActiveSkillCount(skill)
+				if enabled then
+					meleePasses = meleePasses or { }
+					meleePasses[skill] = { { actors = { capturePlayer(skill, count, output) } } }
+				end
+			end
+		end)
+	end
 	local usedEnv = nil
 	-- Optional per-skill result cache driven by input diffing (specEnv.fullDPSCache):
 	-- with capture set, each skill's harvested results are stored in the cache store along
@@ -457,10 +492,10 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 			-- The selected Impale source can change another skill's damage independently of its own mods.
 			local canCacheSkill = not fullEnv.configInput.impaleSource or fullEnv.configInput.impaleSource == ""
 			canCacheSkill = canCacheSkill and not crossSetSkill and not livingLightning and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
-			local cachedPasses
-			if canCacheSkill and cacheStore and fullDPSCache.inertOnly then
+			local cachedPasses = meleePasses and meleePasses[activeSkill]
+			if not cachedPasses and canCacheSkill and cacheStore and fullDPSCache.inertOnly then
 				cachedPasses = cacheStore.inert[uuid] and cacheStore.snapshots[uuid]
-			elseif canCacheSkill and surfaceSame and activeSkill.baseSkillModList then
+			elseif not cachedPasses and canCacheSkill and surfaceSame and activeSkill.baseSkillModList then
 				local ref = cacheStore.refs[uuid]
 				if ref and cacheStore.snapshots[uuid] and modListsEqual(ref, activeSkill.baseSkillModList) then
 					cachedPasses = cacheStore.snapshots[uuid]
@@ -491,8 +526,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 				end
 			end
 			if cachedPasses then
-				-- This skill's own mod list and the coupling surface are unchanged since the
-				-- capture pass, so its results cannot have changed: merge the cached passes
+				-- Merge this override's captured melee pass or the unchanged base pass.
 				for _, pass in ipairs(cachedPasses) do
 					mergeFullDPSPass(fullDPS, sources, pass)
 				end
@@ -517,11 +551,10 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 				usedEnv = skillEnv
 				-- Capture this pass's results into a plain snapshot, then merge it into the totals;
 				-- the snapshot lets later calls reuse the results when this skill's inputs are unchanged
-				local skillName = calcs.getActiveSkillDisplayName(activeSkill)
-				local dotCanStack = activeSkill.activeEffect.statSet.skillFlags.DotCanStack
 				local pass = { actors = { } }
 				local minionOut
 				if activeSkill.minion or usedEnv.minion then
+					local skillName = calcs.getActiveSkillDisplayName(activeSkill)
 					minionOut = captureFields(usedEnv.minion.output)
 					local minionNamePrefix = (activeSkill.minion and activeSkill.minion.minionData.name..": ") or (usedEnv.minion and usedEnv.minion.minionData.name..": ") or ""
 					t_insert(pass.actors, {
@@ -540,17 +573,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 					end
 				end
 
-				local playerOut = captureFields(usedEnv.player.output)
-				local minionContributed = minionOut and minionOut.TotalDPS and minionOut.TotalDPS > 0
-				t_insert(pass.actors, {
-					out = playerOut,
-					name = skillName,
-					count = activeSkillCount,
-					trigger = activeSkill.infoTrigger,
-					skillPart = minionContributed and activeSkill.infoMessage2 or activeSkill.skillPartName,
-					sourceName = skillName,
-					dotScale = dotCanStack and activeSkillCount or 1,
-				})
+				t_insert(pass.actors, capturePlayer(activeSkill, activeSkillCount, usedEnv.player.output, minionOut))
 				mergeFullDPSPass(fullDPS, sources, pass)
 				if cacheStore and fullDPSCache.capture and ownRef then
 					cacheStore.snapshots[uuid] = { pass }
@@ -573,14 +596,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 						-- the paired environment leaves its database dirty for the composed skill list.
 						fullEnv, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode, getSocketGroupOverride(build, override, nextSkill.socketGroup))
 					else
-						local accelerationTbl = {
-							nodeAlloc = true,
-							requirementsItems = true,
-							requirementsGems = true,
-							skills = true,
-							everything = true,
-						}
-						fullEnv, _, _, _ = calcs.initEnv(build, mode, override, { cachedPlayerDB = cachedPlayerDB, cachedEnemyDB = cachedEnemyDB, cachedMinionDB = cachedMinionDB, env = fullEnv, accelerate = accelerationTbl })
+						refresh()
 					end
 				end
 			end
