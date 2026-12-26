@@ -3996,7 +3996,7 @@ c["250% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",
 c["250% increased Flammability Magnitude"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteChance",type="INC",value=250}},nil}
 c["250% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=250}},nil}
 c["250% increased Freeze Buildup inflicted on Parried targets"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=250}},"  inflicted on Parried targets "}
-c["250% increased Magnitude of Ignite inflicted with this weapon"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},flags=8192,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=250}},nil}
+c["250% increased Magnitude of Ignite inflicted with this weapon"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},flags=0,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=250}},nil}
 c["250% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=250}},nil}
 c["250% increased bonuses gained from Equipped Quiver"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromQuiver",type="INC",value=250}},nil}
 c["250% of Melee Physical Damage taken reflected to Attacker"]={{[1]={flags=256,keywordFlags=0,name="PhysicalDamage",type="BASE",value=250}},"  taken reflected to Attacker "}
@@ -4442,7 +4442,7 @@ c["300% increased Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name
 c["300% increased Flammability Magnitude"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteChance",type="INC",value=300}},nil}
 c["300% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=300}},nil}
 c["300% increased Freeze Buildup inflicted on Parried targets"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=300}},"  inflicted on Parried targets "}
-c["300% increased Magnitude of Ignite inflicted with this weapon"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},flags=8192,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=300}},nil}
+c["300% increased Magnitude of Ignite inflicted with this weapon"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},flags=0,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=300}},nil}
 c["300% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=300}},nil}
 c["300% increased maximum Charges"]={{[1]={flags=0,keywordFlags=0,name="FlaskCharges",type="INC",value=300}},nil}
 c["305% increased Armour, Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="INC",value=305},[2]={flags=0,keywordFlags=0,name="Evasion",type="INC",value=305},[3]={flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=305}},nil}
@@ -8693,8 +8693,7 @@ c["Every Rage also grants 2% increased Spell Damage"]={{[1]={[1]={type="Multipli
 c["Every Rage also grants 2% increased Stun Threshold"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=2}},nil}
 c["Every Rage also grants you 1% increased Minion Damage"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="player",type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="Damage",type="INC",value=1}}}},nil}
 c["Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area"]={{[1]={flags=0,keywordFlags=0,name="ThirdSlamAftershocks",type="BASE",value=3}},nil}
-c["Every five Rage also grants you 2% increased Minion Attack Speed"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed "}
-c["Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage "}
+c["Every five Rage also grants you 2% increased Minion Attack Speed"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="player",div=5,type="Multiplier",var="RageEffect"},flags=1,keywordFlags=0,name="Speed",type="INC",value=2}}}},nil}
 c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted "}
 c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted "}
 c["Every second Slam Skill you use yourself is Ancestrally Boosted"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AncestralEmpowerment",type="FLAG",value=true},[2]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="Condition:AncestrallyBoosted",type="FLAG",value=true}},nil}
@@ -9808,7 +9807,7 @@ c["Grants Skill: Purity of Fire"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill
 c["Grants Skill: Purity of Ice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PurityOfIcePlayer"}}},nil}
 c["Grants Skill: Purity of Lightning"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PurityOfLightningPlayer"}}},nil}
 c["Grants Skill: Pyromantic Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PyromanticPactPlayer"}}},nil}
-c["Grants Skill: Queen's Procession"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="QueensProcessionReservationPlayer"}},[2]={[1]={type="Multiplier",var="SwarmAdvance"},[2]={skillId="QueensProcessionReservationPlayer",type="SkillId"},flags=0,keywordFlags=0,name="Damage",type="MORE",value=2}},nil}
+c["Grants Skill: Queen's Procession"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="QueensProcessionReservationPlayer"}}},nil}
 c["Grants Skill: Raise Shield"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ShieldBlockPlayer"}}},nil}
 c["Grants Skill: Remnants of Kalguur"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaRemnantsOfKalguurPlayer"}}},nil}
 c["Grants Skill: Ritual Sacrifice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="RitualSacrificePlayer"}}},nil}
@@ -10003,8 +10002,8 @@ c["Hulking Form"]={nil,"Hulking Form "}
 c["Ice Crystals have 0% reduced maximum Life per 5% Cold Resistance you have"]={nil,"Ice Crystals have 0% reduced maximum Life per 5% Cold Resistance you have "}
 c["Ice Crystals have 3% reduced maximum Life per 5% Cold Resistance you have"]={nil,"Ice Crystals have 3% reduced maximum Life per 5% Cold Resistance you have "}
 c["If you would gain a Charge, Allies in your Presence gain that Charge instead"]={nil,"If you would gain a Charge, that Charge instead "}
-end)();(function()
 c["If you would gain an Endurance Charge, Allies in your Presence gain that Charge instead"]={nil,"If you would gain an Endurance Charge, that Charge instead "}
+end)();(function()
 c["If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able"]={nil,"If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able "}
 c["If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able Nightguard Reservation lasts for 5 seconds"]={nil,"If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able Nightguard Reservation lasts for 5 seconds "}
 c["If you've Warcried Recently, you and nearby allies have 20% increased Attack, Cast and Movement Speed"]={{[1]={[1]={type="Condition",var="UsedWarcryRecently"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Speed",type="INC",value=20}}},[2]={[1]={type="Condition",var="UsedWarcryRecently"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=20}}}},nil}
@@ -12107,9 +12106,7 @@ c["You count as on Low Mana while at 35% of maximum Life or below"]={{[1]={flags
 c["You deal 1% more Damage per 2 total Power of your Undead Minions"]={nil,"You deal 1% more Damage per 2 total Power of your Undead Minions "}
 c["You deal 1% more Damage per 2 total Power of your Undead Minions Undead Minions have 25% less maximum Life"]={nil,"You deal 1% more Damage per 2 total Power of your Undead Minions Undead Minions have 25% less maximum Life "}
 c["You deal no Damage over Time"]={{[1]={flags=0,keywordFlags=0,name="DealNoDamageOverTime",type="FLAG",value=true}},nil}
-c["You discovered Maligaro's Workshop and stole the Black Venom, granting:"]={nil,"You discovered Maligaro's Workshop and stole the Black Venom, granting: "}
-c["You discovered Maligaro's Workshop and stole the Black Venom, granting: Impales inflicted are Spectral"]={nil,"You discovered Maligaro's Workshop and stole the Black Venom, granting: Impales inflicted are Spectral "}
-c["You discovered Maligaro's Workshop and stole the Black Venom, granting: Impales inflicted are Spectral Chaos area damage dealt when Extracting Impales inflicts Neurotoxin"]={nil,"You discovered Maligaro's Workshop and stole the Black Venom, granting: Impales inflicted are Spectral Chaos area damage dealt when Extracting Impales inflicts Neurotoxin "}
+c["You discovered Maligaro's Workshop and stole the Black Venom, granting:"]={{},nil}
 c["You gain Divinity for 10 seconds on reaching maximum Divine Charges Lose all Divine Charges when you gain Divinity"]={nil,"Divinity  on reaching maximum Divine Charges Lose all Divine Charges when you gain Divinity "}
 c["You gain Onslaught for 20 seconds on using a Vaal Skill"]={{[1]={flags=0,keywordFlags=512,name="Condition:Onslaught",type="FLAG",value=true}},"  on using a  "}
 c["You gain Onslaught for 3 seconds on Culling Strike"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},"  on Culling Strike "}
@@ -12132,7 +12129,7 @@ c["You have Onslaught while at maximum Endurance Charges"]={{[1]={[1]={stat="End
 c["You have Onslaught while at maximum Satiated"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}}," while at maximum Satiated "}
 c["You have Phasing if Energy Shield Recharge has started Recently"]={{[1]={[1]={type="Condition",var="EnergyShieldRechargeRecently"},flags=0,keywordFlags=0,name="Condition:Phasing",type="FLAG",value=true}},nil}
 c["You have Phasing if you've Killed Recently"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="Condition:Phasing",type="FLAG",value=true}},nil}
-c["You have Stolen Sight while a Blinded enemy is in your Presence"]={{[1]={[1]={type="Condition",var="StolenSight"},flags=0,keywordFlags=0,name="Accuracy",type="MORE",value=20},[2]={[1]={type="Condition",var="StolenSight"},flags=0,keywordFlags=0,name="Evasion",type="MORE",value=20},[3]={[1]={type="Condition",var="StolenSight"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=30}},nil}
+c["You have Stolen Sight while a Blinded enemy is in your Presence"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Blinded"},[2]={actor="enemy",threshold=1,type="MultiplierThreshold",var="EnemyPresenceSeconds"},flags=0,keywordFlags=0,name="StolenSight",type="FLAG",value=true}},nil}
 c["You have Unholy Might"]={{[1]={flags=0,keywordFlags=0,name="Condition:UnholyMight",type="FLAG",value=true}},nil}
 c["You have Unholy Might while you have no Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="Condition:UnholyMight",type="FLAG",value=true}},nil}
 c["You have a Smoke Cloud around you while stationary"]={nil,"a Smoke Cloud around you  "}
@@ -12144,16 +12141,11 @@ c["You have no Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="Lightn
 c["You have no Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="OVERRIDE",value=0}},nil}
 c["You have no Mana Regeneration"]={nil,"no Mana Regeneration "}
 c["You have no Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="OVERRIDE",value=0}},nil}
-c["You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging:"]={nil,"You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: "}
-c["You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour"]={nil,"You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour "}
-c["You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour +2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour"]={nil,"You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour +2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour "}
-c["You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour +2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation"]={nil,"You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging: +1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour +2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation "}
+c["You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging:"]={{},nil}
 c["You lose 5% of maximum Energy Shield per second"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldDegenPercent",type="BASE",value=5}},nil}
 c["You lose all Endurance Charges on reaching maximum Endurance Charges"]={nil,"You lose all Endurance Charges on reaching maximum Endurance Charges "}
 c["You lose all Spirit Charges when taking a Savage Hit"]={nil,"You lose all Spirit Charges when taking a Savage Hit "}
-c["You secretly entered the Lord's Labyrinth, taking its defences for your own:"]={nil,"You secretly entered the Lord's Labyrinth, taking its defences for your own: "}
-c["You secretly entered the Lord's Labyrinth, taking its defences for your own: Trigger Dart Traps when one of your Hazards detonate"]={nil,"You secretly entered the Lord's Labyrinth, taking its defences for your own: Trigger Dart Traps when one of your Hazards detonate "}
-c["You secretly entered the Lord's Labyrinth, taking its defences for your own: Trigger Dart Traps when one of your Hazards detonate Grants Skill: Dart Traps"]={nil,"You secretly entered the Lord's Labyrinth, taking its defences for your own: Trigger Dart Traps when one of your Hazards detonate Grants Skill: Dart Traps "}
+c["You secretly entered the Lord's Labyrinth, taking its defences for your own:"]={{},nil}
 c["You take 10% of damage from Blocked Hits"]={{[1]={flags=0,keywordFlags=0,name="BlockEffect",type="BASE",value=10}},nil}
 c["You take 100% of Elemental damage from Blocked Hits"]={nil,"You take 100% of Elemental damage from Blocked Hits "}
 c["You take 15% of damage from Blocked Hits"]={{[1]={flags=0,keywordFlags=0,name="BlockEffect",type="BASE",value=15}},nil}
