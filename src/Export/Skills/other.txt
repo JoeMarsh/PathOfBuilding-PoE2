@@ -1024,6 +1024,12 @@ statMap = {
 #mods
 #skillEnd
 
+#skill QueensProcessionReservationPlayer
+#set QueensProcessionReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
 #skill SupportRuneforgedBladesPlayer
 #set SupportRuneforgedBladesPlayer
 #mods

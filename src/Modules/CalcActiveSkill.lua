@@ -613,7 +613,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		activeSkill.weapon2Flags = 0
 	else
 		-- Set weapon flags
-		local weaponTypes = { not useMainHandMartialWeapon and usableWeaponTypes or nil }
+		local weaponTypes = { not useMainHandMartialWeapon and not skillTypes[SkillType.RequiresShield] and usableWeaponTypes or nil }
 		for _, skillEffect in pairs(activeSkill.effectList) do
 			if skillEffect.grantedEffect.support and skillEffect.grantedEffect.weaponTypes then
 				t_insert(weaponTypes, skillEffect.grantedEffect.weaponTypes)
