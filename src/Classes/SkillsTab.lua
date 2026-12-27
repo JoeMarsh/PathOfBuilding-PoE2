@@ -336,6 +336,7 @@ function SkillsTabClass:LoadSkill(node, skillSetId)
 	end
 	socketGroup.mainActiveSkill = tonumber(node.attrib.mainActiveSkill) or 1
 	socketGroup.mainActiveSkillCalcs = tonumber(node.attrib.mainActiveSkillCalcs) or 1
+	socketGroup.triggerSource = node.attrib.triggerSource
 	socketGroup.gemList = { }
 	for _, child in ipairs(node) do
 		local gemInstance = { }
@@ -523,6 +524,7 @@ function SkillsTabClass:Save(xml)
 				set3 = tostring(socketGroup.set3 ~= false),
 				mainActiveSkill = tostring(socketGroup.mainActiveSkill),
 				mainActiveSkillCalcs = tostring(socketGroup.mainActiveSkillCalcs),
+				triggerSource = socketGroup.triggerSource,
 				removed = entry.removed and "true" or nil,
 				removedSource = entry.source,
 				removedSlot = entry.slot,

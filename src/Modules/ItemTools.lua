@@ -650,6 +650,77 @@ function itemLib.applyRange(line, range, valueScalar, baseValueScalar)
 	end
 end
 
+local function getLineForm(line)
+	return (line:gsub("%(%-?%d+%.?%d*%-%-?%d+%.?%d*%)", "#"):gsub("%d+%.?%d*", "#"):gsub("[%+%-]#", "#"):lower())
+end
+
+local function addFormTags(forms, mods)
+	for _, mod in pairs(mods) do
+		if type(mod) == "table" and mod.modTags and mod.modTags[1] then
+			local modTags = { }
+			for _, tag in ipairs(mod.modTags) do
+				modTags[tag] = true
+			end
+			for i = 1, #mod do
+				for line in mod[i]:gmatch("[^\n]+") do
+					local form = getLineForm(line)
+					if not forms[form] then
+						forms[form] = copyTable(modTags)
+					else
+						for tag in pairs(forms[form]) do
+							if not modTags[tag] then
+								forms[form][tag] = nil
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local allFormTags
+local affixFormTags = setmetatable({ }, { __mode = "k" })
+
+-- Returns the mod tags on an item. Items saved or pasted without tags get the ones every mod with the same wording shares
+function itemLib.getItemModTags(item)
+	local itemTags, lines, tagged = { }, { }, false
+	for _, modLines in ipairs({ item.implicitModLines, item.explicitModLines }) do
+		for _, modLine in ipairs(modLines) do
+			local modTags = modLine.modTags or { }
+			tagged = tagged or modTags[1] ~= nil
+			if item:CheckModLineVariant(modLine) then
+				for _, tag in ipairs(modTags) do
+					itemTags[tag] = true
+				end
+				if not modLine.rune then
+					t_insert(lines, modLine.line)
+				end
+			end
+		end
+	end
+	if tagged then
+		return itemTags
+	end
+	if not allFormTags then
+		allFormTags = { }
+		for _, mods in pairs(data.itemMods) do
+			addFormTags(allFormTags, mods)
+		end
+	end
+	if item.affixes and not affixFormTags[item.affixes] then
+		affixFormTags[item.affixes] = { }
+		addFormTags(affixFormTags[item.affixes], item.affixes)
+	end
+	for _, line in ipairs(lines) do
+		local form = getLineForm(line)
+		for tag in pairs(item.affixes and affixFormTags[item.affixes][form] or allFormTags[form] or { }) do
+			itemTags[tag] = true
+		end
+	end
+	return itemTags
+end
+
 function itemLib.formatModLine(modLine, dbMode, skipUnsupported)
 	local valueScalar = modLine.displayValueScalar and (modLine.valueScalar or 1) * modLine.displayValueScalar or modLine.valueScalar
 	local line = (not dbMode and (modLine.range or modLine.displayValueScalar) and itemLib.applyRange(modLine.line, modLine.range or main.defaultItemAffixQuality, valueScalar, modLine.corruptedRange)) or modLine.line

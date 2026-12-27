@@ -127,22 +127,43 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
 		end
 		summon = nil
 	end
-	local effectiveSkillTypes = summon and summon.skillTypes or activeSkill.skillTypes
+	local effectiveSkill = summon or activeSkill
+	local effectiveSkillTypes = effectiveSkill.skillTypes
 	local effectiveMinionTypes = not grantedEffect.ignoreMinionTypes and (summon and summon.minionSkillTypes or activeSkill.minionSkillTypes)
-	
-	-- if the activeSkill is a Minion's skill like "Default Attack", use minion's skillTypes instead for exclusions
-	-- otherwise compare support to activeSkill directly
-	if grantedEffect.excludeSkillTypes[1] and calcLib.doesTypeExpressionMatch(grantedEffect.excludeSkillTypes, effectiveSkillTypes) then
+
+	local exclusionTypes = effectiveSkillTypes
+	if grantedEffect.id == "SupportBladeEruptionPlayer" then
+		-- The player must use the melee attack. A minion's melee hit doesn't qualify its summoning skill.
+		effectiveMinionTypes = nil
+		if effectiveSkill.buriedBladeSource == grantedEffect then
+			-- Other supports must still see the type added by Blade Eruption.
+			exclusionTypes = copyTable(effectiveSkillTypes, true)
+			exclusionTypes[SkillType.CreatesBuriedBlades] = nil
+		end
+	end
+	if grantedEffect.excludeSkillTypes[1] and calcLib.doesTypeExpressionMatch(grantedEffect.excludeSkillTypes, exclusionTypes) then
 		return false
 	end
 	if grantedEffect.isTrigger and activeSkill.actor.enemy.player ~= activeSkill.actor then
 		return false
 	end
-	if not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, effectiveSkillTypes, effectiveMinionTypes) then
+	local isMinionProxy = effectiveSkillTypes[SkillType.SupportedByDemonMagus] or effectiveSkillTypes[SkillType.SupportedByDeadRinger]
+	local requireTypes = effectiveSkillTypes
+	if isMinionProxy and effectiveSkillTypes[SkillType.UsedByTotem] then
+		-- Meta-minion supports (Demon Magus, Dead Ringer) set UsedByTotem so player-only
+		-- exclusions still apply, but they are not Totems and must not accept Totem-only supports.
+		requireTypes = copyTable(effectiveSkillTypes, true)
+		requireTypes[SkillType.UsedByTotem] = nil
+	end
+	if not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, requireTypes, effectiveMinionTypes) then
 		return true
 	end
 	local gemData = activeSkill.activeEffect.gemData
-	if effectiveSkillTypes[SkillType.UsedByTotem] and gemData and gemData.grantedEffect.skillTypes[SkillType.SummonsTotem] then
+	if not isMinionProxy and effectiveSkillTypes[SkillType.UsedByTotem]
+		and ((gemData and gemData.grantedEffect.skillTypes[SkillType.SummonsTotem])
+			or effectiveSkillTypes[SkillType.SupportedBySpellTotem]
+			or effectiveSkillTypes[SkillType.SupportedByAncestralWarriorTotem]
+			or effectiveSkillTypes[SkillType.SupportedByMortarTotem]) then
 		-- Supports for the Totem gem also reach the skill that the Totem uses.
 		local totemSkillTypes = copyTable(effectiveSkillTypes, true)
 		totemSkillTypes[SkillType.SummonsTotem] = true
@@ -207,9 +228,26 @@ function calcLib.buildSkillInstanceStats(skillInstance, grantedEffect, statSet, 
 	local statSetLevel = statSet.levels[skillInstance.level] or statSet.levels[1] or { }
 	local availableEffectiveness
 	local actorLevel = skillInstance.actorLevel or grantedEffectLevel.levelRequirement or 1
+	-- Monster skills without level requirements scale between their rows by monster level
+	local lowRow, highRow
+	if skillInstance.actorLevel and #statSet.levels > 1 and (#grantedEffect.levels == 1 or #grantedEffect.levels == 2 and grantedEffect.levels[2].levelRequirement == 0) then
+		for _, row in ipairs(statSet.levels) do
+			if not lowRow or row.actorLevel <= actorLevel then
+				lowRow = row
+			elseif not highRow then
+				highRow = row
+			end
+		end
+	end
 	for index, stat in ipairs(statSet.stats) do
 		-- Static value used as default (assumes statInterpolation == 1)
 		local statValue = statSetLevel[index] or 1
+		if lowRow and lowRow[index] and lowRow.statInterpolation and lowRow.statInterpolation[index] == 1 then
+			statValue = lowRow[index]
+			if highRow then
+				statValue = m_floor(statValue + (highRow[index] - statValue) * m_max(actorLevel - lowRow.actorLevel, 0) / (highRow.actorLevel - lowRow.actorLevel))
+			end
+		end
 		if statSetLevel.statInterpolation then
 			if statSetLevel.statInterpolation[index] == 3 then
 				-- Effectiveness interpolation

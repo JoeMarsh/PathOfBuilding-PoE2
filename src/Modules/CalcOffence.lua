@@ -747,26 +747,35 @@ local function calcArmourBreak(output, skillModList, cfg)
 		return
 	end
 	local flat = skillModList:Sum("BASE", cfg, "ArmourBreakPerHit")
+	local critBreakBase = skillModList:Sum("BASE", cfg, "ArmourBreakPerCrit")
 	local all = skillModList:Sum("BASE", cfg, "DamageAsArmourBreak")
-	local scale = calcLib.mod(skillModList, cfg, "ArmourBreakPerHit", "ArmourBreakEffect")
-	local crit = output.CritChance / 100
-	local average = flat
-	for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
-		output["ArmourBreak"..suffix] = flat
-	end
+	local inc = skillModList:Sum("INC", cfg, "ArmourBreakPerHit", "ArmourBreakEffect")
+	local critBreakInc = skillModList:Sum("INC", cfg, "ArmourBreakPerCrit")
+	local more = skillModList:More(cfg, "ArmourBreakPerHit", "ArmourBreakEffect")
+	local scale = m_max(1 + inc / 100, 0) * more
+	local critScale = m_max(1 + (inc + critBreakInc) / 100, 0) * more
+	local crit = (output.CritChance or 0) / 100
+	local hitAverage = flat
+	local critAverage = flat + critBreakBase
+	output.ArmourBreakMin = flat
+	output.ArmourBreakMax = flat
+	output.ArmourBreakCritMin = flat + critBreakBase
+	output.ArmourBreakCritMax = flat + critBreakBase
 	for _, damageType in ipairs(dmgTypeList) do
 		local portion = (all + skillModList:Sum("BASE", cfg, damageType.."DamageAsArmourBreak")) / 100
 		if portion > 0 then
-			average = average + portion * ((output[damageType.."HitAverage"] or 0) * (1 - crit) + (output[damageType.."CritAverage"] or 0) * crit)
+			hitAverage = hitAverage + portion * (output[damageType.."HitAverage"] or 0)
+			critAverage = critAverage + portion * (output[damageType.."CritAverage"] or 0)
 			for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
 				output["ArmourBreak"..suffix] = output["ArmourBreak"..suffix] + portion * (output[damageType..suffix] or 0)
 			end
 		end
 	end
-	for _, suffix in ipairs({ "Min", "Max", "CritMin", "CritMax" }) do
-		output["ArmourBreak"..suffix] = output["ArmourBreak"..suffix] * scale
-	end
-	output.ArmourBreakPerHit = average * scale
+	output.ArmourBreakMin = output.ArmourBreakMin * scale
+	output.ArmourBreakMax = output.ArmourBreakMax * scale
+	output.ArmourBreakCritMin = output.ArmourBreakCritMin * critScale
+	output.ArmourBreakCritMax = output.ArmourBreakCritMax * critScale
+	output.ArmourBreakPerHit = hitAverage * scale * (1 - crit) + critAverage * critScale * crit
 end
 
 -- Performs all offensive calculations
@@ -3453,7 +3462,11 @@ function calcs.offence(env, actor, activeSkill)
 			output.Time = skillData.timeOverride
 			output.Speed = 1 / output.Time
 		elseif skillData.fixedCastTime then
-			output.Time = activeSkill.activeEffect.grantedEffect.castTime
+			output.BaseTime = activeSkill.activeEffect.grantedEffect.castTime
+			output.Time = output.BaseTime
+			if globalOutput.Cooldown and not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
+				output.Time = m_max(output.Time, globalOutput.Cooldown / (globalOutput.Repeats or 1))
+			end
 			output.Speed = 1 / output.Time
 		elseif skillData.triggerTime and skillData.triggered then
 			local activeSkillsLinked = skillModList:Sum("BASE", cfg, "ActiveSkillsLinkedToTrigger")
@@ -3494,6 +3507,7 @@ function calcs.offence(env, actor, activeSkill)
 			else
 				baseTime = (skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime or 1) + skillModList:Sum("BASE", cfg, "Speed")
 			end
+			output.BaseTime = baseTime
 			local more = skillModList:More(cfg, "Speed")
 			output.Repeats = globalOutput.Repeats or 1
 
@@ -7685,8 +7699,30 @@ function calcs.offence(env, actor, activeSkill)
 		end
 	end
 
+	local igniteAsLightning = enemyDB:Sum("BASE", nil, "IgniteDamageAsLightning")
+	if igniteAsLightning > 0 and (output.IgniteDPS or 0) > 0 and (output.IgniteEffMult or 1) > 0 then
+		local dotCfg = { flags = ModFlag.Dot, keywordFlags = bor(KeywordFlag.Ignite, KeywordFlag.LightningDot), skillTypes = skillCfg.skillTypes, skillName = skillCfg.skillName }
+		local unmitigated = (output.TotalIgniteDPS or output.IgniteDPS) / (output.IgniteEffMult or 1)
+		local effMult = 1
+		if env.mode_effective then
+			local takenInc = enemyDB:Sum("INC", dotCfg, "DamageTaken", "DamageTakenOverTime", "LightningDamageTaken", "LightningDamageTakenOverTime", "ElementalDamageTaken")
+			local takenMore = enemyDB:More(dotCfg, "DamageTaken", "DamageTakenOverTime", "LightningDamageTaken", "LightningDamageTakenOverTime", "ElementalDamageTaken")
+			effMult = (1 - calcResistForType("Lightning", dotCfg) / 100) * (1 + takenInc / 100) * takenMore
+		end
+		output.StormfireDPS = m_min(unmitigated * igniteAsLightning / 100 * effMult, data.misc.DotDpsCap)
+		if breakdown then
+			breakdown.StormfireDPS = {
+				s_format("%.1f ^8(Ignite damage per second before enemy modifiers)", unmitigated),
+				s_format("x %.2f ^8(dealt as additional Lightning damage)", igniteAsLightning / 100),
+				s_format("x %.3f ^8(effective DPS modifier)", effMult),
+				s_format("= %.1f ^8per second", output.StormfireDPS),
+			}
+		end
+	end
+
 	local bestCull = 1
 	local TotalDotDPS = (output.TotalDot or 0)
+		+ (output.StormfireDPS or 0)
 		+ (output.TotalPoisonDPS or output.PoisonDPS or 0)
 		+ (output.CausticGroundDPS or 0)
 		+ (output.TotalIgniteDPS or output.IgniteDPS or 0)

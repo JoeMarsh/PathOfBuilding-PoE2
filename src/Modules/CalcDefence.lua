@@ -1901,6 +1901,10 @@ function calcs.defence(env, actor)
 	do
 		-- base Life/Mana/Energy Shield Recoup calcs
 		output["anyRecoup"] = 0
+		local deflectedLifeRecoup = modDB:Sum("BASE", nil, "DeflectedLifeRecoup")
+		calcRecoup(output, breakdown, modDB, deflectedLifeRecoup, "Life", "Deflected")
+		calcRecoup(output, breakdown, modDB, modDB:Flag(nil, "AddLifeRecoupToEnergyShieldRecoup") and deflectedLifeRecoup or 0, "EnergyShield", "Deflected")
+		calcRecoup(output, breakdown, modDB, modDB:Sum("BASE", nil, "LoyaltyLifeRecoup"), "Life", "Loyalty")
 		local recoupTypeList = {"Life", "Mana", "EnergyShield"}
 		for _, recoupType in ipairs(recoupTypeList) do
 			local recoup = modDB:Sum("BASE", nil, recoupType.."Recoup")
@@ -3067,7 +3071,11 @@ function calcs.buildDefenceEstimations(env, actor)
 		end
 		if breakdown then
 			if output["sharedMindOverMatter"] then
-				breakdown["sharedMindOverMatter"] = {
+				breakdown["sharedMindOverMatter"] = output["sharedMindOverMatter"] >= 100 and {
+					s_format("%d ^8(recoverable life)", output.LifeRecoverable),
+					s_format("+ %d ^8(%s, all used before life)", sourcePool, manatext),
+					s_format("Effective life: %d", output["sharedManaEffectiveLife"])
+				} or {
 					s_format("Total life protected:"),
 					s_format("%d ^8(%s)", sourcePool, manatext),
 					s_format("/ %.2f ^8(portion taken from mana)", output["sharedMindOverMatter"] / 100),
@@ -3122,7 +3130,11 @@ function calcs.buildDefenceEstimations(env, actor)
 			end
 			if breakdown then
 				if MindOverMatter > 0 then
-					breakdown[damageType.."MindOverMatter"] = {
+					breakdown[damageType.."MindOverMatter"] = MindOverMatter >= 100 and {
+						s_format("%d ^8(recoverable life)", output.LifeRecoverable),
+						s_format("+ %d ^8(%s, all used before life)", sourcePool, manatext),
+						s_format("Effective life: %d", output[damageType.."ManaEffectiveLife"])
+					} or {
 						s_format("Total life protected:"),
 						s_format("%d ^8(%s)", sourcePool, manatext),
 						s_format("/ %.2f ^8(portion taken from mana)", MindOverMatter / 100),
@@ -3585,10 +3597,17 @@ function calcs.buildDefenceEstimations(env, actor)
 				totalElementalDamage = totalElementalDamage + output[damageType.."RecoupableDamageTaken"]
 			end
 		end
+		-- EHP simulates averaged hits. Apportion the damage actually taken by
+		-- weighting deflected hits by both their chance and their remaining damage.
+		local deflectChance = (output.DeflectChance or 0) / 100
+		local deflectedDamageWeight = deflectChance * (1 - (output.DeflectEffect or 0) / 100)
+		local damageWeight = 1 - deflectChance + deflectedDamageWeight
+		local totalDeflectedDamage = damageWeight > 0 and totalDamage * deflectedDamageWeight / damageWeight or 0
 		local recoupTypeList = {"Life", "Mana", "EnergyShield"}
 		for i, recoupType in ipairs(recoupTypeList) do
 			local recoupTime = (modDB:Flag(nil, "4Second"..recoupType.."Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8
-			output["Total"..recoupType.."RecoupRecovery"] = (output[recoupType.."Recoup"] or 0) / 100 * totalDamage
+			local deflectedRecoup = output["Deflected"..recoupType.."Recoup"] or 0
+			output["Total"..recoupType.."RecoupRecovery"] = (output[recoupType.."Recoup"] or 0) / 100 * totalDamage + deflectedRecoup / 100 * totalDeflectedDamage
 			if (output["Elemental"..recoupType.."Recoup"] or 0) > 0 and totalElementalDamage > 0 then
 				output["Total"..recoupType.."RecoupRecovery"] = output["Total"..recoupType.."RecoupRecovery"] + output["Elemental"..recoupType.."Recoup"] / 100 * totalElementalDamage
 			end
@@ -3596,6 +3615,11 @@ function calcs.buildDefenceEstimations(env, actor)
 				if (output[damageType..recoupType.."Recoup"] or 0) > 0 and output[damageType.."RecoupableDamageTaken"] > 0 then
 					output["Total"..recoupType.."RecoupRecovery"] = output["Total"..recoupType.."RecoupRecovery"] + output[damageType..recoupType.."Recoup"] / 100 * output[damageType.."RecoupableDamageTaken"]
 				end
+			end
+			if recoupType == "Life" and (output.LoyaltyLifeRecoup or 0) > 0 and (output.CompanionAllyDamageMitigation or 0) < 100 then
+				local redirected = totalDamage * modDB:Sum("BASE", nil, "LoyaltyRecoupRedirect") / (100 - (output.CompanionAllyDamageMitigation or 0))
+				output.LoyaltyRedirectedDamage = m_min(redirected, output.TotalCompanionLife or 0)
+				output["TotalLifeRecoupRecovery"] = output["TotalLifeRecoupRecovery"] + output.LoyaltyLifeRecoup / 100 * output.LoyaltyRedirectedDamage
 			end
 			output["Total"..recoupType.."PseudoRecoup"] = (output["PhysicalDamageMitigated"..recoupType.."PseudoRecoup"] or 0) / 100 * totalPhysicalDamageMitigated
 			local PseudoRecoupDuration = (output["PhysicalDamageMitigated"..recoupType.."PseudoRecoupDuration"] or 4)
@@ -3616,6 +3640,16 @@ function calcs.buildDefenceEstimations(env, actor)
 				if (output[recoupType.."Recoup"] or 0) > 0 then
 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%d ^8(total damage taken during ehp calcs)", totalDamage))
 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of damage recouped)", output[recoupType.."Recoup"] / 100))
+					multipleTypes = multipleTypes + 1
+				end
+				if deflectedRecoup > 0 and totalDeflectedDamage > 0 then
+					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%s%.1f ^8(estimated damage taken from deflected hits)", multipleTypes > 0 and "+ " or "", totalDeflectedDamage))
+					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of deflected hit damage recouped)", deflectedRecoup / 100))
+					multipleTypes = multipleTypes + 1
+				end
+				if recoupType == "Life" and output.LoyaltyRedirectedDamage then
+					t_insert(breakdown.LifeRecoupRecoveryMax, s_format("%s%d ^8(damage taken from Companions' Life)", multipleTypes > 0 and "+ " or "", output.LoyaltyRedirectedDamage))
+					t_insert(breakdown.LifeRecoupRecoveryMax, s_format("* %.2f ^8(percent of redirected damage recouped)", output.LoyaltyLifeRecoup / 100))
 					multipleTypes = multipleTypes + 1
 				end
 				if (output["Elemental"..recoupType.."Recoup"] or 0) > 0 and totalElementalDamage > 0 then
@@ -4022,6 +4056,9 @@ function calcs.buildDefenceEstimations(env, actor)
 		output.TotalBuildDegen = 0
 		for _, damageType in ipairs(dmgTypeList) do
 			local baseVal = modDB:Sum("BASE", nil, damageType.."Degen")
+			if damageType == "Fire" then
+				baseVal = baseVal + modDB:Sum("BASE", nil, "SelfIgniteFromCrit") / 100 * (output.Life + output.EnergyShield) * calcLib.mod(modDB, nil, "SelfIgniteEffect")
+			end
 			if baseVal > 0 then
 				for damageConvertedType, convertPercent in pairs(actor.damageOverTimeShiftTable[damageType]) do
 					if convertPercent > 0 then
@@ -4070,6 +4107,8 @@ function calcs.buildDefenceEstimations(env, actor)
 				end
 			end
 		end
+		local chaosSkillLoss = modDB:Sum("BASE", nil, "LifeAndEnergyShieldLostPerChaosSkill") / 100 * modDB:Sum("BASE", nil, "Multiplier:ChaosSkillUsesPerSecond")
+		output.TotalBuildDegen = output.TotalBuildDegen + chaosSkillLoss * (output.Life + output.EnergyShield)
 		if output.TotalBuildDegen == 0 then
 			output.TotalBuildDegen = nil
 		else
@@ -4142,6 +4181,14 @@ function calcs.buildDefenceEstimations(env, actor)
 							degen = s_format("%.2f", energyShieldDegen),
 						})
 					end
+				end
+			end
+			if chaosSkillLoss > 0 then
+				totalLifeDegen = totalLifeDegen + chaosSkillLoss * output.Life
+				totalEnergyShieldDegen = totalEnergyShieldDegen + chaosSkillLoss * output.EnergyShield
+				if breakdown then
+					t_insert(breakdown.NetLifeRegen.rowList, { type = "Chaos Skill use", degen = s_format("%.2f", chaosSkillLoss * output.Life) })
+					t_insert(breakdown.NetEnergyShieldRegen.rowList, { type = "Chaos Skill use", degen = s_format("%.2f", chaosSkillLoss * output.EnergyShield) })
 				end
 			end
 			output.NetLifeRegen = output.NetLifeRegen - totalLifeDegen

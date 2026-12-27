@@ -250,7 +250,7 @@ local function calcAilmentEnergy(env, cachedData, metaData, config, maxAward)
 	shockEnergy, igniteEnergy, freezeEnergy = m_min(shockEnergy, maxAward), m_min(igniteEnergy, maxAward), m_min(freezeEnergy, maxAward)
 	local breakdown
 	if env.player.breakdown then
-		breakdown = {}
+		breakdown = { s_format("^8(average over %ss inflicted)", config.eventName) }
 		if shockRate > 0 then
 			t_insert(breakdown, s_format("^8%.2f Shocks per second, %.2f base Energy each (Monster Power)", shockRate, shockEnergy))
 		end
@@ -293,6 +293,33 @@ local function isHitSource(env, skill, sourceCond, allowFakeHit, allowTriggered)
 	return flags.hit and (allowFakeHit or not flags.fakeHit) and isUseSource(env, skill, sourceCond, allowTriggered)
 end
 
+-- Records which skills can trigger this one, and returns the one picked in its socket group while it still can
+---@param skill ActiveSkill
+---@param candidates ActiveSkill[]
+---@return string?
+local function pickTriggerSource(skill, candidates)
+	local picked = skill.socketGroup and skill.socketGroup.triggerSource
+	local sources, seen, found = { }, { }, nil
+	for _, candidate in ipairs(candidates) do
+		local grantedEffect = candidate.activeEffect.grantedEffect
+		if not seen[grantedEffect.id] then
+			seen[grantedEffect.id] = true
+			t_insert(sources, { id = grantedEffect.id, name = grantedEffect.name })
+		end
+		if grantedEffect.id == picked then
+			found = picked
+		end
+	end
+	skill.triggerSources = sources
+	return found
+end
+
+---@param candidate ActiveSkill
+---@param picked string?
+local function isPickedSource(candidate, picked)
+	return not picked or candidate.activeEffect.grantedEffect.id == picked
+end
+
 -- Source skill calculations, shared by one calculator override's passes
 ---@param env Env
 ---@param skill ActiveSkill
@@ -325,6 +352,16 @@ local function isMeleeAttack(skill)
 	return skill.skillTypes[SkillType.Melee] and skill.skillTypes[SkillType.Attack]
 end
 
+---@param skill ActiveSkill
+local function isSpell(skill)
+	return skill.skillTypes[SkillType.Spell]
+end
+
+---@param skill ActiveSkill
+local function isSpellslingerSource(skill)
+	return isSpell(skill) and (not skill.skillTypes[SkillType.Persistent] or skill.skillTypes[SkillType.PersistentShowsCastTime])
+end
+
 local function usesMeleeHits(config)
 	return config and config.sourceCond == isMeleeAttack and not (config.onCrit or config.sourceEnergy or config.energy)
 end
@@ -334,8 +371,15 @@ end
 ---@type MetaGemEnergyFunc
 local function hitEnergy(env, actor, metaData, energyMult, maxEnergy, config, capacity)
 	local source, bestEnergy, bestRate, bestTriggerRate, bestBreakdown, bestSourceMult = nil, 0, 0, 0, nil, 1
+	local candidates = { }
 	for _, skill in ipairs(env.player.activeSkillList) do
 		if isHitSource(env, skill, config.sourceCond, config.allowFakeHit) then
+			t_insert(candidates, skill)
+		end
+	end
+	local picked = pickTriggerSource(actor.mainSkill, candidates)
+	for _, skill in ipairs(candidates) do
+		if isPickedSource(skill, picked) then
 			local hit = env.meleeHitInputs and usesMeleeHits(config) and env.meleeHitInputs[skill]
 			local cachedData = not hit and getSourceData(env, skill)
 			if hit or cachedData then
@@ -434,6 +478,35 @@ local metaGemConfigs = {
 	["SupportMetaCastOnCharmUsePlayer"] = { eventName = "Charm Charge", energy = function(env, actor, metaData)
 		return metaData.energyPerCharmCharge, env.modDB:Sum("BASE", nil, "Multiplier:CharmChargesUsedPerSecond")
 	end },
+	["SupportSpellslingerPlayer"] = {
+		eventName = "Cast",
+		energy = function(env, actor, metaData, energyMult)
+			local bestEnergyPerEvent, bestData, source
+			local bestEnergyRate = 0
+			for _, skill in ipairs(env.player.activeSkillList) do
+				if isUseSource(env, skill, isSpellslingerSource) then
+					local cachedData = getSourceData(env, skill)
+					if cachedData and cachedData.BaseTime then
+						local energyPerCast = metaData.energyPerSecBaseTime * cachedData.BaseTime
+						local energyRate = roundEnergy(energyPerCast, energyMult) * cachedData.Speed
+						if energyRate > bestEnergyRate or not source then
+							bestEnergyRate = energyRate
+							bestEnergyPerEvent = energyPerCast
+							bestData = cachedData
+							source = skill
+						end
+					end
+				end
+			end
+			if bestData then
+				local breakdown
+				if actor.breakdown then
+					breakdown = { s_format("^8(%.2fs base cast time x %.2f Energy per second of base cast time)", bestData.BaseTime, metaData.energyPerSecBaseTime) }
+				end
+				return bestEnergyPerEvent, bestData.Speed, source, breakdown
+			end
+		end,
+	},
 }
 
 ---@param skill ActiveSkill
@@ -592,7 +665,6 @@ local function metaGemTriggerHandler(env, actor, metaSkill, config)
 		if source then
 			t_insert(breakdown.EnergyPerSecond, s_format("%.2f ^8(base Energy per %s from %s)", baseEnergyPerEvent, config.eventName, source.activeEffect.grantedEffect.name))
 			if energyBreakdown then
-				t_insert(breakdown.EnergyPerSecond, s_format("^8(average over %ss inflicted)", config.eventName))
 				for _, line in ipairs(energyBreakdown) do
 					t_insert(breakdown.EnergyPerSecond, line)
 				end
@@ -804,6 +876,7 @@ local function defaultTriggerHandler(env, actor, config)
 	local triggerName = skill.activeEffect.grantedEffect.name
 
 	local source, sourceData
+	local candidates = { }
 	for _, candidate in ipairs(env.player.activeSkillList) do
 		local isSource
 		-- Skills that trigger on use don't need to Hit, such as Curses and Warcries
@@ -814,6 +887,12 @@ local function defaultTriggerHandler(env, actor, config)
 		end
 		if candidate ~= skill and isSource and (not config.fromSupport or isSupportedBy(candidate, skill.activeEffect.srcInstance))
 			and (not config.fromWeapon or usesWeaponSlot(env, candidate, skill.slotName)) then
+			t_insert(candidates, candidate)
+		end
+	end
+	local picked = pickTriggerSource(skill, candidates)
+	for _, candidate in ipairs(candidates) do
+		if isPickedSource(candidate, picked) then
 			source, sourceData = findTriggerSkill(env, candidate, source, sourceData, config.comparer or defaultComparer)
 		end
 	end
@@ -1018,11 +1097,6 @@ local function defaultTriggerHandler(env, actor, config)
 	skillData.triggerSourceUUID = cacheSkillUUID(source, env)
 	skill.infoMessage = triggerName .. "'s Trigger: " .. sourceName
 	skill.infoTrigger = triggerName
-end
-
----@param skill ActiveSkill
-local function isSpell(skill)
-	return skill.skillTypes[SkillType.Spell]
 end
 
 ---@param skill ActiveSkill

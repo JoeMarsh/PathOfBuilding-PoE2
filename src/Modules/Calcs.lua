@@ -168,7 +168,7 @@ end
 
 -- Output fields harvested from each Full DPS calc pass; captured into plain snapshot
 -- tables so that cached passes can be merged identically to freshly computed ones
-local harvestFields = { "TotalDPS", "BleedDPS", "IgniteDPS", "BurningGroundDPS", "PoisonDPS", "CausticGroundDPS", "ImpaleDPS", "DecayDPS", "TotalDot", "CullMultiplier" }
+local harvestFields = { "TotalDPS", "BleedDPS", "IgniteDPS", "StormfireDPS", "BurningGroundDPS", "PoisonDPS", "CausticGroundDPS", "ImpaleDPS", "DecayDPS", "TotalDot", "CullMultiplier" }
 local function captureFields(output)
 	local captured = { }
 	for _, field in ipairs(harvestFields) do
@@ -199,6 +199,7 @@ end
 local mergeStatsSpec = {
 	{ key = "BleedDPS", target = "bleedDPS", mode = "max" },
 	{ key = "IgniteDPS", target = "igniteDPS", mode = "max" },
+	{ key = "StormfireDPS", target = "stormfireDPS", mode = "max" },
 	{ key = "BurningGroundDPS", target = "burningGroundDPS", mode = "max" },
 	{ key = "PoisonDPS", target = "poisonDPS", mode = "max" },
 	{ key = "GasCloudPoisonDPS", target = "gasCloudPoisonDPS", mode = "max" },
@@ -459,6 +460,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 		causticGroundDPS = 0,
 		impaleDPS = 0,
 		igniteDPS = 0,
+		stormfireDPS = 0,
 		burningGroundDPS = 0,
 		bleedDPS = 0,
 		decayDPS = 0,
@@ -612,6 +614,10 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 	if fullDPS.igniteDPS > 0 then
 		t_insert(fullDPS.skills, { name = "Best Ignite DPS", dps = fullDPS.igniteDPS, count = 1, source = sources.igniteDPS or "" })
 		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.igniteDPS
+	end
+	if fullDPS.stormfireDPS > 0 then
+		t_insert(fullDPS.skills, { name = "Best Stormfire DPS", dps = fullDPS.stormfireDPS, count = 1, source = sources.stormfireDPS or "" })
+		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.stormfireDPS
 	end
 	if fullDPS.burningGroundDPS > 0 then
 		t_insert(fullDPS.skills, { name = "Best Burning Ground DPS", dps = fullDPS.burningGroundDPS, count = 1, source = sources.burningGroundDPS or "" })

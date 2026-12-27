@@ -1101,12 +1101,13 @@ function calcs.initEnv(build, mode, override, specEnv)
 		modDB:NewMod("TotemChaosResist", "BASE", 20, "Base")
 		modDB:NewMod("MaximumFortification", "BASE", data.characterConstants["base_max_fortification"], "Base")
 		modDB:NewMod("MaximumValour", "BASE", 50, "Base")
-		modDB:NewMod("SoulEaterMax", "BASE", 45, "Base")
+		modDB:NewMod("SoulEaterMax", "BASE", 50, "Base")
 		modDB:NewMod("Multiplier:IntensityLimit", "BASE", 3, "Base")
 		modDB:NewMod("Multiplier:DemonFlameMaximum", "BASE", 10, "Base")
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
 		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })
+		modDB:NewMod("TotemPlacementSpeed", "INC", 1, "Base", { type = "Multiplier", var = "SoulEater" })
 		modDB:NewMod("ActiveTrapLimit", "BASE", data.gameConstants["TrapBaseLimit"], "Base")
 		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
@@ -1144,6 +1145,12 @@ function calcs.initEnv(build, mode, override, specEnv)
 		modDB:NewMod("AncestralBoostAreaOfEffect", "INC", 25, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
 		modDB:NewMod("AdditionalStrikeTarget", "BASE", 2, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam, neg = true }, { type = "Condition", var = "AncestrallyBoosted" })
 		modDB:NewMod("Condition:Empowered", "FLAG", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
+		modDB:NewMod("Condition:Boosted", "FLAG", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
+		modDB:NewMod("Multiplier:PuppetMasterStacksMax", "BASE", 5, "Base")
+		modDB:NewMod("Multiplier:PuppetMasterEffect", "BASE", 100, "Base")
+		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Damage", "INC", 0.1, "Puppet Master", { type = "Condition", var = "CommandableSkill" }) }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
+		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Speed", "INC", 0.03, "Puppet Master") }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
+		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("MovementSpeed", "INC", 0.02, "Puppet Master") }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
 
 
 		-- Initialise enemy modifier database
@@ -1650,6 +1657,9 @@ function calcs.initEnv(build, mode, override, specEnv)
 					local inc = node.modList:Sum("INC", nil, "SocketedJewelEffect")
 					scale = scale + (inc / 100)
 				end
+				if item.baseName == "Ruby" or item.baseName == "Sapphire" or item.baseName == "Emerald" or item.baseName == "Diamond" then
+					env.itemModDB.conditions[item.baseName.."SocketedInTree"] = true
+				end
 			end
 
 			if item then
@@ -1890,17 +1900,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 
 					env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] = (env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] or 0) + 1
 					-- Affinities count each item once per tag
-					local itemTags = { }
-					for _, modLines in ipairs({ effectiveItem.implicitModLines, effectiveItem.explicitModLines }) do
-						for _, modLine in ipairs(modLines) do
-							if effectiveItem:CheckModLineVariant(modLine) then
-								for _, tag in ipairs(modLine.modTags or { }) do
-									itemTags[tag] = true
-								end
-							end
-						end
-					end
-					for tag in pairs(itemTags) do
+					for tag in pairs(itemLib.getItemModTags(effectiveItem)) do
 						env.itemModDB.multipliers["AffinityItem"..tag] = (env.itemModDB.multipliers["AffinityItem"..tag] or 0) + 1
 					end
 					for _, resist in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do

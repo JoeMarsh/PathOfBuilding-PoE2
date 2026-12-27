@@ -1078,6 +1078,12 @@ do
 			end
 		end
 	end
+	for _, skillId in ipairs({ "WeaverTrapThrowPlayer", "ContingencyPlanPlayer", "DetonatePlayer" }) do
+		local sk = data.skills[skillId]
+		if sk and not sk.weaponTypes then
+			sk.weaponTypes = { ["Trap"] = true, ["TrapTool"] = true }
+		end
+	end
 end
 
 for skillId, grantedEffect in pairs(data.skills) do

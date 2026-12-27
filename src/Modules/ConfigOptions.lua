@@ -169,9 +169,21 @@ local configSettings = {
 	{ var = "arcLightningInfused", type = "check", label = "Lightning Infused?", ifSkill = "Arc", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeLightningInfusion" }, neg = true })
 	end },
+	{ label = "Contagion:", ifSkill = "Contagion" },
+	{ var = "contagionSpreadCount", type = "count", label = "# of times spread:", ifSkill = "Contagion", tooltip = "Contagion deals more Damage for each time it has spread, up to a maximum.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:ContagionSpread", "BASE", val, "Config")
+	end },
 	{ label = "Firestorm:", ifSkill = "Firestorm" },
 	{ var = "firestormFireInfused", type = "check", label = "Fire Infused?", ifSkill = "Firestorm", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeFireInfusion" }, neg = true })
+	end },
+	{ label = "Rend:", ifSkill = "Rend" },
+	{ var = "rendBuff", type = "check", label = "Is the Rend Buff active?", ifSkill = "Rend", tooltip = "Rend consumes a Power Charge to grant damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:RendBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Walking Calamity:", ifSkill = "Walking Calamity" },
+	{ var = "walkingCalamityActive", type = "check", label = "Is Walking Calamity active?", ifSkill = "Walking Calamity", tooltip = "Walking Calamity grants Rage Regeneration for its duration.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:WalkingCalamityActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ label = "Arctic Tomb:", ifSkill = "Arctic Tomb" },
 	{ var = "arcticTombStages", type = "count", label = "Arctic Tomb stages:", ifSkill = "Arctic Tomb", tooltip = "Each stage grants more Armour, up to 10 stages.\nAll stages are lost when an Enemy Hits you.", apply = function(val, modList, enemyModList)
@@ -791,6 +803,10 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
 	{ var = "windDancerStacks", type = "countAllowZero", label = "# of Wind Dancer Stacks:", ifSkill = "Wind Dancer", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:WindDancerStacks", "BASE", val, "Config")
 	end },
+	{ var = "conditionBoosted", type = "check", label = "Is the skill Boosted?", ifCond = "Boosted", tooltip = "Ancestrally, Holyflame, Lunaris, Vampirically and Runically Boosted Skills are all Boosted.\nBoosted Skills are also Empowered.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:Boosted", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionEmpowered", type = "check", label = "Is the skill Empowered?", ifCond = "Empowered", tooltip = "Skills can be temporarily Empowered by certain buff skills.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
@@ -962,6 +978,9 @@ Huge sets the radius to 11.
 	{ var = "lifeHeldPercent", type = "countAllowZero", label = "Unreserved ^xE05030Life^7 % you have:", ifMult = "MissingUnreservedLifePercent", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Life you are missing. Defaults to all of your unreserved Life.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:MissingUnreservedLifePercent", "BASE", 100 - m_max(m_min(val, 100), 0), "Config")
 	end },
+	{ var = "chaosSkillUsesPerSecond", type = "float", label = "Chaos Skills used per second:", ifFlag = "LosesLifeOnChaosSkillUse", tooltip = "Each use costs you ^xE05030Life^7 and ^x88FFFFEnergy Shield^7. Defaults to none.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:ChaosSkillUsesPerSecond", "BASE", m_max(val, 0), "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionHaveDefiler", type = "check", label = "Do you have Defiler?", ifCond = "HaveDefiler", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:HaveDefiler", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
@@ -980,7 +999,7 @@ Huge sets the radius to 11.
 	{ var = "multiplierRampage", type = "count", label = "# of Rampage Kills:", ifFlag = "Condition:Rampage", tooltip = "Rampage grants the following, up to 1000 stacks:\n\t1% increased Movement Speed per 20 Rampage\n\t2% increased Damage per 20 Rampage\nYou lose Rampage if you do not get a Kill within 5 seconds.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:Rampage", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
-	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Soul Eater grants the following, up to a base of 45 stacks:\n\t5% increased Attack Speed\n\t5% increased Cast Speed\n\t1% increased character size per stack.", apply = function(val, modList, enemyModList)
+	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Each eaten Soul grants 1% increased Skill Speed, up to a base of 50 Souls.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:SoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionFocused", type = "check", label = "Are you Focused?", ifCond = "Focused", apply = function(val, modList, enemyModList)
@@ -1023,6 +1042,9 @@ Huge sets the radius to 11.
 	end },
 	{ var = "overrideFortification", type = "count", label = "# of Fortification Stacks (if not maximum):", ifFlag = "Condition:Fortified", tooltip = "You have 1% less damage taken from hits per stack of fortification:\nHas a default cap of 20 stacks.", apply = function(val, modList, enemyModList)
 		modList:NewMod("FortificationStacks", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierPuppetMasterStack", type = "count", label = "# of Puppet Master Stacks:", ifFlag = "Condition:CanHavePuppetMaster", tooltip = "Puppet Master grants the following per stack, up to a base of 5 stacks:\n\tMinions deal 10% increased Damage with Command Skills\n\tMinions have 3% increased Skill Speed\n\tMinions have 2% increased Movement Speed", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:PuppetMasterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "multiplierTailwind", type = "count", label = "# of Tailwind Stacks:", ifFlag = "Condition:CanHaveTailwind", tooltip = "Tailwind grants the following, up to a base of 10 stacks:\n\t1% increased movement speed\n\t3% increased Skill Speed\n\t15% increased Evasion Rating", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:Tailwind", "BASE", val, "Config", { type = "Condition", var = "Combat" })
@@ -1391,6 +1413,33 @@ Huge sets the radius to 11.
 	{ var = "conditionShapeshiftToHuman", type = "check", label = "Shapeshifted to human recently?", ifSkillType = SkillType.Shapeshift, apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:ShapeshiftToHuman", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
+	{ var = "conditionCollectedRemnantRecently", type = "check", label = "Collected a Remnant Recently?", ifCond = "CollectedRemnantRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedRemnantRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionInflictedDamagingAilmentInPast8Sec", type = "check", label = "Inflicted a Damaging Ailment in the past 8s?", ifCond = "InflictedDamagingAilmentInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:InflictedDamagingAilmentInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionExtractedImpaleInPast8Sec", type = "check", label = "Extracted Impale in the past 8s?", ifCond = "ExtractedImpaleInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:ExtractedImpaleInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionPlantsOvergrown", type = "check", label = "Are your Plants Overgrown?", ifCond = "PlantsOvergrown", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:PlantsOvergrown", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierEnemyIgnitedInPast8Sec", type = "count", label = "# of Enemies Ignited in the past 8s:", ifMult = "EnemyIgnitedInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EnemyIgnitedInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierDifferentWarcryUsedRecently", type = "count", label = "# of different Warcries used Recently:", ifMult = "DifferentWarcryUsedRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DifferentWarcryUsedRecently", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierDifferentSpellCastInPast8Sec", type = "count", label = "# of different Spells cast in the past 8s:", ifMult = "DifferentSpellCastInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DifferentSpellCastInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierDifferentCooldownSkillUsedInPast8Sec", type = "count", label = "# of different Cooldown Skills used in the past 8s:", ifMult = "DifferentCooldownSkillUsedInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DifferentCooldownSkillUsedInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierCadenceStack", type = "count", label = "# of times used Recently (Cadence):", ifMult = "CadenceStack", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:CadenceStack", "BASE", m_min(val, 6), "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ var = "conditionInfusionConsumedRecently", type = "check", label = "Infusion consumed recently?", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
@@ -1455,6 +1504,9 @@ Huge sets the radius to 11.
 	end },
 	{ var = "conditionGainedFrenzyChargeRecently", type = "check", label = "Gained a Frenzy Charge Recently?", ifCond = "GainedFrenzyChargeRecently", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:GainedFrenzyChargeRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionGainedRageRecently", type = "check", label = "Gained ^xFF9922Rage ^7Recently?", ifCond = "GainedRageRecently", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:GainedRageRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionBeenSavageHitRecently", type = "check", label = "Have you taken a Savage Hit Recently?", ifCond = "BeenSavageHitRecently", implyCond = "BeenHitRecently", tooltip = "This also implies that you have been Hit Recently.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:BeenSavageHitRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
@@ -1831,12 +1883,16 @@ Huge sets the radius to 11.
 	{ var = "conditionEnemyLowLife", type = "check", label = "Is the enemy on Low ^xE05030Life?", ifEnemyCond = "LowLife", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:LowLife", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 	end },
-	{ var = "conditionEnemyArmourBroken", type = "check", label = "Is enemy Armour Broken?", ifFlag = "Condition:CanArmourBreak", tooltip = "Some Skills, Items, Support Gems and other effects can Break Armour, which lowers a target's Armour by a specified amount.\nIf this brings the target's Armour value to 0, their Armour is Fully Broken for 15 seconds.", apply = function(val, modList, enemyModList)
+	{ var = "conditionEnemyArmourBroken", type = "check", label = "Is enemy Armour Broken?", ifFlag = "Condition:CanArmourBreak",
+		tooltip = s_format("Armour Break lowers the enemy's Armour. If it reaches 0, their Armour is Fully Broken for %g seconds by default.\nEnemies with Fully Broken Armour take 25%% increased Physical Damage from Hits.", data.gameConstants.BaseBrokenArmourDurationMs / 1000), apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:ArmourFullyBroken", "FLAG", true, "ArmourBreak", { type = "Condition", var = "Effective" })
 		enemyModList:NewMod("Condition:ArmourBrokenBelowZeroMax", "FLAG", true, "ArmourBreak", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero" })
 		enemyModList:NewMod("Armour", "OVERRIDE", 0, "ArmourBreak", { type = "Condition", var = "ArmourFullyBroken" }, { type = "GlobalEffect", effectType= "Debuff", effectName = "ArmourBreak" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero", neg = true })
 	end },
-	{ var = "conditionEnemySunderedArmour", type = "check", label = "Does enemy have Sundered Armour?", ifOption = "conditionEnemyArmourBroken", ifSkill = { "Sunder", "Meginord's Pride" }, tooltip = "Requires a previous hit that inflicted Sundered Armour against an enemy with Fully Broken Armour." },
+	{ var = "conditionEnemySunderedArmour", type = "check", label = "Does the enemy have Sundered Armour?", ifOption = "conditionEnemyArmourBroken", ifFlag = "Condition:CanSunderArmour",
+		tooltip = "Assume a previous hit has already inflicted Sundered Armour on the enemy.\nWhile Armour is Fully Broken, this adds 25% increased Physical Damage taken from Hits by default.\nLeave unchecked for the hit that inflicts it.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("Condition:SunderedArmour", "FLAG", true, "Config", { type = "Condition", var = "ArmourFullyBroken" }, { type = "ActorCondition", actor = "enemy", var = "CanSunderArmour" })
+	end },
 	{ var = "multiplierArmourBreak", type = "count", label = "# of Broken Armour (if not maximum):", ifOption = "conditionEnemyArmourBroken", tooltip = "Use this field to set a custom Armour Break value.\nIf left empty or set to 0, Fully Broken Armour will be assumed.\nArmour cannot be broken below 0 unless stated otherwise.\nIf so, Armour can be broken up to the inverse of its original value.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:ArmourBroken", "FLAG", val > 0, "ArmourBreak", { type = "Condition", var = "Effective" }) -- only activate if value > 0 is entered
 		enemyModList:ReplaceMod("Condition:ArmourFullyBroken", "FLAG", val < 1, "ArmourBreak", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero", neg = true }) -- disable FullyBrokenArmour if value >= 1 is entered

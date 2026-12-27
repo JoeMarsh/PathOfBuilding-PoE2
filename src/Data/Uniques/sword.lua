@@ -156,6 +156,22 @@ Grants Skill: Level (1-20) Arctic Cyclone
 {tags:resource,mana,physical,attack}Leeches (8-10)% of Physical Damage as Mana
 {tags:elemental,cold,ailment}50% increased Freeze Buildup
 {tags:elemental,cold,ailment}Cannot be Frozen
+]],[[
+Echo of Kalandra
+Primordial Blade
+Implicits: 2
+Grants Skill: Level 20 Reflection
+Bejewelled
+{tags:physical_damage,damage,physical,attack}(150-200)% increased Physical Damage
+Gain 10% of Physical Damage as Extra Fire Damage per Ruby Socketed
+Gain 10% of Physical Damage as Extra Lightning Damage per Emerald Socketed
+Gain 10% of Physical Damage as Extra Cold Damage per Sapphire Socketed
+Gain 10% of Physical Damage as each Damage Types per Diamond Socketed
+{tags:drop}(10-15)% increased Rarity of Items found
+{tags:attack,speed}15% increased Attack Speed
++(5-10) to Level of all Sword Skill Gems
+{tags:attribute}+(10-15) to all Attributes
+Can only be wielded in the Main Hand
 ]],
 
 }

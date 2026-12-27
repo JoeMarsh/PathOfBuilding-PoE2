@@ -154,10 +154,16 @@ end
 
 -- Keep calculated buffs out of the skill's persistent list, which is reused across passes.
 function calcs.getSkillBuffs(env, activeSkill, skillModList)
-	-- A cast curse may persist across a swap. A curse aura requires a reservation
-	-- on the current set even when other-set skills are included for calculation.
-	if activeSkill.skillTypes[SkillType.Aura] and activeSkill.skillTypes[SkillType.AppliesCurse]
-		and activeSkill.socketGroup and env.weaponSet and activeSkill.socketGroup["set"..env.weaponSet] == false then
+	-- A cast curse or temporary buff may persist across a swap. Persistent/reserved
+	-- skills (including Blasphemy curse auras and Spirit buffs) require being active
+	-- on the current weapon set even when other-set skills are included for calculation.
+	local isOffSet = (activeSkill.socketGroup and env.weaponSet and activeSkill.socketGroup["set"..env.weaponSet] == false)
+		or (activeSkill.actor and activeSkill.actor ~= env.player)
+	if isOffSet and not activeSkill.skillData.reservesInAllWeaponSets
+		and ((activeSkill.skillTypes[SkillType.Aura] and activeSkill.skillTypes[SkillType.AppliesCurse])
+			or activeSkill.skillTypes[SkillType.Persistent]
+			or activeSkill.skillTypes[SkillType.OngoingSkill]
+			or (activeSkill.skillTypes[SkillType.HasReservation] and not activeSkill.skillTypes[SkillType.ReservationBecomesCost])) then
 		return { }
 	end
 	local buffs = activeSkill.buffList
@@ -1014,7 +1020,8 @@ local function doActorMisc(env, actor)
 			local effect = 5 * (100 + modDB:Sum("INC", nil, "WitherEffectOnSelf")) / 100 * modDB:More(nil, "WitherEffectOnSelf")
 			modDB:NewMod("DamageTakenOverTime", "INC", effect, "Withered", { type = "Multiplier", var = "WitheredStack", limit = 10 } )
 		end
-		if enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
+		-- The player and friendly minions share one enemy modifier database.
+		if actor == env.player and enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
 			-- Both debuffs increase damage from hits and share modifiers to
 			-- Fully Broken Armour. Keep the sources separate in the breakdown.
 			local effectMod = calcLib.mod(modDB, nil, "FullyBrokenArmourEffect")
@@ -1032,14 +1039,8 @@ local function doActorMisc(env, actor)
 				end
 			end
 			applyArmourDebuff(25, "Fully Broken Armour")
-			if env.configInput.conditionEnemySunderedArmour then
-				local magnitude = 0
-				for _, skill in ipairs(env.player.activeSkillList) do
-					magnitude = m_max(magnitude, skill.skillData.sunderedArmourMagnitude or 0)
-					if skill.skillData.inflictsSunderedArmour then
-						magnitude = m_max(magnitude, data.gameConstants.SunderedArmourIncreasedPhysicalDamageTaken)
-					end
-				end
+			if enemyDB:Flag(nil, "Condition:SunderedArmour") then
+				local magnitude = modDB:Max(nil, "SunderedArmourMagnitude") or data.gameConstants.SunderedArmourIncreasedPhysicalDamageTaken
 				if magnitude > 0 then
 					applyArmourDebuff(magnitude, "Sundered Armour")
 				end
@@ -1592,7 +1593,7 @@ function calcs.perform(env, skipEHP)
 
 	local minionTypeCount, undeadMinionTypeCount, ammoTypeCount, grenadeTypeCount = 0, 0, 0, 0
 	local minionCount, minionType, undeadMinionType, ammoType, grenadeType = { }, { }, { }, { }, { }
-	local loyaltyRedirect
+	local loyaltyRedirect, loyaltyRecoup
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
 		local skillFlags
 		if env.mode == "CALCS" then
@@ -1602,6 +1603,7 @@ function calcs.perform(env, skipEHP)
 		end
 		if not loyaltyRedirect and activeSkill.skillData.loyaltyRedirect and activeSkill.minion and not skillFlags.disable then
 			loyaltyRedirect = activeSkill.skillData.loyaltyRedirect
+			loyaltyRecoup = activeSkill.skillData.loyaltyRecoup
 		end
 		if skillFlags.brand then
 			local attachLimit = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "BrandsAttachedLimit")
@@ -2972,7 +2974,25 @@ function calcs.perform(env, skipEHP)
 			end
 		end
 		if activeSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
+			local inc = activeSkill.skillModList:Sum("INC", activeSkill.skillCfg, "CriticalWeaknessEffect")
+			if activeSkill.skillModList:Flag(nil, "MarkEffectAppliesToCriticalWeakness") then
+				inc = inc + activeSkill.skillModList:Sum("INC", activeSkill.skillCfg, "MarkEffect")
+			end
 			modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
+			modDB:NewMod("CriticalWeaknessMagnitude", "MAX", inc)
+		elseif activeSkill.minion then
+			for _, minionSkill in ipairs(activeSkill.minion.activeSkillList or { }) do
+				if minionSkill.skillModList and minionSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
+					modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
+					break
+				end
+			end
+		end
+		if activeSkill.skillData.sunderedArmourMagnitude or activeSkill.skillData.inflictsSunderedArmour or activeSkill.skillModList:Flag(nil, "CanSunderArmour") then
+			modDB:NewMod("Condition:CanSunderArmour", "FLAG", true)
+			if activeSkill.skillData.sunderedArmourMagnitude then
+				modDB:NewMod("SunderedArmourMagnitude", "MAX", activeSkill.skillData.sunderedArmourMagnitude, activeSkill.activeEffect.grantedEffect.modSource)
+			end
 		end
 		if activeSkill.skillModList:Flag(nil, "CanParry") then
 			modDB:NewMod("CanParry", "FLAG", true)
@@ -3740,7 +3760,7 @@ function calcs.perform(env, skipEHP)
 					if ailment ~= "Scorch" and ailment ~= "Sap" and ailment ~= "Brittle" and not env.player.mainSkill.skillModList:Flag(nil, "Cannot"..ailment) and hitFlag and modDB:Flag(nil, "ChecksHighestDamage") then
 						effect = effect * calcLib.mod(env.player.mainSkill.skillModList, env.player.mainSkill.skillCfg, "Enemy" .. ailment .. "Magnitude", "AilmentMagnitude") * calcLib.mod(enemyDB, nil, "Self" .. ailment .. "Magnitude", "AilmentMagnitude")
 					else
-						effect = effect * calcLib.mod(env.player.mainSkill.skillModList, env.player.mainSkill.skillCfg, "Enemy" .. ailment .. "Magnitude", "AilmentMagnitude") * calcLib.mod(enemyDB, nil, "Self" .. ailment .. "Magnitude", "AilmentMagnitude")
+						effect = effect * calcLib.mod(modDB, nil, "Enemy" .. ailment .. "Magnitude", "AilmentMagnitude") * calcLib.mod(enemyDB, nil, "Self" .. ailment .. "Magnitude", "AilmentMagnitude")
 					end
 					modDB:NewMod(ailment.."Override", "BASE", effect, mod.source, mod.flags, mod.keywordFlags, unpack(mod))
 					if mod.name == ailment.."Minimum" then
@@ -3862,9 +3882,18 @@ function calcs.perform(env, skipEHP)
 		modDB:NewMod("TotalCompanionLife", "BASE", totalCompanionLife, "Companions")
 		env.player.companionLifeList = companionLifeList
 	end
+	local weaknessMagnitude = modDB:Max(nil, "CriticalWeaknessMagnitude") or 0
+	if weaknessMagnitude ~= 0 and enemyDB:Flag(nil, "Condition:ApplyCriticalWeakness") then
+		local stacks = m_max(m_min(env.configInput.enemyCriticalWeaknessStacks or 10, 10), 0)
+		enemyDB:NewMod("SelfCritChance", "BASE", stacks * weaknessMagnitude / 100, "Critical Weakness Magnitude")
+	end
 	-- Loyalty and Romira's Requital share damage across all supported companions
 	if loyaltyRedirect then
 		modDB:NewMod("TakenFromCompanionBeforeYou", "BASE", loyaltyRedirect, "Supported Companions")
+		if loyaltyRecoup then
+			modDB:NewMod("LoyaltyLifeRecoup", "BASE", loyaltyRecoup, "Romira's Requital")
+			modDB:NewMod("LoyaltyRecoupRedirect", "BASE", loyaltyRedirect, "Romira's Requital")
+		end
 	end
 
 	if enemyDB:Flag(env.player.mainSkill.skillCfg, "AbyssalWasted") then

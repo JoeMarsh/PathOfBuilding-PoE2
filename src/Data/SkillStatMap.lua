@@ -226,6 +226,7 @@ return function(mod, flag, skill)
 },
 ["support_hits_inflict_sundered_armour_on_hit"] = {
 	skill("inflictsSunderedArmour", true),
+	flag("CanSunderArmour"),
 },
 ["exploit_debuff_attack_damage_to_convert_to_magnitude_%"] = {
 	-- Riven Armour is described on the payoff part of the attack.
@@ -1259,6 +1260,44 @@ return function(mod, flag, skill)
 ["active_skill_damage_+%_final_vs_immobilised_enemies"] = {
 	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Immobilised" }),
 },
+["active_skill_damage_+%_final_vs_fully_broken_armour"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "ArmourFullyBroken" }),
+},
+["plant_skill_damage_+%_final_when_wet"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "PlantsOvergrown" }),
+},
+["support_uhtred_damage_+%_final_per_different_cooldown_skill_in_last_8_seconds"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "DifferentCooldownSkillUsedInPast8Sec" }),
+},
+["support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived"] = {
+	flag("Condition:CanHavePuppetMaster", { type = "GlobalEffect", effectType = "Buff" }),
+},
+["support_measured_speed_attack_speed_+%_final_per_stack"] = {
+	mod("Speed", "MORE", nil, ModFlag.Attack, 0, { type = "Multiplier", var = "CadenceStack", limit = 6 }),
+},
+["support_steadfast_stun_threshold_+%_final_while_channelling"] = {
+	mod("StunThreshold", "MORE", nil, 0, 0, { type = "Condition", var = "Channelling" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Steadfast" }),
+},
+["support_steadfast_ailment_threshold_+%_final_while_channelling"] = {
+	mod("AilmentThreshold", "MORE", nil, 0, 0, { type = "Condition", var = "Channelling" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Steadfast" }),
+},
+["marked_enemies_leech_physical_attack_damage_taken_as_life_to_you_permyriad"] = {
+	mod("PhysicalDamageLifeLeech", "BASE", nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Marked" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mark of Siphoning" }),
+	div = 100,
+},
+["marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad"] = {
+	mod("PhysicalDamageManaLeech", "BASE", nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Marked" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mark of Siphoning" }),
+	div = 100,
+},
+["contagion_spread_magnitude_+%_final"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ContagionSpread", limit = 300, limitTotal = true }),
+},
+["wyvern_devour_base_all_damage_%_to_gain_as_lightning"] = {
+	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "RendBuff" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Rend" }),
+},
+["firestorm_damage_+%_final_if_consumed_fire_infusion"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "FirestormFireInfused" }),
+},
 ["active_skill_damage_+%_final_vs_burning_enemies"] = {
 	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Burning" }),
 },
@@ -1606,11 +1645,11 @@ return function(mod, flag, skill)
 	mod("PhysicalDamageConvertToRandom", "BASE", nil)
 },
 -- Ailments
-["skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%"] = {
-	mod("EnemyAilmentThreshold", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
+["skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%_final"] = {
+	mod("EnemyAilmentThreshold", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence", effectCond = "EnemyInPresence" }, { type = "Limit", limit = 90, neg = true }),
 },
-["skill_overwhelming_pressure_aura_enemy_stun_threshold_+%"] = {
-	mod("EnemyStunThreshold", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
+["skill_overwhelming_pressure_aura_enemy_stun_threshold_+%_final"] = {
+	mod("EnemyStunThreshold", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence", effectCond = "EnemyInPresence" }, { type = "Limit", limit = 90, neg = true }),
 },
 ["bleed_on_hit_with_attacks_%"] = {
 	mod("BleedChance", "BASE", nil, ModFlag.Attack),
@@ -3082,6 +3121,9 @@ return function(mod, flag, skill)
 ["support_loyalty_parent_damage_takes_%_from_companion_life"] = {
 	skill("loyaltyRedirect", nil),
 },
+["loyalty_%_of_redirected_damage_recouped_as_life_for_owner"] = {
+	skill("loyaltyRecoup", nil),
+},
 ["support_attack_skills_elemental_damage_+%_final"] = {
 	mod("ElementalDamage", "MORE", nil, ModFlag.Attack),
 },
@@ -3645,7 +3687,29 @@ return function(mod, flag, skill)
 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
 },
 ["support_increased_armour_break_armour_break_amount_+%_final"] = {
-	mod("ArmourBreakEffect", "MORE", nil),
+	mod("ArmourBreakPerHit", "MORE", nil),
+},
+["walking_calamity_base_rage_regeneration_per_minute"] = {
+	mod("RageRegen", "BASE", nil, 0, 0, { type = "Condition", var = "WalkingCalamityActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Walking Calamity" }),
+	div = 60,
+},
+["support_stormfire_targets_shocked_by_this_take_%_of_damage_from_ignite_as_lightning_damage"] = {
+	mod("IgniteDamageAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "Shocked" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Stormfire" }),
+},
+["apply_X_stacks_of_critical_weakness_on_hit"] = {
+	flag("ApplyCriticalWeakness"),
+},
+["apply_X_stacks_of_critical_weakness_on_hit_vs_enemies_on_full_life"] = {
+	flag("ApplyCriticalWeakness"),
+},
+["apply_X_critical_weakness_when_your_marks_activate"] = {
+	flag("ApplyCriticalWeakness"),
+},
+["critical_weakness_effect_+%"] = {
+	mod("CriticalWeaknessEffect", "INC", nil),
+},
+["modifiers_to_mark_effect_also_apply_to_critical_weakness"] = {
+	flag("MarkEffectAppliesToCriticalWeakness"),
 },
 ["support_demolisher_physical_damage_taken_+%_on_fully_armour_breaking_up_to_20%"] = {
 	flag("Condition:CanApplyUruksSmelting", { type = "GlobalEffect", effectType = "Buff", effectName = "Uruk's Smelting" }),

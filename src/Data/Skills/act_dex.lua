@@ -6454,7 +6454,7 @@ skills["RakePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "rake",
 			statMap = {
-				["base_dash_additional_damage_from_distance_+%_final"] = {
+				["base_additional_damage_from_distance_+%_final"] = {
 					mod("Damage", "MORE", nil, 0, 0, { type = "DistanceRamp", ramp = {{0,0},{50,1}} }),
 				},
 				["quality_display_spear_puncture_is_gem"] = {
