@@ -340,6 +340,15 @@ skills["ShatteringRoarSkeletalBruteMinion"] = {
 			incrementalEffectiveness = 0.25,
 			damageIncrementalEffectiveness = 0.041499998420477,
 			statDescriptionScope = "brute_warcry",
+			statMap = {
+				-- Shattering Roar only deals explosion damage by consuming Freeze (SkillType.SkillConsumesFreeze).
+				["secondary_minimum_base_cold_damage"] = {
+					skill("ColdMin", nil, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
+				},
+				["secondary_maximum_base_cold_damage"] = {
+					skill("ColdMax", nil, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
+				},
+			},
 			baseFlags = {
 				area = true, -- Area type on a warcry
 				duration = true, -- duration stat with Duration type

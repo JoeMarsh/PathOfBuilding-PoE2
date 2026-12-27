@@ -18282,7 +18282,6 @@ skills["StarbornOnslaughtPlayer"] = {
 				{ "empyrean_descent_secondary_explosions_delay_ms", 300 },
 				{ "empyrean_descent_secondary_explosions_inner_radius", 20 },
 				{ "empyrean_descent_secondary_explosions_outer_radius", 60 },
-				{ "active_skill_aftershock_damage_+%_final", -40 },
 				{ "active_skill_base_area_of_effect_radius", 20 },
 				{ "active_skill_base_physical_damage_%_to_convert_to_cold", 100 },
 			},
