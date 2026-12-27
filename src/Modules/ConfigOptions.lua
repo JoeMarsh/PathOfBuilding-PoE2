@@ -167,7 +167,59 @@ local configSettings = {
 	end },
 	{ label = "Arc:", ifSkill = "Arc"},
 	{ var = "arcLightningInfused", type = "check", label = "Lightning Infused?", ifSkill = "Arc", apply = function(val, modList, enemyModList)
-		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", var = "CannotConsumeInfusion", neg = true })
+		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeLightningInfusion" }, neg = true })
+	end },
+	{ label = "Firestorm:", ifSkill = "Firestorm" },
+	{ var = "firestormFireInfused", type = "check", label = "Fire Infused?", ifSkill = "Firestorm", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeFireInfusion" }, neg = true })
+	end },
+	{ label = "Arctic Tomb:", ifSkill = "Arctic Tomb" },
+	{ var = "arcticTombStages", type = "count", label = "Arctic Tomb stages:", ifSkill = "Arctic Tomb", tooltip = "Each stage grants more Armour, up to 10 stages.\nAll stages are lost when an Enemy Hits you.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:ArcticTombStages", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Merging fragments:", ifSkill = { "Fragmentation Rounds", "Incendiary Shot", "Permafrost Bolts", "Shockburst Shards" } },
+	{ var = "mergingFragmentsHitting", type = "count", label = "% of fragments that hit the target:", ifSkill = { "Fragmentation Rounds", "Incendiary Shot", "Permafrost Bolts", "Shockburst Shards" }, tooltip = "Fragments that hit the same target combine into one Hit.\nThe default is a single fragment. At close range most of them can hit.", apply = function(val, modList, enemyModList)
+		modList:NewMod("MergingFragmentsHitting", "BASE", m_min(val, 100), "Config", { type = "SkillType", skillType = SkillType.Merging })
+	end },
+	{ label = "Earthshatter:", ifSkill = "Earthshatter" },
+	{ var = "earthenPillars", type = "count", label = "# of Earthen Pillars:", ifSkill = "Earthshatter", tooltip = "Quality adds more Hit Damage for each Earthen Pillar, up to the skill's Limit.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EarthenPillar", "BASE", val, "Config", { type = "SkillName", skillName = "Earthshatter" })
+	end },
+	{ label = "Herald of Chayula:", ifSkill = "Herald of Chayula" },
+	{ var = "heraldOfChayulaDecay", type = "count", label = "Decay Consumed by the explosion:", ifSkill = "Herald of Chayula", tooltip = "The explosion deals 1 base Chaos Damage per Decay Consumed.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:DecayConsumed", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Oaksworn Flame:", ifSkill = "Oaksworn Flame" },
+	{ var = "onOakswornPath", type = "check", label = "Are you on an Oaksworn Path?", ifSkill = "Oaksworn Flame", tooltip = "Standing on an Oaksworn Path grants Damage Gained as Extra Fire Damage.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:OnOakswornPath", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Squalls:", ifSkill = { "Gale", "Perfect Squall" } },
+	{ var = "squallCold", type = "check", label = "Squall gained ^x3F6DB3Cold^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:SquallCold", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "squallFire", type = "check", label = "Squall gained ^xB97123Fire^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:SquallFire", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "squallLightning", type = "check", label = "Squall gained ^xADAA47Lightning^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:SquallLightning", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Stormshroud:", ifSkill = "Stormshroud" },
+	{ var = "inStormshroud", type = "check", label = "Are you in a Stormshroud?", ifSkill = "Stormshroud", tooltip = "You take 30% of Physical Damage from Hits as Lightning Damage and inflict 30% more Electrocute buildup while in the Storm.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:InStormshroud", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Tasalio's Rhythm:", ifSkill = "Tasalio's Rhythm" },
+	{ var = "tasaliosRhythmStacks", type = "count", label = "Tasalio's Rhythm stacks:", ifSkill = "Tasalio's Rhythm", tooltip = "Supported Skills deal 15% more Damage per stack, up to 3 stacks.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:TasaliosRhythm", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ label = "Tornado:", ifSkill = "Tornado" },
+	{ var = "tornadoCold", type = "check", label = "Tornado absorbed ^x3F6DB3Cold^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:TornadoCold", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "tornadoFire", type = "check", label = "Tornado absorbed ^xB97123Fire^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:TornadoFire", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "tornadoLightning", type = "check", label = "Tornado absorbed ^xADAA47Lightning^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:TornadoLightning", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ label = "Eldritch Empowerment:", ifFlag = "EldritchEmpowerment" },
 	{ var = "eldritchEmpowermentSacrifice", type = "check", label = "Are you Sacrificing?", tooltip = "Sacrifice 5% ^x88FFFFEnergy Shield^7 when you cast a Spell to give that Spell 30% more Damage.", ifFlag = "EldritchEmpowerment", apply = function(val, modList, enemyModList)
@@ -414,8 +466,8 @@ local configSettings = {
 	{ var = "iceNovaCastOnFrostbolt", type = "check", label = "Cast on Frostbolt?", ifSkill = "Ice Nova of Frostbolts", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:CastOnFrostbolt", "FLAG", true, "Config", { type = "SkillName", skillName = "Ice Nova of Frostbolts" })
 	end },
-	{ label = "Incendiary Shot:", ifSkill = "Incendiary Shot" },
-	{ var = "incendiaryShotConsumedHeat", type = "check", label = "Consumed Heat?", ifSkill = "Incendiary Shot", apply = function(val, modList, enemyModList)
+	{ label = "Incendiary Shot:", ifSkill = { "Incendiary Shot", "Explosive Grenade", "Cluster Grenade" } },
+	{ var = "incendiaryShotConsumedHeat", type = "check", label = "Consumed Heat?", ifSkill = { "Incendiary Shot", "Explosive Grenade", "Cluster Grenade" }, apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:ConsumedHeat", "FLAG", true, "Config")
 	end },
 	{ var = "incendiaryShotFragmentsHit", type = "count", label = "# of Fragments hitting enemy:", ifSkill = "Incendiary Shot", tooltip = "Number of Incendiary Shot Fragments hitting the target in a single hit, scaling Ignite Duration.", apply = function(val, modList, enemyModList)
@@ -453,11 +505,11 @@ local configSettings = {
 	{ var = "onLeyline", type = "check", label = "Are you on a Leyline?", ifSkill = "Leylines", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:OnLeyline", "FLAG", true, "Config")
 	end },
-	{ label = "Link Skills:", ifSkill = { "Destructive Link", "Flame Link", "Intuitive Link", "Protective Link", "Soul Link", "Vampiric Link" } },
-	{ var = "multiplierLinkedTargets", type = "count", label = "# of linked Targets:", ifSkill = { "Destructive Link", "Flame Link", "Intuitive Link", "Protective Link", "Soul Link", "Vampiric Link" }, apply = function(val, modList, enemyModList)
+	{ label = "Link Skills:", ifSkillType = SkillType.Link },
+	{ var = "multiplierLinkedTargets", type = "count", label = "# of linked Targets:", ifSkillType = SkillType.Link, apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:LinkedTargets", "BASE", val, "Config")
 	end },
-	{ var = "linkedToMinion", type = "check", label = "Linked To Minion?", ifSkill = { "Destructive Link", "Flame Link", "Intuitive Link", "Protective Link", "Soul Link", "Vampiric Link" }, ifFlag = "Condition:CanLinkToMinions", apply = function(val, modList, enemyModList)
+	{ var = "linkedToMinion", type = "check", label = "Linked to Minion?", ifSkillType = SkillType.Link, apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:LinkedToMinion", "FLAG", true, "Config")
 	end },
 	{ var = "linkedSourceRate", type = "float", label = "Source rate for Intuitive Link", ifSkill = "Intuitive Link", apply = function(val, modList, enemyModList)
@@ -621,6 +673,10 @@ local configSettings = {
 	end },
 	{ var = "summonCompanionEnableCurses", type = "check", defaultState = true, label = "Enable curses:", ifSkillFlag = "summonBeast", includeTransfigured = true, tooltip = "Enable any curse skills that your Companions have.", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillType", skillType = SkillType.AppliesCurse }, { type = "SkillName", skillName = "Companion", partialMatch = true, summonSkill = true })
+	end },
+	{ label = "Summon Squire:", ifSkill = "Summon Squire" },
+	{ var = "squireSkillsUsed", type = "count", label = "Different skills used in the past 8 seconds:", ifSkill = "Summon Squire", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:SquireSkillsUsed", "BASE", val, "Config")
 	end },
 	{ label = "Summon Elemental Relic:", ifSkill = "Summon Elemental Relic" },
 	{ var = "summonElementalRelicEnableAngerAura", type = "check", defaultState = true, label = "Enable Anger Aura:", ifSkill = "Summon Elemental Relic", apply = function(val, modList, enemyModList)
@@ -890,13 +946,27 @@ Huge sets the radius to 11.
 		modList:NewMod("SpiritCharges", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "minionsUsePowerCharges", type = "check", label = "Do your Minions use Power Charges?", ifFlag = "haveMinion", apply = function(val, modList, enemyModList)
-		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("UsePowerCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
+		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:UsePowerCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
 	end },
 	{ var = "minionsUseFrenzyCharges", type = "check", label = "Do your Minions use Frenzy Charges?", ifFlag = "haveMinion", apply = function(val, modList, enemyModList)
-		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("UseFrenzyCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
+		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:UseFrenzyCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
 	end },
 	{ var = "minionsUseEnduranceCharges", type = "check", label = "Do your Minions use Endur. Charges?", ifFlag = "haveMinion", apply = function(val, modList, enemyModList)
-		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("UseEnduranceCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
+		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:UseEnduranceCharges", "FLAG", true, "Config", { type = "Condition", var = "Combat" }) }, "Config")
+	end },
+	{ var = "manaHeldPercent", type = "countAllowZero", label = "Unreserved ^x7070FFMana^7 % you have:", ifFlag = { "BlockChanceFromMana", "HasBonusFromMissingMana" }, defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Mana you have or are missing. Defaults to all of your unreserved Mana.", apply = function(val, modList, enemyModList)
+		local held = m_max(m_min(val, 100), 0)
+		modList:NewMod("ManaHeldPercent", "OVERRIDE", held, "Config")
+		modList:NewMod("Multiplier:MissingManaTenths", "BASE", math.floor((100 - held) / 10), "Config")
+	end },
+	{ var = "lifeHeldPercent", type = "countAllowZero", label = "Unreserved ^xE05030Life^7 % you have:", ifMult = "MissingUnreservedLifePercent", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Life you are missing. Defaults to all of your unreserved Life.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:MissingUnreservedLifePercent", "BASE", 100 - m_max(m_min(val, 100), 0), "Config")
+	end },
+	{ var = "conditionHaveDefiler", type = "check", label = "Do you have Defiler?", ifCond = "HaveDefiler", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:HaveDefiler", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionDetonatedByDetonator", type = "check", label = "Skill detonated by a Detonator?", ifCond = "DetonatedByDetonator", tooltip = "Applies to Grenades and to explosions that Detonator Skills set off, such as the gas cloud of Gas Arrow or the explosion of Stormblast Bolts.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:DetonatedByDetonator", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "minionsOverridePowerCharges", type = "count", label = "# of Power Charges (if not maximum):", ifFlag = "haveMinion", ifOption = "minionsUsePowerCharges", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("PowerCharges", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" }) }, "Config")
@@ -1323,6 +1393,30 @@ Huge sets the radius to 11.
 	end },
 	{ var = "conditionInfusionConsumedRecently", type = "check", label = "Infusion consumed recently?", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionHaveFireInfusion", type = "check", label = "Do you have a Fire Infusion?", ifCond = "HaveFireInfusion", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:HaveFireInfusion", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionHaveColdInfusion", type = "check", label = "Do you have a Cold Infusion?", ifCond = "HaveColdInfusion", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:HaveColdInfusion", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionHaveLightningInfusion", type = "check", label = "Do you have a Lightning Infusion?", ifCond = "HaveLightningInfusion", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:HaveLightningInfusion", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedFireInfusionInPast8Sec", type = "check", label = "Collected a Fire Infusion in the past 8s?", ifCond = "CollectedFireInfusionInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedFireInfusionInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedColdInfusionInPast8Sec", type = "check", label = "Collected a Cold Infusion in the past 8s?", ifCond = "CollectedColdInfusionInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedColdInfusionInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionCollectedLightningInfusionInPast8Sec", type = "check", label = "Collected a Lightning Infusion in the past 8s?", ifCond = "CollectedLightningInfusionInPast8Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:CollectedLightningInfusionInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "conditionLostArchonInPast6Sec", type = "check", label = "Lost an Archon Buff in the past 6s?", ifCond = "LostArchonInPast6Sec", apply = function(val, modList, enemyModList)
+		modList:NewMod("Condition:LostArchonInPast6Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierEnemiesFrozenPast8Sec", type = "count", label = "# of enemies ^x3F6DB3Frozen^7 in past 8s:", ifMult = "EnemiesFrozenPast8Sec", tooltip = "The number of enemies you have Frozen in the past 8 seconds.", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EnemiesFrozenPast8Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 	end },
 	{ var = "conditionInDodgeRoll", type = "check", label = "Are you in dodge roll?", ifCond = "InDodgeRoll", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InDodgeRoll", "FLAG", true, "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var ="CannotDodgeRoll", neg = true })

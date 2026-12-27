@@ -1173,6 +1173,18 @@ return function(mod, flag, skill)
 ["active_skill_damage_+%_final"] = {
 	mod("Damage", "MORE", nil),
 },
+["active_skill_damage_+%_final_if_detonated_by_detonator"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "DetonatedByDetonator" }),
+},
+["earthshatter_damage_+%_final_per_spike"] = {
+	skill("damagePerEarthenPillar", nil),
+},
+["spike_slam_max_spikes"] = {
+	skill("earthenPillarLimit", nil),
+},
+["active_skill_aftershock_damage_+%_final"] = {
+	mod("AftershockDamage", "MORE", nil),
+},
 ["support_culmination_damage_+%_final_per_combo_stack"] = {
 	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ComboStacks", limitVar = "ComboStacksMax" }),
 },
@@ -1457,6 +1469,12 @@ return function(mod, flag, skill)
 },
 ["non_skill_base_all_damage_%_to_gain_as_cold"] = {
 	mod("DamageGainAsCold", "BASE", nil),
+},
+["consume_X_heat_on_skill_use"] = {
+	flag("Condition:CanConsumeHeat"),
+},
+["active_skill_all_damage_%_as_fire_if_heat_is_consumed"] = {
+	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "ConsumedHeat" }),
 },
 ["active_skill_base_all_damage_%_to_gain_as_fire"] = {
 	mod("DamageGainAsFire", "BASE", nil),
@@ -1861,6 +1879,12 @@ return function(mod, flag, skill)
 },
 ["active_skill_poison_effect_+%_final"] = {
 	mod("AilmentMagnitude", "MORE", nil, 0, KeywordFlag.Poison),
+},
+["support_toxic_residue_poison_effect_+%_final"] = {
+	mod("AilmentMagnitude", "MORE", nil, 0, KeywordFlag.Poison),
+},
+["support_scattered_fragments_projectile_speed_+%_final"] = {
+	mod("ProjectileSpeed", "MORE", nil),
 },
 ["critical_poison_dot_multiplier_+"] = {
 	mod("DotMultiplier", "BASE", nil, 0, KeywordFlag.Poison, { type = "Condition", var = "CriticalStrike" }),
@@ -2309,6 +2333,9 @@ return function(mod, flag, skill)
 	skill("extraBaseProjectiles", nil),
 	base = -1,
 },
+["projectiles_can_shotgun"] = {
+	skill("fragmentsMerge", true),
+},
 ["number_of_additional_projectiles"] = {
 	mod("ProjectileCount", "BASE", nil),
 },
@@ -2321,6 +2348,9 @@ return function(mod, flag, skill)
 },
 ["number_of_chains"] = {
 	mod("ChainCountMax", "BASE", nil),
+},
+["number_of_additional_chains_to_add_after_hitting_the_first_poisoned_target"] = {
+	mod("ChainCountMax", "BASE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Poisoned" }),
 },
 ["chains_hit_X_more_times"] = {
 	mod("ChainCountMax", "MORE", nil),
@@ -2822,6 +2852,9 @@ return function(mod, flag, skill)
 	mod("AdditionalStrikeTarget", "BASE", nil)
 },
 -- Trap
+["support_clustertrap_damage_+%_final"] = {
+	mod("Damage", "MORE", nil),
+},
 ["support_trap_damage_+%_final"] = {
 	mod("Damage", "MORE", nil, 0, KeywordFlag.Trap),
 },
@@ -2854,6 +2887,16 @@ return function(mod, flag, skill)
 },
 ["base_number_of_additional_traps_to_attempt_to_throw"] = {
 	skill("additionalTrapAttempts", nil),
+	mod("TrapThrowCount", "BASE", nil),
+},
+["contingency_plan_additional_traps_to_attempt_to_throw"] = {
+	mod("TrapThrowCount", "BASE", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
+},
+["contingency_plan_additional_max_number_of_active_traps"] = {
+	mod("ActiveTrapLimit", "BASE", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
+},
+["contingency_plan_trap_cooldown_speed_granted_+%"] = {
+	mod("CooldownRecovery", "INC", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
 },
 ["support_multithrow_damage_+%_final"] = {
 	mod("Damage", "MORE", nil),
@@ -3397,9 +3440,44 @@ return function(mod, flag, skill)
 	mod("IceCrystalLife", "INC", nil),
 },
 -- Parry
+["support_echoing_cry_warcry_monster_power_+%_final"] = {
+	mod("CountedWarcryPower", "MORE", nil),
+},
+["gain_X_tasalios_perfection_on_perfect_timing"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "TasaliosRhythm", limit = 3 }),
+	value = 15,
+},
+["physical_damage_taken_%_as_lightning"] = {
+	mod("PhysicalDamageFromHitsTakenAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "InStormshroud" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Stormshroud" }),
+},
+["hit_damage_electrocute_multiplier_+%_final_granted_while_within_stormshroud"] = {
+	mod("EnemyElectrocuteBuildup", "MORE", nil, 0, 0, { type = "Condition", var = "InStormshroud" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Stormshroud" }),
+},
+["arctic_tomb_armour_+%_final_per_stage"] = {
+	mod("Armour", "MORE", nil, 0, 0, { type = "Multiplier", var = "ArcticTombStages", limit = 10 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Arctic Tomb" }),
+},
+["skill_leylines_all_damage_%_to_gain_as_fire"] = {
+	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "OnOakswornPath" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Oaksworn Flame" }),
+},
+["twister_gain_%_elemental_damage_of_corresponding_type"] = {
+	mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "SquallCold" }),
+	mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "SquallFire" }),
+	mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "SquallLightning" }),
+},
+["active_skill_base_elemental_damage_to_deal_per_minute"] = {
+	skill("ColdDot", nil, { type = "Condition", var = "TornadoCold" }),
+	skill("FireDot", nil, { type = "Condition", var = "TornadoFire" }),
+	skill("LightningDot", nil, { type = "Condition", var = "TornadoLightning" }),
+	div = 60,
+},
+["skill_deal_X_chaos_damage_per_decay_consumed"] = {
+	mod("ChaosMin", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
+	mod("ChaosMax", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
+},
 ["base_skill_applies_parry"] = {
 	{
-		mod("DamageTaken", "MORE", 50, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
+		mod("DamageTaken", "MORE", 50, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells", neg = true }),
+		mod("DamageTaken", "MORE", 50, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells" }),
 		value = 50,
 	},
 	{
@@ -3416,7 +3494,8 @@ return function(mod, flag, skill)
 	},
 },
 ["base_parry_buff_damage_taken_+%_final_to_apply"] = {
-	mod("DamageTaken", "MORE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
+	mod("DamageTaken", "MORE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells", neg = true }),
+	mod("DamageTaken", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells" }),
 	flag("CannotEvade", { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
 	skill("parryDebuffBaseMagnitude", nil),
 	flag("CanParry", { type = "Condition", var = "CannotParry", neg = true }),
@@ -3645,6 +3724,40 @@ return function(mod, flag, skill)
 ["cannot_consume_infusions"] = {
 	flag("Condition:CannotConsumeInfusion"),
 },
+["cannot_consume_fire_infusions"] = {
+	flag("Condition:CannotConsumeFireInfusion"),
+},
+["cannot_consume_cold_infusions"] = {
+	flag("Condition:CannotConsumeColdInfusion"),
+},
+["cannot_consume_lightning_infusions"] = {
+	flag("Condition:CannotConsumeLightningInfusion"),
+},
+["support_infusion_inhibitor_damage_+%_final_if_you_have_infusion"] = {
+	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", varList = { "HaveFireInfusion", "HaveColdInfusion", "HaveLightningInfusion" } }),
+},
+["support_fire_inhibitor_cold_and_lightning_damage_+%_final_if_you_have_a_fire_infusion"] = {
+	mod("ColdDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveFireInfusion" }),
+	mod("LightningDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveFireInfusion" }),
+},
+["support_cold_inhibitor_fire_and_lightning_damage_+%_final_if_you_have_a_cold_infusion"] = {
+	mod("FireDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveColdInfusion" }),
+	mod("LightningDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveColdInfusion" }),
+},
+["support_lightning_inhibitor_fire_and_cold_damage_+%_final_if_you_have_a_lightning_infusion"] = {
+	mod("FireDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveLightningInfusion" }),
+	mod("ColdDamage", "MORE", nil, 0, 0, { type = "Condition", var = "HaveLightningInfusion" }),
+},
+["is_sand_disk_stat_set"] = {
+	flag("Condition:SandDisk"),
+},
+["sand_disk_non_skill_physical_damage_%_to_gain_as_lightning"] = {
+	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "SandDisk" }),
+},
+["support_sand_disk_break_X_armour_on_hit"] = {
+	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+	mod("ArmourBreakPerHit", "BASE", nil, 0, 0, { type = "Condition", var = "SandDisk" }),
+},
 ["set_base_heavy_stun_duration_ms"] = {
 	mod("StunDuration", "OVERRIDE", nil),
 	div = 1000,
@@ -3715,6 +3828,68 @@ return function(mod, flag, skill)
 },
 ["sanguine_revelry_rage_gain_per_pickup"] = {
 	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", remnant = true }),
+	mod("RageGainPerRemnant", "BASE", nil),
+},
+["ward_remnants_gain_per_globe"] = {
+	mod("WardGainPerRemnant", "BASE", nil),
+},
+["remnant_pickup_range_+%"] = {
+	mod("RemnantPickupRange", "INC", nil),
+},
+["infusions_have_infinite_pickup_range"] = {
+	flag("RemnantInfinitePickupRange"),
+},
+["chance_%_to_create_additional_remnant"] = {
+	mod("AdditionalRemnantChance", "BASE", nil),
+},
+["chance_%_to_spawn_another_infusion_remnant"] = {
+	mod("AdditionalRemnantChance", "BASE", nil),
+},
+["base_remnant_duration_ms"] = {
+	skill("remnantDuration", nil),
+	div = 1000,
+},
+["mana_remnants_chance_to_spawn_orb_on_killing_enemy_with_elemental_ailment_%"] = {
+	mod("RemnantOnKillChance", "BASE", nil),
+},
+["life_remnants_chance_to_spawn_orb_on_killing_enemy_%"] = {
+	mod("RemnantOnKillChance", "BASE", nil),
+},
+["ward_remnants_chance_to_spawn_orb_on_killing_enemy_%"] = {
+	mod("RemnantOnKillChance", "BASE", nil),
+},
+["sanguine_revelry_%_change_to_create_remnant_on_killing_bleeding_enemy"] = {
+	mod("RemnantOnKillChance", "BASE", nil),
+},
+["ward_remnants_chance_to_spawn_remnant_on_immobilise_%"] = {
+	mod("RemnantOnImmobiliseChance", "BASE", nil),
+},
+["infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy"] = {
+	mod("FireInfusionOnIgniteChance", "BASE", nil),
+},
+["infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy"] = {
+	mod("LightningInfusionOnShockChance", "BASE", nil),
+},
+["infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy"] = {
+	mod("ColdInfusionOnFreezeChance", "BASE", nil),
+},
+["chance_to_not_consume_infusion_%"] = {
+	mod("ChanceToKeepInfusion", "BASE", nil),
+},
+["additional_infusion_gain_chance_%"] = {
+	mod("AdditionalGrantedInfusionChance", "BASE", nil),
+},
+["base_maximum_number_of_frost_bombs"] = {
+	skill("frostBombLimit", nil),
+},
+["verisium_infusion_skill_number_of_verisium_infusion_to_grant"] = {
+	skill("infusionsGranted", nil),
+},
+["verisium_infusion_duration_+%"] = {
+	mod("InfusionDuration", "INC", nil),
+},
+["firestorm_bolt_frequency_+%_if_consumed_fire_infusion"] = {
+	mod("BoltFrequency", "INC", nil, 0, 0, { type = "Condition", var = "FirestormFireInfused" }),
 },
 ["remnant_effect_+%"] = {
 	mod("RemnantEffect", "INC", nil),
@@ -3736,6 +3911,9 @@ return function(mod, flag, skill)
 },
 -- Display only
 ["quality_display_base_additional_arrows_is_gem"] = {
+	-- Display only
+},
+["quality_display_earthshatter_is_gem"] = {
 	-- Display only
 },
 ["quality_display_base_duration_is_quality"] = {

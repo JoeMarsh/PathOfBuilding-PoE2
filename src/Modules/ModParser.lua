@@ -912,6 +912,12 @@ local modNameList = {
 	-- Other negative effects
 	["to daze"] = "DazeChance",
 	["to inflict daze"] = "DazeChance",
+	["elemental infusion duration"] = "InfusionDuration",
+	["maximum number of elemental infusions"] = "MaximumInfusions",
+	["maximum fire infusions"] = "MaximumFireInfusions",
+	["maximum cold infusions"] = "MaximumColdInfusions",
+	["maximum lightning infusions"] = "MaximumLightningInfusions",
+	["sand disk travel distance"] = "SandDiskTravelDistance",
 	-- Build-up effects
 	["electrocute buildup"] = "EnemyElectrocuteBuildup",
 	["stun buildup"] = "EnemyHeavyStunBuildup",
@@ -935,6 +941,7 @@ local modNameList = {
 	["strength and intelligence requirement"] = { "StrRequirement", "IntRequirement" },
 	["attribute requirements"] = { "StrRequirement", "DexRequirement", "IntRequirement" },
 	["effect of socketed jewels"] = "SocketedJewelEffect",
+	["effect of bonuses gained from socketed jewel"] = "SocketedJewelEffect",
 	["effect of the socketed jewel"] = "SocketedJewelEffect",
 	["effect of socketed abyss jewels"] = "SocketedJewelEffect",
 	["effect of socketed soul cores"] = "SocketedSoulCoreEffect",
@@ -1156,6 +1163,7 @@ local modFlagList = {
 	["of hex skills"] = { tag = { type = "SkillType", skillType = SkillType.Hex } },
 	["with hex skills"] = { tag = { type = "SkillType", skillType = SkillType.Hex } },
 	["of herald skills"] = { tag = { type = "SkillType", skillType = SkillType.Herald } },
+	["of remnant skills"] = { tag = { type = "SkillType", skillType = SkillType.GeneratesRemnants } },
 	["with herald skills"] = { tag = { type = "SkillType", skillType = SkillType.Herald } },
 	["with hits from herald skills"] = { tag = { type = "SkillType", skillType = SkillType.Herald }, keywordFlags = KeywordFlag.Hit },
 	["minion skills"] = { tag = { type = "SkillType", skillType = SkillType.Minion } },
@@ -1310,6 +1318,8 @@ local preFlagList = {
 	["^summoned arbalists [hgdf][aei][vair][eln] "] = { addToMinion = true, addToMinionTag = { type = "SkillName", skillName = "Summon Arbalists" } },
 	["^summoned arbalists' attacks have "] = { addToMinion = true, addToMinionTag = { type = "SkillName", skillName = "Summon Arbalists" } },
 	["^herald skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Herald } },
+	["^sand disks have "] = { tag = { type = "Condition", var = "SandDisk" } },
+	["^your sand disks deal "] = { tag = { type = "Condition", var = "SandDisk" } },
 	["^shapeshift skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Shapeshift } },
 	["^agony crawler deals "] = { addToMinion = true, addToMinionTag = { type = "SkillName", skillName = "Herald of Agony" } },
 	["^summoned agony crawler fires "] = { addToMinion = true, addToMinionTag = { type = "SkillName", skillName = "Herald of Agony" } },
@@ -1709,6 +1719,7 @@ local modTagList = {
 	["per (%d+) (i?t?e?m? ?)armour on equipped gloves"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnGloves", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour on equipped helmet"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnHelmet", div = num } } end,
 	["per (%d+) (i?t?e?m? ?)armour on gloves"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnHelmet", div = num } } end,
+	["per charm"] = { tag = { type = "Multiplier", var = "EquippedCharm" } },
 	["for each of your empty charm slots"] = { tag = { type = "PerStat", stat = "EmptyCharms"} },
 	["per (%d+)%% (%a+) resistance"] = function(num, _, name) return { tag = { type = "PerStat", stat = firstToUpper(name).."Resist", div = num } } end,
 	["per (%d+)%% (%a+) resistance above 75%%"] = function(num, _, name) return { tag  = { type = "PerStat", stat = firstToUpper(name).."ResistOver75", div = num } } end,
@@ -1850,6 +1861,10 @@ local modTagList = {
 	["if you have shapeshifted to an animal form recently"] = { tag = { type = "Condition", var = "ShapeshiftToAnimal"} },
 	["if you have shapeshifted to human form recently"] = { tag = { type = "Condition", var = "ShapeshiftToHuman"} },
 	["if you have consumed an elemental infusion recently"] = { tag = { type = "Condition", var = "InfusionConsumedRecently"} },
+	["if you[' ]h?a?ve collected a fire infusion in the past 8 seconds"] = { tag = { type = "Condition", var = "CollectedFireInfusionInPast8Sec" } },
+	["if you[' ]h?a?ve collected a cold infusion in the past 8 seconds"] = { tag = { type = "Condition", var = "CollectedColdInfusionInPast8Sec" } },
+	["if you[' ]h?a?ve collected a lightning infusion in the past 8 seconds"] = { tag = { type = "Condition", var = "CollectedLightningInfusionInPast8Sec" } },
+	["if you have fire, cold and lightning infusion"] = { tagList = { { type = "Condition", var = "HaveFireInfusion" }, { type = "Condition", var = "HaveColdInfusion" }, { type = "Condition", var = "HaveLightningInfusion" } } },
 	["if used while y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["wh[ie][ln]e? y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
 	["on reaching low life"] = { tag = { type = "Condition", var = "LowLife" } },
@@ -2286,6 +2301,14 @@ for id, effect in pairs(data.skills) do
 		itemSkillByName[effect.name] = itemSkillByName[effect.name] == nil and id or false
 	end
 end
+-- Some items name the gem ("Graven Stakes") where the skill is called something else ("Load Graven Stakes")
+for _, gem in ipairs(gems) do
+	local gemData = data.gems[gem]
+	local gemName = gemData.name:lower()
+	if gemData.grantedEffect.fromItem and not gemIdLookup[gemName] then
+		gemIdLookup[gemName] = gemData.grantedEffect.id
+	end
+end
 local function grantedExtraSkill(name, level, noSupports)
 	name = name:gsub(" skill","")
 	local skillId = gemIdLookup[name]
@@ -2501,6 +2524,9 @@ local specialModList = {
 	end,
 	-- Keystones
 	["dodge roll cannot avoid damage"] = { },
+	["echoed spells have (%d+)%% increased area of effect"] = function(num) return { mod("RepeatAreaOfEffect", "INC", num, nil, ModFlag.Spell) } end,
+	["hulking form"] = { flag("HulkingFormCoin") },
+	["skills consuming heat gain (%d+)%% of damage as extra fire damage"] = function(num) return { mod("DamageGainAsFire", "BASE", num, { type = "Condition", var = "ConsumedHeat" }, { type = "Condition", var = "CanConsumeHeat" }) } end,
 	["(%d+)%% faster dodge roll"] = function(num) return { mod("DodgeRollSpeed", "INC", num) } end,
 	["take (%d+)%% less damage from hits while dodge rolling"] = function(num) return{ mod("DamageTakenWhenHit", "MORE", -num, { type = "Condition", var = "InDodgeRoll" }) } end,
 	["(%d+)%% more skill speed while off hand is empty and you have a one%-handed martial weapon equipped in your main hand"] = function(num) return {
@@ -2918,6 +2944,9 @@ local specialModList = {
 	["leech ([%d%.]+)%% of (%a+) attack damage as life against ignited enemies"] = function(num, _, dmgType) return {
 		mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Ignited" }),
 	} end,
+	["minions leech ([%d%.]+)%% of (%a+) attack damage as life"] = function(num, _, dmgType) return {
+		mod("MinionModifier", "LIST", { mod = mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, 0) }),
+	} end,
 	["opening blows leech ([%d%.]+)%% of (%a+) attack damage as life"] = function(num, _, dmgType) return {
 		mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, KeywordFlag.Hit, { type = "Condition", var = "OpeningBlow" }),
 	} end,
@@ -3143,6 +3172,11 @@ local specialModList = {
 	-- Elementalist
 	["gain (%d+)%% increased area of effect for %d+ seconds"] = function(num) return { mod("AreaOfEffect", "INC", num, { type = "Condition", var = "PendulumOfDestructionAreaOfEffect" }) } end,
 	["gain (%d+)%% increased elemental damage for %d+ seconds"] = function(num) return { mod("ElementalDamage", "INC", num, { type = "Condition", var = "PendulumOfDestructionElementalDamage" }) } end,
+	["%+(%d+)%% to maximum resistances of each elemental damage type you have been hit with recently"] = function(num) return {
+		mod("FireResistMax", "BASE", num, { type = "Condition", var = "HitByFireDamageRecently" }),
+		mod("ColdResistMax", "BASE", num, { type = "Condition", var = "HitByColdDamageRecently" }),
+		mod("LightningResistMax", "BASE", num, { type = "Condition", var = "HitByLightningDamageRecently" }),
+	} end,
 	["for each element you've been hit by damage of recently, (%d+)%% increased damage of that element"] = function(num) return {
 		mod("FireDamage", "INC", num, { type = "Condition", var = "HitByFireDamageRecently" }),
 		mod("ColdDamage", "INC", num, { type = "Condition", var = "HitByColdDamageRecently" }),
@@ -3872,6 +3906,18 @@ local specialModList = {
 		mod("ImprovedMinionDamageAppliesToPlayer", "MAX", num, { type = "SkillName", skillNameList = { "Dominating Blow", "Absolution" }, includeTransfigured = true })
 	} end,
 	["increases and reductions to companion damage also apply to you"] = { flag("CompanionDamageAppliesToPlayer") },
+	["increases and reductions to mana regeneration rate also apply to amount of mana recovered by flasks"] = { flag("ManaRegenAppliesToFlaskMana") },
+	["(%d+)%% increased effect of arcane surge on you per ten percent missing mana"] = function(num) return {
+		mod("ArcaneSurgeEffect", "INC", num, { type = "Multiplier", var = "MissingManaTenths" }),
+		flag("HasBonusFromMissingMana"),
+	} end,
+	["(%d+)%% increased life recovery rate per (%d+)%% missing unreserved life"] = function(num, _, div) return { mod("LifeRecoveryRate", "INC", num, { type = "Multiplier", var = "MissingUnreservedLifePercent", div = tonumber(div) }) } end,
+	["(%d+)%% increased skill effect duration per enemy you've frozen in the past 8 seconds, up to (%d+)%%"] = function(num, _, limit) return { mod("Duration", "INC", num, { type = "Multiplier", var = "EnemiesFrozenPast8Sec", limit = tonumber(limit), limitTotal = true }) } end,
+	["enemies in your presence gain (%d+)%% of their (%a+) damage as extra (%a+) damage"] = function(num, _, from, to) return {
+		mod("EnemyModifier", "LIST", { mod = mod(firstToUpper(from).."DamageGainAs"..firstToUpper(to), "BASE", num, { type = "ActorCondition", actor = "enemy", var = "EnemyInPresence" }) }),
+	} end,
+	["take %-(%d+) physical damage from hits while you have defiler"] = function(num) return { mod("PhysicalDamageTakenWhenHit", "BASE", -num, { type = "Condition", var = "HaveDefiler" }) } end,
+	["bone spells remove 1 defiler if able to gain (%d+)%% increased critical hit chance"] = function(num) return { mod("CritChance", "INC", num, nil, ModFlag.Spell, { type = "SkillType", skillType = SkillType.Bone }, { type = "Condition", var = "HaveDefiler" }) } end,
 	["increases and reductions to mana regeneration rate also apply to rage regeneration rate"] = { flag("ManaRegenAppliesToRageRegen") },
 	["increases and reductions to minion attack speed also affects? you"] = { flag("MinionAttackSpeedAppliesToPlayer"), mod("ImprovedMinionAttackSpeedAppliesToPlayer", "MAX", 100) },
 	["increases and reductions to cast speed apply to attack speed at (%d+)%% of their value"] =  function(num) return { flag("CastSpeedAppliesToAttacks"), mod("ImprovedCastSpeedAppliesToAttacks", "MAX", num) } end,
@@ -4137,6 +4183,11 @@ local specialModList = {
 	["your lightning damage can freeze but not shock"] = { flag("LightningCanFreeze"), flag("LightningCannotShock") },
 	["your chaos damage can shock"] = { flag("ChaosCanShock") },
 	["chaos damage from hits also contributes to shock chance"] = { flag("ChaosCanShock") },
+	["physical damage from hits also contributes to shock chance"] = { flag("PhysicalCanShock") },
+	["100%% of damage with werewolf and ice fragment skills converted to lightning damage"] = {
+		mod("DamageConvertToLightning", "BASE", 100, { type = "SkillType", skillType = SkillType.Wolf }),
+		mod("DamageConvertToLightning", "BASE", 100, { type = "SkillName", skillName = "Ice Fragments" }, { type = "SkillType", skillType = SkillType.Wolf, neg = true }),
+	},
 	["your chaos damage can chill"] = { flag("ChaosCanChill") },
 	["your chaos damage can ignite"] = { flag("ChaosCanIgnite") },
 	["chaos damage can ignite, chill and shock"] = { flag("ChaosCanIgnite"), flag("ChaosCanChill"), flag("ChaosCanShock") },
@@ -4451,6 +4502,7 @@ local specialModList = {
 	["prevent %+(%d+)%% of damage from deflected hits"] = function(num) return { mod("DeflectEffect", "BASE", num) } end,
 	["chance to deflect is lucky"] = { flag("DeflectIsLucky") },
 	["chance to deflect is lucky while on low life"] = { flag("DeflectIsLucky", { type = "Condition", var = "LowLife" }), },
+	["minions deal (%d+)%% increased damage if you've hit recently"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", num) }, { type = "Condition", var = "HitRecently" }) } end,
 	["y?o?u?r? ?chance to suppress spell damage is lucky"] = { flag("SpellSuppressionChanceIsLucky") },
 	["y?o?u?r? ?chance to suppress spell damage is unlucky"] = { flag("SpellSuppressionChanceIsUnlucky") },
 	["prevent %+(%d+)%% of suppressed spell damage"] = function(num) return { mod("SpellSuppressionEffect", "BASE", num) } end,
@@ -4858,6 +4910,12 @@ local specialModList = {
 	["enemies in your presence gain critical weakness every second"] = { flag("ApplyCriticalWeakness") },
 	["every second, inflicts critical weakness on enemies in your presence for %d+ seconds?"] = { flag("ApplyCriticalWeakness") },
 	["applies critical weakness to enemies every ([%d%.]+) seconds?"] = { flag("ApplyCriticalWeakness") },
+	["parried enemies take more spell damage instead of more attack damage"] = { flag("Condition:ParryAffectsSpells") },
+	["parrying applies %d+ stacks of critical weakness"] = { flag("ApplyCriticalWeakness") },
+	["enemies in your presence have double power"] = { mod("CountedWarcryPower", "MORE", 100) },
+	["companions in your presence have onslaught while you are shapeshifted"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:Onslaught", { type = "ActorCondition", actor = "parent", var = "Shapeshifted" }) }, { type = "SkillType", skillType = SkillType.CreatesCompanion }) },
+	["(%d+)%% chance for spell damage with critical hits to be lucky"] = function(num) return { mod("CritLuckyChance", "BASE", num, nil, ModFlag.Spell) } end,
+	["charms applied to you have (%d+)%% increased effect per empty charm slot"] = function(num) return { mod("CharmEffect", "INC", num, { type = "ActorCondition", actor = "player" }, { type = "PerStat", stat = "EmptyCharms" }) } end,
 	["inflicts critical weakness on hit"] = { flag("ApplyCriticalWeakness") },
 	["apply (%d+) critical weakness to enemies when consuming a mark on them"] = { flag("ApplyCriticalWeakness") },
 	["critical hits with spells apply (%d+) stacks? of critical weakness"] = { flag("ApplyCriticalWeakness") },
@@ -5916,6 +5974,27 @@ local specialModList = {
 	["flasks applied to you have (%d+)%% reduced effect"] = function(num) return { mod("FlaskEffect", "INC", -num, { type = "ActorCondition", actor = "player"}) } end,
 	["remnants have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
 	["remnants you create have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
+	["remnants you create have (%d+)%% increased effect per (%d+) tribute"] = function(num, _, div) return { mod("RemnantEffect", "INC", num, { type = "PerStat", stat = "Tribute", actor = "parent", div = tonumber(div) }) } end,
+	["remnants you create have (%d+)%% reduced effect"] = function(num) return { mod("RemnantEffect", "INC", -num) } end,
+	["(%d+)%% chance for remnants you pick up to count as picking up an additional remnant"] = function(num) return { mod("ExtraRemnantCollectedChance", "BASE", num) } end,
+	["remnants can be collected from (%d+)%% further away"] = function(num) return { mod("RemnantPickupRange", "INC", num) } end,
+	["remnants can be collected from (%d+)%% further away if you have at least (%d+) tribute"] = function(num, _, threshold) return { mod("RemnantPickupRange", "INC", num, { type = "StatThreshold", stat = "Tribute", threshold = tonumber(threshold) }) } end,
+	["(%d+)%% chance to create an additional remnant"] = function(num) return { mod("AdditionalRemnantChance", "BASE", num) } end,
+	["(%d+)%% chance for remnants you create to grant their effects twice"] = function(num) return { mod("RemnantDoubleEffectChance", "BASE", num) } end,
+	["remnants you create reappear once, (%d+) seconds after being collected"] = function(num) return { mod("RemnantReappearTime", "MAX", num) } end,
+	["remnants you create affect allies in your presence as well as you when collected"] = { flag("RemnantsAlsoAffectAllies") },
+	["recover (%d+)%% of maximum life when you collect a remnant"] = function(num) return { mod("LifeOnRemnantCollected", "BASE", 1, { type = "PercentStat", stat = "Life", percent = num }) } end,
+	["recover (%d+)%% of maximum mana when you collect a remnant"] = function(num) return { mod("ManaOnRemnantCollected", "BASE", 1, { type = "PercentStat", stat = "Mana", percent = num }) } end,
+	["skills have (%d+)%% chance to not remove elemental infusions but still count as consuming them"] = function(num) return { mod("ChanceToKeepInfusion", "BASE", num) } end,
+	["skills have (%d+)%% chance to not remove elemental infusions but still count as consuming them if you[' ]h?a?ve lost an archon buff in the past 6 seconds"] = function(num) return { mod("ChanceToKeepInfusion", "BASE", num, { type = "Condition", var = "LostArchonInPast6Sec" }) } end,
+	["(%d+)%% chance when collecting an elemental infusion to gain an additional elemental infusion of the same type"] = function(num) return { mod("AdditionalInfusionChance", "BASE", num) } end,
+	["when collecting an elemental infusion, gain an additional elemental infusion of the same type"] = { mod("AdditionalInfusionChance", "BASE", 100) },
+	["(%d+)%% chance when collecting an elemental infusion to gain another different elemental infusion"] = function(num) return { mod("DifferentInfusionChance", "BASE", num) } end,
+	["when collecting an elemental infusion, gain another different elemental infusion"] = { mod("DifferentInfusionChance", "BASE", 100) },
+	["your sand disks are vampiric"] = {
+		mod("PhysicalDamage", "MORE", 30, { type = "Condition", var = "SandDisk" }),
+		mod("PhysicalDamageLifeLeech", "BASE", 30, { type = "Condition", var = "SandDisk" }),
+	},
 	["(%d+)%% increased charm cooldown recovery rate"] = function(num) return { mod("CharmCooldownRecovery", "INC", num) } end,
 	["adds (%d+) passive skills"] = function(num) return { mod("JewelData", "LIST", { key = "clusterJewelNodeCount", value = num }) } end,
 	["1 added passive skill is a jewel socket"] = { mod("JewelData", "LIST", { key = "clusterJewelSocketCount", value = 1 }) },

@@ -17896,6 +17896,9 @@ skills["SpiritVesselPlayer"] = {
 	baseTypeName = "Spirit Vessel",
 	icon = "Art/2DArt/SkillIcons/TheAncientOrder.dds",
 	fromItem = true,
+	minionList = {
+		"SpiritVessel",
+	},
 	color = 4,
 	description = "Summons a Shapeshifting Spirit Vessel Companion that uses copies of socketed Bear, Werewolf, and Wyvern Skills.",
 	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, [SkillType.Persistent] = true, },
@@ -17948,13 +17951,14 @@ skills["SpiritVesselPlayer"] = {
 		[39] = { levelRequirement = 90, },
 		[40] = { levelRequirement = 90, },
 	},
+	minionSkillSupport = "SpiritVesselSupport",
 	statSets = {
 		[1] = {
 			label = "Spirit Vessel",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
 			baseFlags = {
-				minion = true, -- Minion + CreatesMinion types without hit or offering
+				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
 			},
 			constantStats = {
 				{ "damage_+%_final_per_skill_socketed_into_minion_gem", 20 },
@@ -29962,6 +29966,9 @@ skills["ChayulaClonePlayer"] = {
 	baseTypeName = "Keeper of the Flame",
 	icon = "Art/2DArt/SkillIcons/SummonKeeperoftheFlameMonk.dds",
 	fromTree = true, -- granted by AscendancyMonk3Notable1
+	minionList = {
+		"ChayulaClone",
+	},
 	color = 4,
 	description = "Summon a Reviving Companion to aid you in combat. The Keeper will use socketed Quarterstaff Skills.",
 	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, },
@@ -30013,13 +30020,22 @@ skills["ChayulaClonePlayer"] = {
 		[39] = { levelRequirement = 90, },
 		[40] = { levelRequirement = 90, },
 	},
+	minionSkillSupport = "ChayulaCloneSupport",
+	minionUnarmedClass = "Warrior",
+	minionHollowPalm = true,
 	statSets = {
 		[1] = {
 			label = "Keeper of the Flame",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "skill_stat_descriptions",
+			statMap = {
+				["attacks_do_not_cost_mana"] = {
+					mod("MinionModifier", "LIST", { mod = mod("ManaCost", "MORE", nil, ModFlag.Attack) }),
+					value = -100,
+				},
+			},
 			baseFlags = {
-				minion = true, -- Minion + CreatesMinion types without hit or offering
+				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
 			},
 			constantStats = {
 				{ "skill_desired_amount_override", 1 },
@@ -34379,7 +34395,7 @@ skills["ShadowIllusionPlayer"] = {
 	icon = "Art/2DArt/SkillIcons/GloomForm.dds",
 	fromItem = true, -- granted by UniqueGrantsShadowIllusion1
 	color = 4,
-	description = "While active, creates a short-lived Shade whenever you dodge roll. Shades created this way have 1 Life, and Trigger an explosion if destroyed by an enemy Hit. The same explosion is also Triggered if you are Hit while Sprinting.",
+	description = "While active, creates a short-lived Shade whenever you dodge roll. Shades created this way have 1 Life, and Trigger an explosion if destroyed by an enemy Hit. The similar explosion is also Triggered if you are Hit while Sprinting.",
 	skillTypes = { [SkillType.HasReservation] = true, [SkillType.OngoingSkill] = true, [SkillType.Persistent] = true, [SkillType.Buff] = true, [SkillType.Duration] = true, },
 	weaponTypes = {
 		["Bow"] = true,
@@ -34504,7 +34520,7 @@ skills["ShadowIllusionPlayer"] = {
 	}
 }
 skills["ShadowIllusionSpawnPlayer"] = {
-	name = "",
+	name = "Create Shade",
 	hidden = true,
 	icon = "",
 	fromItem = true, -- granted by UniqueGrantsShadowIllusion1
@@ -34558,7 +34574,7 @@ skills["ShadowIllusionSpawnPlayer"] = {
 	},
 	statSets = {
 		[1] = {
-			label = "",
+			label = "Create Shade",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "create_shadow_illusion",
 			baseFlags = {
@@ -34619,7 +34635,7 @@ skills["ShadowIllusionSpawnPlayer"] = {
 	}
 }
 skills["ExplodeShadowIllusionPlayer"] = {
-	name = "",
+	name = "Shade Explosion",
 	hidden = true,
 	icon = "",
 	fromItem = true, -- granted by UniqueGrantsShadowIllusion1
@@ -34674,7 +34690,122 @@ skills["ExplodeShadowIllusionPlayer"] = {
 	},
 	statSets = {
 		[1] = {
-			label = "",
+			label = "Shade Explosion",
+			incrementalEffectiveness = 0.054999999701977,
+			statDescriptionScope = "create_shadow_illusion",
+			baseFlags = {
+				area = true, -- is_area_damage stat
+				attack = true, -- Attack type without Spell or NonWeaponAttack
+			},
+			constantStats = {
+				{ "active_skill_base_area_of_effect_radius", 30 },
+				{ "skill_specific_stat_description_mode", 2000 },
+			},
+			stats = {
+				"triggered_by_shadow_illusion_death",
+				"is_area_damage",
+				"apply_modifiers_to_damage_with_shades",
+				"base_skill_show_average_damage_instead_of_dps",
+			},
+			levels = {
+				[1] = { actorLevel = 1, },
+				[2] = { actorLevel = 3.4519999027252, },
+				[3] = { actorLevel = 6.7670001983643, },
+				[4] = { actorLevel = 10.307999610901, },
+				[5] = { actorLevel = 14.074999809265, },
+				[6] = { actorLevel = 18.068000793457, },
+				[7] = { actorLevel = 22.287000656128, },
+				[8] = { actorLevel = 26.732000350952, },
+				[9] = { actorLevel = 31.40299987793, },
+				[10] = { actorLevel = 36.299999237061, },
+				[11] = { actorLevel = 41.423000335693, },
+				[12] = { actorLevel = 46.771999359131, },
+				[13] = { actorLevel = 52.34700012207, },
+				[14] = { actorLevel = 58.147998809814, },
+				[15] = { actorLevel = 64.175003051758, },
+				[16] = { actorLevel = 70.428001403809, },
+				[17] = { actorLevel = 76.906997680664, },
+				[18] = { actorLevel = 83.611999511719, },
+				[19] = { actorLevel = 90.542999267578, },
+				[20] = { actorLevel = 97.699996948242, },
+				[21] = { actorLevel = 105.08300018311, },
+				[22] = { actorLevel = 112.69200134277, },
+				[23] = { actorLevel = 120.52700042725, },
+				[24] = { actorLevel = 128.58799743652, },
+				[25] = { actorLevel = 136.875, },
+				[26] = { actorLevel = 145.38800048828, },
+				[27] = { actorLevel = 154.12699890137, },
+				[28] = { actorLevel = 163.09199523926, },
+				[29] = { actorLevel = 172.28300476074, },
+				[30] = { actorLevel = 181.69999694824, },
+				[31] = { actorLevel = 191.34300231934, },
+				[32] = { actorLevel = 201.21200561523, },
+				[33] = { actorLevel = 211.30700683594, },
+				[34] = { actorLevel = 221.62800598145, },
+				[35] = { actorLevel = 232.17500305176, },
+				[36] = { actorLevel = 242.94799804688, },
+				[37] = { actorLevel = 253.94700622559, },
+				[38] = { actorLevel = 265.17199707031, },
+				[39] = { actorLevel = 276.62298583984, },
+				[40] = { actorLevel = 288.29998779297, },
+			},
+		},
+	}
+}
+skills["ExplodeShadowIllusionSprintingPlayer"] = {
+	name = "Sprint Explosion",
+	hidden = true,
+	icon = "",
+	fromItem = true, -- granted by UniqueGrantsShadowIllusion1
+	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Triggerable] = true, [SkillType.Cooldown] = true, },
+	castTime = 1,
+	qualityStats = {
+	},
+	levels = {
+		[1] = { baseMultiplier = 3.5, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[2] = { baseMultiplier = 3.85, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[3] = { baseMultiplier = 4.24, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[4] = { baseMultiplier = 4.63, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[5] = { baseMultiplier = 5.01, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[6] = { baseMultiplier = 5.41, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[7] = { baseMultiplier = 5.81, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[8] = { baseMultiplier = 6.19, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[9] = { baseMultiplier = 6.54, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[10] = { baseMultiplier = 6.92, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[11] = { baseMultiplier = 7.32, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[12] = { baseMultiplier = 7.75, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[13] = { baseMultiplier = 8.22, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[14] = { baseMultiplier = 8.72, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[15] = { baseMultiplier = 9.26, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[16] = { baseMultiplier = 9.85, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[17] = { baseMultiplier = 10.47, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[18] = { baseMultiplier = 11.15, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[19] = { baseMultiplier = 11.89, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[20] = { baseMultiplier = 12.68, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[21] = { baseMultiplier = 13.52, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[22] = { baseMultiplier = 14.42, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[23] = { baseMultiplier = 15.38, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[24] = { baseMultiplier = 16.41, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[25] = { baseMultiplier = 17.5, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[26] = { baseMultiplier = 18.67, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[27] = { baseMultiplier = 19.91, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[28] = { baseMultiplier = 21.24, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[29] = { baseMultiplier = 22.65, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[30] = { baseMultiplier = 24.16, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[31] = { baseMultiplier = 25.77, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[32] = { baseMultiplier = 27.49, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[33] = { baseMultiplier = 29.32, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[34] = { baseMultiplier = 31.27, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[35] = { baseMultiplier = 33.35, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[36] = { baseMultiplier = 35.58, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[37] = { baseMultiplier = 37.95, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[38] = { baseMultiplier = 40.47, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[39] = { baseMultiplier = 43.17, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+		[40] = { baseMultiplier = 46.05, cooldown = 1, levelRequirement = 0, storedUses = 1, },
+	},
+	statSets = {
+		[1] = {
+			label = "Sprint Explosion",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "create_shadow_illusion",
 			baseFlags = {
@@ -34686,7 +34817,7 @@ skills["ExplodeShadowIllusionPlayer"] = {
 				{ "active_skill_base_area_of_effect_radius", 30 },
 			},
 			stats = {
-				"triggered_by_shadow_illusion_death",
+				"triggered_by_shadow_illusion_when_hit_while_sprinting",
 				"is_area_damage",
 				"apply_modifiers_to_damage_with_shades",
 				"base_skill_show_average_damage_instead_of_dps",
@@ -37223,13 +37354,23 @@ skills["DemonMagusPlayer"] = {
 		[39] = { levelRequirement = 90, },
 		[40] = { levelRequirement = 90, },
 	},
+	minionSkillSupport = "SupportDemonMagusPlayer",
 	statSets = {
 		[1] = {
 			label = "Summon Demon Magus",
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "summon_demon_magus",
+			statMap = {
+				["parent_pays_for_me"] = {
+					skill("playerPaysMinionCosts", true),
+					skill("minionCostPaidByParent", true),
+				},
+				["active_skill_minion_mana_cost_+%_final"] = {
+					mod("MinionModifier", "LIST", { mod = mod("ManaCost", "MORE", nil) }),
+				},
+			},
 			baseFlags = {
-				minion = true, -- Minion + CreatesMinion types without hit or offering
+				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
 			},
 			constantStats = {
 				{ "number_of_meta_demon_caster_allowed", 1 },
@@ -37526,6 +37667,9 @@ skills["SquireCompanionPlayer"] = {
 	baseTypeName = "Summon Squire",
 	icon = "Art/2DArt/SkillIcons/KnightSummonSquireSkill.dds",
 	fromTree = true, -- granted by AscendancyDuelist2Notable1
+	minionList = {
+		"Squire",
+	},
 	color = 4,
 	description = "Summon a Reviving Companion to aid you in combat. Your Squire can be given equipment in the Skills Panel and will use socketed Skills.",
 	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, },
@@ -37577,13 +37721,50 @@ skills["SquireCompanionPlayer"] = {
 		[39] = { levelRequirement = 90, },
 		[40] = { levelRequirement = 90, },
 	},
+	minionSkillSupport = "SquireCompanionSupport",
+	minionUnarmedClass = "Duelist",
+	minionChecksWeapons = true,
+	minionHasItemSet = true,
+	minionUses = {
+		["Weapon 1"] = true,
+		["Weapon 2"] = true,
+		["Helmet"] = true,
+		["Body Armour"] = true,
+		["Gloves"] = true,
+		["Boots"] = true,
+	},
 	statSets = {
 		[1] = {
 			label = "Summon Squire",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "squire_companion",
+			statMap = {
+				["mercenary_companion_level_equals_player_level_minus_1"] = {
+					skill("minionPlayerLevelOffset", nil),
+					value = -1,
+				},
+				["additional_all_attributes"] = {
+					skill("squireAttributes", nil),
+				},
+				["mercenary_companion_attributes_per_socketed_gem_of_attribute"] = {
+					skill("squireAttributesPerGem", nil),
+				},
+				["dynamic_minion_skills_used_in_8_seconds_damage_+%_final"] = {
+					mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "SquireSkillsUsed", actor = "parent" }) }),
+				},
+				["active_skill_minion_damage_taken_+%_final"] = {
+					mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "MORE", nil) }),
+				},
+				["minion_elemental_resistance_30%"] = {
+					mod("MinionModifier", "LIST", { mod = mod("ElementalResist", "BASE", nil) }),
+					value = 30,
+				},
+				["combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%"] = {
+					mod("MinionModifier", "LIST", { mod = mod("IncreasedLifeAppliesToToughness", "BASE", nil) }),
+				},
+			},
 			baseFlags = {
-				minion = true, -- Minion + CreatesMinion types without hit or offering
+				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
 			},
 			constantStats = {
 				{ "skill_desired_amount_override", 1 },
@@ -42616,6 +42797,24 @@ skills["HolyflameLinkPlayer"] = {
 			label = "Holyflame Link",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "holyflame_link",
+			statMap = {
+				["link_skills_can_target_minions"] = {
+					flag("Condition:CanLinkToMinions"),
+				},
+				["flame_link_minimum_fire_attack_damage"] = {
+					mod("FireMin", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Link" }),
+				},
+				["flame_link_maximum_fire_attack_damage"] = {
+					mod("FireMax", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Link" }),
+				},
+				["flame_link_added_fire_attack_damage_from_life_%"] = {
+					mod("FireMin", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Link" }, { type = "PercentStat", stat = "Life", percent = 1, actor = "parent" }),
+					mod("FireMax", "BASE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Link" }, { type = "PercentStat", stat = "Life", percent = 1, actor = "parent" }),
+				},
+				["flame_link_minions_take_damage_+%_final"] = {
+					mod("DamageTaken", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Link" }, { type = "Condition", var = "LinkedMinion" }),
+				},
+			},
 			baseFlags = {
 				spell = true, -- Spell type
 			},

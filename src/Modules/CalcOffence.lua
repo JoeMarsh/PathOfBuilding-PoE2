@@ -1761,6 +1761,13 @@ function calcs.offence(env, actor, activeSkill)
 			output.ChainRemaining = m_max(0, output.ChainMax - output.Chain)
 		end
 	end
+	if skillData.earthenPillarLimit then
+		output.EarthenPillarLimit = skillData.earthenPillarLimit + skillModList:Sum("BASE", skillCfg, "SkillLimit")
+		output.EarthenPillars = m_min(skillModList:Sum("BASE", skillCfg, "Multiplier:EarthenPillar"), output.EarthenPillarLimit)
+		if output.EarthenPillars > 0 and skillData.damagePerEarthenPillar then
+			skillModList:NewMod("Damage", "MORE", skillData.damagePerEarthenPillar * output.EarthenPillars, "Earthen Pillars", ModFlag.Hit)
+		end
+	end
 	if skillFlags.projectile then
 		if skillModList:Flag(nil, "PointBlank") then
 			skillModList:NewMod("Damage", "MORE", 30, "Point Blank", bor(ModFlag.Attack, ModFlag.Projectile), { type = "DistanceRamp", ramp = {{10,1},{35,0},{120,-1}} })
@@ -1775,6 +1782,15 @@ function calcs.offence(env, actor, activeSkill)
 			local projBase = skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100
 			local projMore = skillModList:More(skillCfg, "ProjectileCount")
 			output.ProjectileCount = projBase * projMore
+		end
+		if skillData.fragmentsMerge and activeSkill.skillTypes[SkillType.Merging] then
+			output.MergedFragments = m_max(output.ProjectileCount * skillModList:Sum("BASE", skillCfg, "MergingFragmentsHitting") / 100, 1)
+			if output.MergedFragments > 1 then
+				skillModList:NewMod("Damage", "MORE", (output.MergedFragments - 1) * 100, "Merged fragments", ModFlag.Hit)
+				if skillModList:Sum("BASE", skillCfg, "Multiplier:IncendiaryShotFragmentsHit") == 0 then
+					skillModList:NewMod("Multiplier:IncendiaryShotFragmentsHit", "BASE", output.MergedFragments, "Merged fragments")
+				end
+			end
 		end
 		if skillData.vortexCopyDamage then
 			-- The copied hit depends on the incoming projectile, not the skill that creates the vortex.
@@ -1944,6 +1960,29 @@ function calcs.offence(env, actor, activeSkill)
 			}
 		end
 	end
+	local baseMaxInfusions = data.gameConstants["BaseMaximumInfusionCount"]
+	for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
+		local name = "Maximum"..element.."Infusions"
+		local extraInfusions = skillModList:Sum("BASE", skillCfg, "MaximumInfusions", name)
+		if extraInfusions ~= 0 then
+			output[name] = baseMaxInfusions + extraInfusions
+		end
+	end
+	for _, name in ipairs({ "ChanceToKeepInfusion", "AdditionalInfusionChance", "DifferentInfusionChance" }) do
+		local chance = m_min(skillModList:Sum("BASE", skillCfg, name), 100)
+		if chance > 0 then
+			output[name] = chance
+		end
+	end
+	if skillModList:Flag(skillCfg, "Condition:SandDisk") then
+		local travelMod = calcLib.mod(skillModList, skillCfg, "SandDiskTravelDistance")
+		if travelMod ~= 1 then
+			output.SandDiskTravelDistanceMod = travelMod
+		end
+	end
+	if activeSkill.skillTypes[SkillType.ThrowsTrap] or activeSkill.skillTypes[SkillType.TriggeredByTrap] then
+		output.TrapThrowCount = skillModList:Sum("BASE", skillCfg, "TrapThrowCount")
+	end
 	if skillModList:Flag(skillCfg, "RevivingMinion") then
 		local MinionRevivalSpeedMod = calcLib.mod(skillModList, skillCfg, "MinionRevivalSpeed")
 		local baseMinionRevivalTime = skillModList:Override(skillCfg, "BaseReviveTime") or (activeSkill.skillTypes[SkillType.CreatesCompanion] and data.misc.CompanionRevivalTimeBase or data.misc.MinionRevivalTimeBase)
@@ -2090,9 +2129,23 @@ function calcs.offence(env, actor, activeSkill)
 	if activeSkill.skillTypes[SkillType.GeneratesRemnants] then
 		local remnantEffectMod = calcLib.mod(skillModList, skillCfg, "RemnantEffect")
 		output.RemnantsAffectAllies = skillModList:Flag(skillCfg, "RemnantsAffectAllies") or nil
+		output.RemnantsAlsoAffectAllies = not output.RemnantsAffectAllies and skillModList:Flag(skillCfg, "RemnantsAlsoAffectAllies") or nil
 		output.RemnantEffectMod = remnantEffectMod
 		if breakdown then
 			breakdown.RemnantEffectMod = breakdown.mod(skillModList, skillCfg, "RemnantEffect")
+		end
+		output.RemnantReappearTime = skillModList:Max(skillCfg, "RemnantReappearTime")
+		local pickupRangeMod = calcLib.mod(skillModList, skillCfg, "RemnantPickupRange")
+		output.RemnantInfinitePickupRange = skillModList:Flag(skillCfg, "RemnantInfinitePickupRange") or nil
+		if pickupRangeMod ~= 1 and not output.RemnantInfinitePickupRange then
+			output.RemnantPickupRangeMod = pickupRangeMod
+		end
+		output.RemnantDuration = skillData.remnantDuration
+		for _, name in ipairs({ "RemnantOnKillChance", "RemnantOnImmobiliseChance", "FireInfusionOnIgniteChance", "LightningInfusionOnShockChance", "ColdInfusionOnFreezeChance", "ExtraRemnantCollectedChance", "AdditionalRemnantChance", "RemnantDoubleEffectChance", "LifeOnRemnantCollected", "ManaOnRemnantCollected" }) do
+			local value = skillModList:Sum("BASE", skillCfg, name)
+			if value > 0 then
+				output[name] = value
+			end
 		end
 		local baseLifeGain = skillModList:Sum("BASE", skillCfg, "LifeGainPerRemnant")
 		if baseLifeGain > 0 then
@@ -2114,6 +2167,12 @@ function calcs.offence(env, actor, activeSkill)
 					s_format("x %.2f ^8(remnant effect modifier)", remnantEffectMod),
 					s_format("= %d ^8(mana per remnant)", output.ManaGainPerRemnant),
 				}
+			end
+		end
+		for _, name in ipairs({ "RageGainPerRemnant", "WardGainPerRemnant" }) do
+			local gain = m_floor(skillModList:Sum("BASE", skillCfg, name) * remnantEffectMod)
+			if gain > 0 then
+				output[name] = gain
 			end
 		end
 		local baseChaosGainPerFlame = skillModList:Sum("BASE", skillCfg, "BreachFlameChaosGain")
@@ -3721,6 +3780,11 @@ function calcs.offence(env, actor, activeSkill)
 			end
 		end
 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath or skillData.maxHitRatePerEnemy then
+			local boltFrequency = calcLib.mod(skillModList, skillCfg, "BoltFrequency")
+			if boltFrequency ~= 1 and skillData.hitTimeOverride then
+				skillData.baseBoltTime = skillData.baseBoltTime or skillData.hitTimeOverride
+				skillData.hitTimeOverride = skillData.baseBoltTime / boltFrequency
+			end
 			--checks if skill has a max hit rate per enemy and adjust hitTimeOverride
 			if skillData.maxHitRatePerEnemy and not skillData.hitTimeOverride then
 				skillData.hitTimeOverride = skillData.maxHitRatePerEnemy
@@ -3983,7 +4047,7 @@ function calcs.offence(env, actor, activeSkill)
 	-- dynamic way of calculating the Ancestral Boost from a single source without duplicating the code
 	-- uptimeOverride: Ancestral Empowerment
 	-- combinedCalcs: ignore INC AoE as we will run that in calcCombinedAncestralBoost
-	local function calcAncestralBoost(skillName, moreDmg, uptimeOverride, combinedCalcs)
+	local function calcAncestralBoost(passOutput, skillName, moreDmg, uptimeOverride, combinedCalcs)
 		globalOutput.CreateWarcryOffensiveCalcSection = true -- labels for the CalcSection
 		local skillNameVar = skillName:gsub(" ", "")   -- Fist Of War -> FistOfWar
 		local skillNameLabel = skillName:lower()
@@ -4008,9 +4072,9 @@ function calcs.offence(env, actor, activeSkill)
 		end
 		globalOutput["Max" .. skillNameVar .. "DamageEffect"] = 1 + globalOutput[skillNameVar .. "DamageMultiplier"]
 		if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
-			output[skillNameVar .. "DamageEffect"] = globalOutput["Max" .. skillNameVar .. "DamageEffect"]
+			passOutput[skillNameVar .. "DamageEffect"] = globalOutput["Max" .. skillNameVar .. "DamageEffect"]
 		else
-			output[skillNameVar .. "DamageEffect"] = globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
+			passOutput[skillNameVar .. "DamageEffect"] = globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
 		end
 		calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, globalOutput, globalBreakdown)
 		globalOutput.TheoreticalOffensiveWarcryEffect = globalOutput.TheoreticalOffensiveWarcryEffect * globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
@@ -4018,7 +4082,7 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	-- combine Ancestral Empowerment with other sources of Slam Ancestral Boost, namely Fist of War, when both active
-	local function calcCombinedAncestralBoost(skillName, moreDmg, uptimeOverride, additionalSkillName)
+	local function calcCombinedAncestralBoost(passOutput, skillName, moreDmg, uptimeOverride, additionalSkillName)
 		globalOutput.CreateWarcryOffensiveCalcSection = true -- labels for the CalcSection
 		local skillNameVar = skillName:gsub(" ", "")   -- Fist Of War -> FistOfWar
 		local skillNameLabel = skillName:lower()
@@ -4054,9 +4118,9 @@ function calcs.offence(env, actor, activeSkill)
 		end
 		globalOutput["Max" .. skillNameVar .. "DamageEffect"] = 1 + globalOutput[skillNameVar .. "DamageMultiplier"]
 		if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
-			output[skillNameVar .. "DamageEffect"] = globalOutput["Max" .. skillNameVar .. "DamageEffect"]
+			passOutput[skillNameVar .. "DamageEffect"] = globalOutput["Max" .. skillNameVar .. "DamageEffect"]
 		else
-			output[skillNameVar .. "DamageEffect"] = globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
+			passOutput[skillNameVar .. "DamageEffect"] = globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
 		end
 		calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, globalOutput, globalBreakdown)
 		globalOutput.TheoreticalOffensiveWarcryEffect = globalOutput.TheoreticalOffensiveWarcryEffect * globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
@@ -4332,19 +4396,19 @@ function calcs.offence(env, actor, activeSkill)
 			globalOutput.FistOfWarCooldown = skillModList:Sum("BASE", cfg, "FistOfWarCooldown") or 0
 			if skillModList:Flag(cfg, "AncestralEmpowerment") and activeSkill.skillTypes[SkillType.Slam] and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] then
 				if globalOutput.FistOfWarCooldown ~= 0 then -- get the fist of war calcs in output to use in Empowerment
-					calcAncestralBoost("Fist Of War", ancestrallyBoostedMoreDamageMulti, nil, true)
+					calcAncestralBoost(output, "Fist Of War", ancestrallyBoostedMoreDamageMulti, nil, true)
 					globalOutput.TheoreticalOffensiveWarcryEffect = 1 -- reset effects from FistOfWar calc, we combine later
 					globalOutput.TheoreticalMaxOffensiveWarcryEffect = 1
 
-					calcCombinedAncestralBoost("Ancestral Empowerment", ancestrallyBoostedMoreDamageMulti, 50, "Fist Of War")
+					calcCombinedAncestralBoost(output, "Ancestral Empowerment", ancestrallyBoostedMoreDamageMulti, 50, "Fist Of War")
 					globalOutput.FistOfWarUptimeRatio = nil -- hide from CalcSections, but we need it for the combined calc first
 				else
-					calcAncestralBoost("Ancestral Empowerment", ancestrallyBoostedMoreDamageMulti, 50)
+					calcAncestralBoost(output, "Ancestral Empowerment", ancestrallyBoostedMoreDamageMulti, 50)
 				end
 			end
 			-- If Fist of War & Active Skill is a Slam Skill & NOT a Vaal Skill & NOT used by mirage or other
 			if not skillModList:Flag(cfg, "AncestralEmpowerment") and globalOutput.FistOfWarCooldown ~= 0 and activeSkill.skillTypes[SkillType.Slam] and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] then
-				calcAncestralBoost("Fist Of War", ancestrallyBoostedMoreDamageMulti)
+				calcAncestralBoost(output, "Fist Of War", ancestrallyBoostedMoreDamageMulti)
 			else
 				output.FistOfWarDamageEffect = 1
 			end
@@ -4352,7 +4416,7 @@ function calcs.offence(env, actor, activeSkill)
 			globalOutput.AncestralCallCooldown = skillModList:Sum("BASE", cfg, "AncestralCallCooldown") or 0
 			-- If Ancestral Call & Active Skill is NOT a Vaal Skill & NOT used by mirage or other & NOT a Channel Skill
 			if globalOutput.AncestralCallCooldown ~= 0 and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] and not activeSkill.skillTypes[SkillType.Channel] then
-				calcAncestralBoost("Ancestral Call", ancestrallyBoostedMoreDamageMulti)
+				calcAncestralBoost(output, "Ancestral Call", ancestrallyBoostedMoreDamageMulti)
 			else
 				output.AncestralCallDamageEffect = 1
 			end
@@ -4727,7 +4791,7 @@ function calcs.offence(env, actor, activeSkill)
 		output.AftershockEffect = 1
 		if activeSkill.skillTypes[SkillType.Slam] and not skillData.cannotCauseAftershock then
 			output.AftershockChance = skillModList:Sum("BASE", cfg, "AftershockChance")
-			output.AftershockEffect = 1 + output.AftershockChance / 100
+			output.AftershockEffect = 1 + (output.AftershockChance / 100) * skillModList:More(cfg, "AftershockDamage")
 		end
 
 		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS") * output.AftershockEffect
@@ -4978,7 +5042,8 @@ function calcs.offence(env, actor, activeSkill)
 					or ((damageType == "Lightning" or damageType == "Cold" or damageType == "Fire") and skillModList:Flag(skillCfg, "ElementalLuckHits")) then
 						damageTypeLuckyChance = 1
 					else
-						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
+						local critLuckyChance = pass == 1 and skillModList:Sum("BASE", cfg, "CritLuckyChance") or 0
+						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance") + critLuckyChance, 100) / 100
 					end
 					damageTypeHitAvgNotLucky = (damageTypeHitMin / 2 + damageTypeHitMax / 2)
 					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)

@@ -584,6 +584,43 @@ local function effectIsType(effect, keyword)
 		or (skillTypeForKeyword[keyword] and skillTypes[skillTypeForKeyword[keyword]])
 end
 
+-- Single-attribute gems count twice for Virtuous Mote and Summon Squire.
+local function countGemAttributes(counts, gem)
+	local str, dex, int = gem.reqStr > 0, gem.reqDex > 0, gem.reqInt > 0
+	local amount = ((str and dex) or (str and int) or (dex and int)) and 1 or 2
+	if str then counts.Str = counts.Str + amount end
+	if dex then counts.Dex = counts.Dex + amount end
+	if int then counts.Int = counts.Int + amount end
+end
+
+local function addSocketedMinionSkill(group, effect, index)
+	local granted = effect.grantedEffect
+	local support = group.support
+	if granted.fromItem or not calcLib.doesTypeExpressionMatch(support.requireSkillTypes, granted.skillTypes)
+		or calcLib.doesTypeExpressionMatch(support.excludeSkillTypes, granted.skillTypes) then
+		return
+	end
+	if group.source.minionHollowPalm and not (granted.weaponTypes and granted.weaponTypes.Quarterstaff) then
+		return
+	end
+	t_insert(group.skills, effect)
+	if index == 1 and effect.gemData then
+		countGemAttributes(group.gemCounts, effect.gemData)
+		if not group.skillIds[granted.id] then
+			group.skillIds[granted.id] = true
+			group.distinctCount = group.distinctCount + 1
+		end
+	end
+	return true
+end
+
+function calcs.applyHollowPalm(actor)
+	actor.weaponData1.asThoughUsing = actor.weaponData1.asThoughUsing or {}
+	actor.weaponData1.asThoughUsing.Quarterstaff = true
+	actor.weaponData2 = copyTable(actor.weaponData1)
+	actor.modDB.conditions.HollowPalm = true
+end
+
 local function applyGemMods(effect, modList)
 	for _, mod in ipairs(modList) do
 		local match = true
@@ -802,11 +839,12 @@ local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
 			t_insert(replacements[group], activeSkill)
 		end
 	end
+	local mainGroup = targetEnv.player.mainSkill and targetEnv.player.mainSkill.socketGroup
 	local replaced = { }
 	local activeSkillList = { }
 	for _, activeSkill in ipairs(targetEnv.player.activeSkillList) do
 		local group = activeSkill.socketGroup
-		if replacements[group] then
+		if replacements[group] and group ~= mainGroup then
 			if not replaced[group] then
 				replaced[group] = true
 				for _, replacement in ipairs(replacements[group]) do
@@ -847,6 +885,36 @@ end
 
 local function getGrantedSkillGroupKey(source, slot, skillId)
 	return (source or "") .. "\0" .. (slot or "") .. "\0" .. (skillId or "")
+end
+
+-- A Talisman grants the basic attack of one chosen Shapeshift form. The skill of its group is the choice.
+local function getShapeShiftBasicSkill(build, slotName)
+	local skillsTab = build.skillsTab
+	local weaponSet = build.itemsTab.slots[slotName].weaponSet
+	local removedGroups = skillsTab.skillSets[skillsTab.activeSkillSetId].removedSocketGroupList
+	local best, bestRank
+	for _, gemData in ipairs(data.characterShapeShiftBasicSkills) do
+		if gemData then
+			-- Without a choice, assume Shred: Maul would give the whole build Rage.
+			local rank = removedGroups[getGrantedSkillGroupKey("Default Attack", slotName, gemData.grantedEffectId)] and 2 or gemData.tags.wolf and 1 or 0
+			for _, group in ipairs(skillsTab.socketGroupList) do
+				local gemInstance = group.gemList[1]
+				if gemInstance and gemInstance.skillId == gemData.grantedEffectId then
+					if group.source == "Default Attack" and group.slot == slotName then
+						rank = 5
+					elseif not group.source and skillsTab:IsSocketGroupInAllWeaponSets(group) then
+						rank = m_max(rank, 3)
+					elseif not group.source and skillsTab:GetSocketGroupWeaponSet(group) == weaponSet then
+						rank = m_max(rank, 4)
+					end
+				end
+			end
+			if not best or rank > bestRank then
+				best, bestRank = gemData, rank
+			end
+		end
+	end
+	return best
 end
 
 local grantedSkillGroupStateFields = { "label", "enabled", "includeInFullDPS", "groupCount", "set1", "set2", "set3", "mainActiveSkill", "mainActiveSkillCalcs" }
@@ -1039,7 +1107,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
 		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })
-		modDB:NewMod("ActiveTrapLimit", "BASE", data.characterConstants["base_number_of_traps_allowed"] or data.characterConstants["TrapBaseLimit"] or 0, "Base")
+		modDB:NewMod("ActiveTrapLimit", "BASE", data.gameConstants["TrapBaseLimit"], "Base")
 		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
 		modDB:NewMod("TrapThrowCount", "BASE", 1, "Base")
@@ -1544,6 +1612,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 				item = nil
 			elseif item and item.type == "Charm" then
 				env.equippedCharms[item] = true
+				env.modDB:NewMod("Multiplier:EquippedCharm", "BASE", 1, "Charm")
 				if slot.active then
 					env.charms[item] = true
 				end
@@ -1902,6 +1971,11 @@ function calcs.initEnv(build, mode, override, specEnv)
 	end
 	-- Merge env.itemModDB with env.ModDB
 	mergeDB(env.modDB, env.itemModDB)
+	if env.modDB:Flag(nil, "HulkingFormCoin") then
+		env.modDB:NewMod("Life", "INC", 7, "Hulking Form")
+		env.modDB:NewMod("DamageGainAsPhysical", "BASE", 10, "Hulking Form")
+		env.modDB:NewMod("AreaOfEffect", "INC", 10, "Hulking Form", ModFlag.Attack)
+	end
 
 	-- Add granted passives (e.g., amulet anoints)
 	if not accelerate.nodeAlloc then
@@ -1999,6 +2073,11 @@ function calcs.initEnv(build, mode, override, specEnv)
 				local mainItem = build.itemsTab.items[build.itemsTab.slots[slots[1]].selItemId]
 				local offItem = build.itemsTab.items[build.itemsTab.slots[slots[2]].selItemId]
 				local mainSkills, offSkills, mainDisplay, offDisplay = itemLib.getDefaultSkills(mainItem, offItem)
+				if mainItem and mainItem.base and mainItem.base.type == "Talisman" then
+					mainSkills = { getShapeShiftBasicSkill(build, slots[1]) }
+				elseif set > 1 and not mainItem and not offItem then
+					mainSkills = { }
+				end
 				for hand, slot in ipairs(slots) do
 					local gems = hand == 1 and mainSkills or offSkills
 					for _, gemData in ipairs(gems) do
@@ -2133,7 +2212,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 				activeGemInstance.skillId = grantedSkill.skillId
 				activeGemInstance.gemId = nil
 				activeGemInstance.level = grantedSkill.level
-				activeGemInstance.quality = 0
+				activeGemInstance.quality = grantedSkill.sourceItem and grantedSkill.sourceItem.quality or 0
 				activeGemInstance.enabled = true
 				if not activeGemInstance.count then
 					local effect = data.skills[grantedSkill.skillId]
@@ -2320,12 +2399,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 			if (not env.player.itemList["Weapon 1"]) and env.modDB.mods.Keystone then
 				for _, keystone in ipairs(env.modDB.mods.Keystone) do
 					if keystone.value == "Hollow Palm Technique" then
-						env.player.weaponData2 = copyTable(env.data.unarmedWeaponData[env.classId])
-						for i = 1, 2 do
-							env.player["weaponData" .. tostring(i)].asThoughUsing = env.player["weaponData" .. tostring(i)].asThoughUsing or { }
-							env.player["weaponData" .. tostring(i)].asThoughUsing["Quarterstaff"] = true
-						end
-						env.player.modDB.conditions["HollowPalm"] = true -- Had to add condition here because it was otherwise not recognized correctly when "DisableSkill" is processed
+						calcs.applyHollowPalm(env.player)
 						break
 					end
 				end
@@ -2465,32 +2539,45 @@ function calcs.initEnv(build, mode, override, specEnv)
 				socketGroupSkillListList[slotName or "noSlot"][group] = socketGroupSkillListList[slotName or "noSlot"][group] or {}
 				local socketGroupSkillList = socketGroupSkillListList[slotName or "noSlot"][group]
 				local slotHasActiveSkill = false
+				-- TODO: enforce this. PoE2 gems inherently have a parent skill gem, and it is
+				-- problematic for us to have to work with PoE1-like groups
+				local sourceGem = group.gemList[1]
+				local source = sourceGem and (sourceGem.gemData and sourceGem.gemData.grantedEffect or sourceGem.grantedEffect)
+				local minionGroup
+				if source and source.minionSkillSupport then
+					minionGroup = {
+						source = source,
+						support = env.data.skills[source.minionSkillSupport],
+						skills = {},
+						skillIds = {},
+						distinctCount = 0,
+						gemCounts = { Str = 0, Dex = 0, Int = 0 },
+					}
+				end
 
 				-- Create active skills
 				for gemIndex, gemInstance in ipairs(group.gemList) do
+					if minionGroup and not sourceGem.enabled then
+						break
+					end
 					if gemInstance.enabled and (gemInstance.gemData or gemInstance.grantedEffect) then
 						local grantedEffectList = gemInstance.gemData and gemInstance.gemData.grantedEffectList or { gemInstance.grantedEffect }
+						if minionGroup and gemInstance.gemData and grantedEffectList[1].support then
+							countGemAttributes(minionGroup.gemCounts, gemInstance.gemData)
+						end
+						local socketedMinionGem = minionGroup and gemIndex > 1
+						local primaryAccepted = false
 						for index, grantedEffect in ipairs(grantedEffectList) do
+							if socketedMinionGem and index > 1 and not primaryAccepted then
+								break
+							end
 							-- Some command gems have no stat sets to calculate.
 							if not grantedEffect.support and not grantedEffect.hideFromSideBar and grantedEffect.statSets[1]
 								and (not grantedEffect.hasGlobalEffect or gemInstance["enableGlobal"..index]) then
 								slotHasActiveSkill = true
 								if gemInstance.gemData and not virtuousMoteSkillCounted[gemInstance] and not (group.gemList[gemIndex].fromNode or group.gemList[gemIndex].fromTree or group.gemList[gemIndex].fromItem) then
 									virtuousMoteSkillCounted[gemInstance] = true
-									local requiredAttributes = { }
-									if gemInstance.gemData.reqStr > 0 then
-										t_insert(requiredAttributes, "Str")
-									end
-									if gemInstance.gemData.reqDex > 0 then
-										t_insert(requiredAttributes, "Dex")
-									end
-									if gemInstance.gemData.reqInt > 0 then
-										t_insert(requiredAttributes, "Int")
-									end
-									local moteValue = #requiredAttributes == 1 and 2 or 1
-									for _, attr in ipairs(requiredAttributes) do
-										virtuousMoteSkillCount[attr] = virtuousMoteSkillCount[attr] + moteValue
-									end
+									countGemAttributes(virtuousMoteSkillCount, gemInstance.gemData)
 								end
 								local activeEffect = {
 									grantedEffect = grantedEffect,
@@ -2530,7 +2617,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 									gemInstance.displayEffect = activeEffect
 								end
 								local appliedSupportList = {}
-								if not group.noSupports then
+								if not group.noSupports and not socketedMinionGem then
 									appliedSupportList = copyTable(supportLists[group] or supportLists[slotName][group], true)
 									-- add displayGemList for tooltip to display all gems linked to active skills
 									group.displayGemList = copyTable(group.gemList, true)
@@ -2556,12 +2643,20 @@ function calcs.initEnv(build, mode, override, specEnv)
 										end
 									end
 								end
-								local activeSkill = calcs.createActiveSkill(activeEffect, appliedSupportList, env, env.player, group)
-								if gemInstance.gemData then
-									activeSkill.slotName = groupCfg.slotName
+								if socketedMinionGem then
+									local added = addSocketedMinionSkill(minionGroup, activeEffect, index)
+									if index == 1 then
+										primaryAccepted = added
+									end
+								else
+									local activeSkill = calcs.createActiveSkill(activeEffect, appliedSupportList, env, env.player, group)
+									activeSkill.minionSkillGroup = minionGroup
+									if gemInstance.gemData then
+										activeSkill.slotName = groupCfg.slotName
+									end
+									t_insert(socketGroupSkillList, activeSkill)
+									t_insert(env.player.activeSkillList, activeSkill)
 								end
-								t_insert(socketGroupSkillList, activeSkill)
-								t_insert(env.player.activeSkillList, activeSkill)
 							end
 						end
 						if gemInstance.gemData and not (accelerate.requirementsGems or group.gemList[gemIndex].fromNode or group.gemList[gemIndex].fromTree or group.gemList[gemIndex].fromItem) then

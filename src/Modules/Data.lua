@@ -1128,6 +1128,7 @@ end
 -- Load gems
 data.gems = LoadModule("Data/Gems")
 data.characterMeleeSkills = LoadModule("Data/CharacterMeleeSkills")
+data.characterShapeShiftBasicSkills = LoadModule("Data/CharacterShapeShiftBasicSkills")
 data.assets = LoadModule("Data/Assets")
 data.skillAssets = LoadModule("Data/Skills/SkillAssets")
 data.gemForSkill = { }
@@ -1246,6 +1247,10 @@ for _, offHandSkills in pairs(data.characterMeleeSkills) do
 			gems[index] = gemByGameId(gameId)
 		end
 	end
+end
+
+for index, gameId in ipairs(data.characterShapeShiftBasicSkills) do
+	data.characterShapeShiftBasicSkills[index] = gemByGameId(gameId)
 end
 
 data.characterSkillDisplayMods = { }

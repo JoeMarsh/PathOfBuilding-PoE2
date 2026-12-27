@@ -71,5 +71,15 @@ League: Runes of Aldur
 {tags:attribute}+(20-30) to Strength
 {tags:attack}Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted
 {tags:attack}Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted
+]],[[
+Zalatl's Ire
+Condemned Talisman
+League: Conquerors of Wraeclast
+Implicits: 2
+Grants Skill: Level (1-20) Stormhunt
+{tags:caster,curse}(10-20)% increased Effect of your Mark Skills
+{tags:elemental_damage,damage,elemental,lightning,attack}Adds (1-7) to (931-1117) Lightning Damage
+{tags:attack,speed}(11-18)% increased Attack Speed
+{tags:elemental,lightning}100% of Damage with Werewolf and Ice Fragment Skills Converted to Lightning Damage
 ]],
 }

@@ -95,5 +95,15 @@ Implicits: 2
 {version:1}Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds
 {version:2}Gain 1 Explosive Rhythm every (1-2) time you use a Grenade Skill
 {version:2}Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds
+]],[[
+Gatecrasher
+Sturdy Crossbow
+League: Conquerors of Wraeclast
+Implicits: 1
+Grants Skill: Level (1-20) Kinetic Overload
+{tags:physical_damage,damage,physical,attack}Adds 1 to (41-52) Physical Damage
+{tags:attack,speed}(7-14)% increased Reload speed
+{tags:block}+25% to Block chance
+{tags:elemental,lightning,ailment}Physical Damage from Hits also Contributes to Shock Chance
 ]],
 }

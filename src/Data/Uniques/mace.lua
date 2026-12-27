@@ -317,5 +317,17 @@ League: Dawn of the Hunt
 {tags:attack,speed}50% increased Attack Speed
 (15-25)% increased Light Radius
 {tags:attack}Always Hits
+]],[[
+Goldshaper
+Construct Hammer
+League: Conquerors of Wraeclast
+Implicits: 1
+25% chance for Slam Skills to create Jagged Ground
+{tags:physical_damage,damage,physical,attack}(125-150)% increased Physical Damage
+{tags:damage,physical,attack}Attacks Gain (10-20)% of Damage as Extra Physical Damage
+{tags:damage,elemental,fire,attack}Attacks Gain (10-20)% of Damage as Extra Fire Damage
+{tags:defences,armour}+300 to Armour
+{tags:elemental,fire,resistance}+(30-40)% to Fire Resistance
+Causes (40-50)% increased Stun Buildup
 ]],
 }

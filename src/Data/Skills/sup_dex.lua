@@ -8237,4 +8237,69 @@ skills["SupportWindBladesPlayer"] = {
 		},
 	}
 }
+skills["SupportScatteredFragmentsPlayer"] = {
+	name = "Scattered Fragments",
+	description = "Supports Skills which create Fragments, causing those Fragments to be ejected with highly variable angle and speed to spread over a wider area.",
+	color = 2,
+	support = true,
+	requireSkillTypes = { SkillType.Fragment, },
+	addSkillTypes = { },
+	excludeSkillTypes = { },
+	gemFamily = { "ScatteredFragments",},
+	levels = {
+		[1] = { levelRequirement = 0, },
+	},
+	statSets = {
+		[1] = {
+			label = "Scattered Fragments",
+			incrementalEffectiveness = 0.054999999701977,
+			statDescriptionScope = "gem_stat_descriptions",
+			baseFlags = {
+			},
+			constantStats = {
+				{ "skill_fragment_min_firing_distance_override", 1 },
+				{ "skill_fragment_max_firing_distance_override", 90 },
+				{ "support_scattered_fragments_projectile_speed_+%_variation_final", 90 },
+				{ "support_scattered_fragments_projectile_speed_+%_final", 30 },
+			},
+			stats = {
+				"skill_fragments_use_normal_distribution",
+			},
+			levels = {
+				[1] = { actorLevel = 1, },
+			},
+		},
+	}
+}
+skills["SupportToxicResiduePlayer"] = {
+	name = "Toxic Residue",
+	description = "Supports Skills that create Poisonous gas clouds, causing them to apply a Poison coating to Projectiles fired by you or your Allies that pass through the cloud. Coated Projectiles Poison on Hit.",
+	color = 2,
+	support = true,
+	requireSkillTypes = { SkillType.CreatesGasCloud, },
+	addSkillTypes = { },
+	excludeSkillTypes = { },
+	gemFamily = { "ToxicResidue",},
+	levels = {
+		[1] = { levelRequirement = 0, manaMultiplier = 20, },
+	},
+	statSets = {
+		[1] = {
+			label = "Toxic Residue",
+			incrementalEffectiveness = 0.054999999701977,
+			statDescriptionScope = "gem_stat_descriptions",
+			baseFlags = {
+			},
+			constantStats = {
+				{ "support_toxic_residue_poison_effect_+%_final", 15 },
+			},
+			stats = {
+				"support_poison_gas_clouds_applies_residue_to_projectile",
+			},
+			levels = {
+				[1] = { actorLevel = 1, },
+			},
+		},
+	}
+}
 end

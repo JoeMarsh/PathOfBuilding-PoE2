@@ -4340,4 +4340,16 @@ itemBases["Metadata/Items/Armours/BodyArmours/FourBodyDemigod"] = {
 	armour = { MovementPenalty = 0.05, },
 	req = { },
 }
+itemBases["Metadata/Items/Armours/BodyArmours/FourBodyStrDexVerisium1Unique1"] = {
+	name = "Runemastered Maji Platemail",
+	type = "Body Armour",
+	subType = "Armour/Evasion",
+	quality = 20,
+	hidden = true,
+	socketLimit = 4,
+	tags = { armour = true, body_armour = true, default = true, runeforged = true, str_dex_armour = true, },
+	implicitModTypes = { },
+	armour = { Armour = 232, Evasion = 211, Ward = 193, MovementPenalty = 0.04, },
+	req = { level = 65, str = 67, dex = 67, },
+}
 end

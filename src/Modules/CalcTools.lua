@@ -118,8 +118,17 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
 		return false
 	end
 	
-	local effectiveSkillTypes = activeSkill.summonSkill and activeSkill.summonSkill.skillTypes or activeSkill.skillTypes
-	local effectiveMinionTypes = not grantedEffect.ignoreMinionTypes and (activeSkill.summonSkill and activeSkill.summonSkill.minionSkillTypes or activeSkill.minionSkillTypes)
+	local summon = activeSkill.summonSkill
+	if summon and activeSkill.socketGroup then
+		-- Block "Cannot Support Skills used by Minions" supports, except for the support part of
+		-- the meta minion gem
+		if grantedEffect.ignoreMinionTypes and (not summon.minionSkillGroup or grantedEffect ~= summon.minionSkillGroup.support) then
+			return false
+		end
+		summon = nil
+	end
+	local effectiveSkillTypes = summon and summon.skillTypes or activeSkill.skillTypes
+	local effectiveMinionTypes = not grantedEffect.ignoreMinionTypes and (summon and summon.minionSkillTypes or activeSkill.minionSkillTypes)
 	
 	-- if the activeSkill is a Minion's skill like "Default Attack", use minion's skillTypes instead for exclusions
 	-- otherwise compare support to activeSkill directly
@@ -129,7 +138,17 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
 	if grantedEffect.isTrigger and activeSkill.actor.enemy.player ~= activeSkill.actor then
 		return false
 	end
-	return not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, effectiveSkillTypes, effectiveMinionTypes)
+	if not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, effectiveSkillTypes, effectiveMinionTypes) then
+		return true
+	end
+	local gemData = activeSkill.activeEffect.gemData
+	if effectiveSkillTypes[SkillType.UsedByTotem] and gemData and gemData.grantedEffect.skillTypes[SkillType.SummonsTotem] then
+		-- Supports for the Totem gem also reach the skill that the Totem uses.
+		local totemSkillTypes = copyTable(effectiveSkillTypes, true)
+		totemSkillTypes[SkillType.SummonsTotem] = true
+		return calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, totemSkillTypes, effectiveMinionTypes)
+	end
+	return false
 end
 
 -- Check if given gem is of the given type ("all", "strength", "melee", etc)

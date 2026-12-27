@@ -88,6 +88,10 @@ function itemLib.getDefaultSkills(mainItem, offItem)
 	local offType = getCharacterMeleeSkillClass(offItem)
 	local skills = data.characterMeleeSkills[mainType]
 	local mainSkills = skills and (skills[offType] or skills.Any) or noDefaultSkills
+	-- Wands, Staves and Sceptres also have the Unarmed class, but only an empty main hand can Punch.
+	if mainItem and mainSkills == data.characterMeleeSkills.Unarmed.Any then
+		mainSkills = noDefaultSkills
+	end
 	local offSkills = data.characterMeleeSkills.Any[offType] or noDefaultSkills
 	local mainDisplay, mainDisabled, mainGranted = getDisplaySkill(mainItem)
 	local offDisplay, offDisabled = getDisplaySkill(offItem)

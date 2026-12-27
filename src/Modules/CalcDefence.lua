@@ -84,11 +84,19 @@ function calcs.doActorLifeManaSpirit(actor, skipBreakdown)
 
 	output.ChaosInoculation = modDB:Flag(nil, "ChaosInoculation")
 
+	local lifeToToughness = modDB:Sum("BASE", nil, "IncreasedLifeAppliesToToughness")
+	if lifeToToughness ~= 0 then
+		output.Toughness = modDB:Sum("INC", nil, "Life") * lifeToToughness / 100
+		-- The game client divides by gained Toughness but multiplies by lost Toughness
+		local taken = output.Toughness >= 0 and 1 / (1 + output.Toughness / 100) or 1 - output.Toughness / 100
+		modDB:ReplaceMod("DamageTaken", "MORE", (taken - 1) * 100, "Toughness")
+	end
+
 	for _, res in ipairs({ "Life", "Mana", "Spirit" }) do
 		local base = modDB:Sum("BASE", nil, res)
 		local extra = modDB:Sum("BASE", nil, "Extra" .. res)
 		local total = modDB:Sum("BASE", nil, res .. "Total")
-		local inc = modDB:Sum("INC", nil, res)
+		local inc = res == "Life" and lifeToToughness ~= 0 and 0 or modDB:Sum("INC", nil, res)
 		local more = modDB:More(nil, res)
 		local conv = m_min(modDB:Sum("BASE", nil, res .. "ConvertToEnergyShield", res .. "ConvertToArmour", res .. "ConvertToEvasion"), 100)
 		local override = modDB:Override(nil, res)
