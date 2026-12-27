@@ -3542,10 +3542,6 @@ return function(mod, flag, skill)
 	skill("LightningDot", nil, { type = "Condition", var = "TornadoLightning" }),
 	div = 60,
 },
-["skill_deal_X_chaos_damage_per_decay_consumed"] = {
-	mod("ChaosMin", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
-	mod("ChaosMax", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
-},
 ["base_skill_applies_parry"] = {
 	{
 		mod("DamageTaken", "MORE", 50, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells", neg = true }),
@@ -3984,6 +3980,9 @@ return function(mod, flag, skill)
 },
 ["firestorm_bolt_frequency_+%_if_consumed_fire_infusion"] = {
 	mod("BoltFrequency", "INC", nil, 0, 0, { type = "Condition", var = "FirestormFireInfused" }),
+},
+["firestorm_secondary_radius_+_if_consumed_fire_infusion"] = {
+	skill("radiusSecondaryExtra", nil, { type = "Condition", var = "FirestormFireInfused" }),
 },
 ["remnant_effect_+%"] = {
 	mod("RemnantEffect", "INC", nil),

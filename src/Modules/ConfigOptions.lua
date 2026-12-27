@@ -197,10 +197,6 @@ local configSettings = {
 	{ var = "earthenPillars", type = "count", label = "# of Earthen Pillars:", ifSkill = "Earthshatter", tooltip = "Quality adds more Hit Damage for each Earthen Pillar, up to the skill's Limit.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:EarthenPillar", "BASE", val, "Config", { type = "SkillName", skillName = "Earthshatter" })
 	end },
-	{ label = "Herald of Chayula:", ifSkill = "Herald of Chayula" },
-	{ var = "heraldOfChayulaDecay", type = "count", label = "Decay Consumed by the explosion:", ifSkill = "Herald of Chayula", tooltip = "The explosion deals 1 base Chaos Damage per Decay Consumed.", apply = function(val, modList, enemyModList)
-		modList:NewMod("Multiplier:DecayConsumed", "BASE", val, "Config", { type = "Condition", var = "Combat" })
-	end },
 	{ label = "Oaksworn Flame:", ifSkill = "Oaksworn Flame" },
 	{ var = "onOakswornPath", type = "check", label = "Are you on an Oaksworn Path?", ifSkill = "Oaksworn Flame", tooltip = "Standing on an Oaksworn Path grants Damage Gained as Extra Fire Damage.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:OnOakswornPath", "FLAG", true, "Config", { type = "Condition", var = "Combat" })

@@ -1112,11 +1112,26 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 	end
 
 	-- Extract skill data
+	local radiusSecondaryBase
+	local radiusSecondaryExtra = 0
 	for _, value in ipairs(env.modDB:List(activeSkill.skillCfg, "SkillData")) do
+		if value.key == "radiusSecondary" then
+			radiusSecondaryBase = value.value
+		elseif value.key == "radiusSecondaryExtra" then
+			radiusSecondaryExtra = radiusSecondaryExtra + value.value
+		end
 		activeSkill.skillData[value.key] = value.value
 	end
 	for _, value in ipairs(skillModList:List(activeSkill.skillCfg, "SkillData")) do
+		if value.key == "radiusSecondary" then
+			radiusSecondaryBase = value.value
+		elseif value.key == "radiusSecondaryExtra" then
+			radiusSecondaryExtra = radiusSecondaryExtra + value.value
+		end
 		activeSkill.skillData[value.key] = value.value
+	end
+	if radiusSecondaryBase then
+		activeSkill.skillData.radiusSecondary = radiusSecondaryBase + radiusSecondaryExtra
 	end
 	-- Toxic Growth lists the bonuses on both stat sets, but only the explosion benefits.
 	local growth = activeSkill.skillData.pustuleGrowth

@@ -2881,8 +2881,6 @@ skills["ExplosiveTeleportSandDjinn"] = {
 			stats = {
 				"spell_minimum_base_physical_damage",
 				"spell_maximum_base_physical_damage",
-				"spell_minimum_base_physical_damage",
-				"spell_maximum_base_physical_damage",
 				"is_area_damage",
 				"is_commandable_skill",
 				"skill_does_not_pathfind",
@@ -2894,7 +2892,7 @@ skills["ExplosiveTeleportSandDjinn"] = {
 				"spell_maximum_base_physical_damage",
 			},
 			levels = {
-				[1] = { 0.80000001192093, 1.2000000476837, 0.80000001192093, 1.2000000476837, statInterpolation = { 3, 3, 3, 3, }, actorLevel = 1, },
+				[1] = { 0.80000001192093, 1.2000000476837, statInterpolation = { 3, 3, }, actorLevel = 1, },
 			},
 		},
 	}

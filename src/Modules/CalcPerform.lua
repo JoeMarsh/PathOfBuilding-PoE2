@@ -322,25 +322,30 @@ local function doDecay(env)
 	local inflictedBySkill, removedBySkill, skillOrder = { }, { }, { }
 	local decayOnHit, decaySource = 0
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
-		local skillData = getDecaySkillData(env, activeSkill)
-		if skillData and skillData.grantDecayOnAttackHit and env.mode_buffs then
-			-- A successful attack applies a discrete amount, independent of continuous Decay sources.
-			local amount = skillData.grantDecayOnAttackHit * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
-			if amount > decayOnHit then
-				decayOnHit, decaySource = amount, activeSkill.activeEffect.grantedEffect.name
+		local statSet = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
+		local skillFlags = statSet and statSet.skillFlags
+		local isOffSet = activeSkill.socketGroup and env.weaponSet and activeSkill.socketGroup["set"..env.weaponSet] == false
+		if not (skillFlags and skillFlags.disable) and not isOffSet then
+			local skillData = getDecaySkillData(env, activeSkill)
+			if skillData and skillData.grantDecayOnAttackHit and env.mode_buffs then
+				-- A successful attack applies a discrete amount, independent of continuous Decay sources.
+				local amount = skillData.grantDecayOnAttackHit * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
+				if amount > decayOnHit then
+					decayOnHit, decaySource = amount, activeSkill.activeEffect.grantedEffect.name
+				end
 			end
-		end
-		if skillData and (skillData.decayPerSecond or skillData.decayRemovedPerSecond) then
-			local id = activeSkill.activeEffect.grantedEffect.id
-			local inflicted = (skillData.decayPerSecond or 0) * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
-			local removed = skillData.decayRemovedPerSecond or 0
-			activeSkill.decayInflicted = inflicted
-			activeSkill.decayRemoved = removed
-			if not inflictedBySkill[id] then
-				t_insert(skillOrder, { id = id, name = activeSkill.activeEffect.grantedEffect.name })
+			if skillData and (skillData.decayPerSecond or skillData.decayRemovedPerSecond) then
+				local id = activeSkill.activeEffect.grantedEffect.id
+				local inflicted = (skillData.decayPerSecond or 0) * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "DecayInflicted")
+				local removed = skillData.decayRemovedPerSecond or 0
+				activeSkill.decayInflicted = inflicted
+				activeSkill.decayRemoved = removed
+				if not inflictedBySkill[id] then
+					t_insert(skillOrder, { id = id, name = activeSkill.activeEffect.grantedEffect.name })
+				end
+				inflictedBySkill[id] = m_max(inflictedBySkill[id] or 0, inflicted)
+				removedBySkill[id] = m_max(removedBySkill[id] or 0, removed)
 			end
-			inflictedBySkill[id] = m_max(inflictedBySkill[id] or 0, inflicted)
-			removedBySkill[id] = m_max(removedBySkill[id] or 0, removed)
 		end
 	end
 	if decayOnHit > 0 then

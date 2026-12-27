@@ -1012,12 +1012,22 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	-- Update skill data
+	local radiusSecondaryBase
+	local radiusSecondaryExtra = 0
 	for _, value in ipairs(skillModList:List(skillCfg, "SkillData")) do
+		if value.key == "radiusSecondary" then
+			radiusSecondaryBase = value.value
+		elseif value.key == "radiusSecondaryExtra" then
+			radiusSecondaryExtra = radiusSecondaryExtra + value.value
+		end
 		if value.merge == "MAX" then
 			skillData[value.key] = m_max(value.value, skillData[value.key] or 0)
 		else
 			skillData[value.key] = value.value
 		end
+	end
+	if radiusSecondaryBase then
+		skillData.radiusSecondary = radiusSecondaryBase + radiusSecondaryExtra
 	end
 
 	-- Add addition stat bonuses
