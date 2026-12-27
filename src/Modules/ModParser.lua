@@ -5953,8 +5953,14 @@ local specialModList = {
 	["effect is not removed when unreserved mana is filled"] = {
 		flag("ManaFlaskEffectNotRemoved")
 	},
+	["effect is not removed when unreserved life is filled"] = {
+		flag("LifeFlaskEffectNotRemoved")
+	},
 	["life flask effects are not removed when unreserved life is filled"] = {
 		flag("LifeFlaskEffectNotRemoved")
+	},
+	["mana flask effects are not removed when unreserved mana is filled if used while on low mana"] = {
+		flag("ManaFlaskEffectNotRemoved", { type = "Condition", var = "LowMana" })
 	},
 	["flasks gain (%d*%.?%d+) charges? per second"] = function(num) return {
 		mod("FlaskChargesGenerated", "BASE", num)
