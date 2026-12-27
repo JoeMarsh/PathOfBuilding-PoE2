@@ -8446,9 +8446,7 @@ c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]
 c["Eat a Soul when you Hit an enemy with an Open Weakness"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHaveSoulEater",type="FLAG",value=true}},nil}
 c["Echoed Spells have 25% increased Area of Effect"]={{[1]={flags=2,keywordFlags=0,name="RepeatAreaOfEffect",type="INC",value=25}},nil}
 c["Echoed Spells have 8% increased Area of Effect"]={{[1]={flags=2,keywordFlags=0,name="RepeatAreaOfEffect",type="INC",value=8}},nil}
-c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
-c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
-c["Effect is not removed when Unreserved Life is Filled Cannot be Used manually"]={nil,"Effect is not removed when Unreserved Life is Filled Cannot be Used manually "}
+c["Effect is not removed when Unreserved Life is Filled"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
 c["Effect is not removed when Unreserved Mana is Filled"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
 c["Eldritch Battery"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Eldritch Battery"},[2]={flags=0,keywordFlags=0,name="Condition:HaveEldritchBattery",type="FLAG",value=true}},nil}
 c["Electrocute you inflict with Hazards can be Consumed an additional time"]={nil,"Electrocute you inflict with Hazards can be Consumed an additional time "}
@@ -10003,9 +10001,9 @@ c["Ignites you inflict deal Damage 15% faster"]={{[1]={flags=0,keywordFlags=0,na
 c["Ignites you inflict deal Damage 18% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=18}},nil}
 c["Ignites you inflict deal Damage 20% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=20}},nil}
 c["Ignites you inflict deal Damage 35% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=35}},nil}
-end)();(function()
 c["Ignites you inflict deal Damage 4% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=4}},nil}
 c["Ignites you inflict deal Damage 50% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=50}},nil}
+end)();(function()
 c["Ignites you inflict deal Damage 6% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=6}},nil}
 c["Ignites you inflict deal Damage 75% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=75}},nil}
 c["Ignites you inflict on Blinded targets deal Damage 100% faster"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Blinded"},flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=100}},nil}
@@ -10350,8 +10348,7 @@ c["Maim on Critical Hit"]={nil,"Maim on Critical Hit "}
 c["Maim targets you Extract Impale from for 4 seconds"]={nil,"Maim targets you Extract Impale from for 4 seconds "}
 c["Maintain Ready Stance when you Parry"]={nil,"Maintain Ready Stance when you Parry "}
 c["Mana Costs are Doubled"]={{[1]={flags=0,keywordFlags=0,name="ManaCost",type="MORE",value=100}},nil}
-c["Mana Flask Effects are not removed when Unreserved Mana is Filled if used while on Low Mana"]={nil,"Mana Flask Effects are not removed when Unreserved Mana is Filled if used while on Low Mana "}
-c["Mana Flask Effects are not removed when Unreserved Mana is Filled if used while on Low Mana Mana Flasks gain 0.5 charges per Second while they have less than 10 charges"]={nil,"Mana Flask Effects are not removed when Unreserved Mana is Filled if used while on Low Mana Mana Flasks gain 0.5 charges per Second while they have less than 10 charges "}
+c["Mana Flask Effects are not removed when Unreserved Mana is Filled if used while on Low Mana"]={{[1]={[1]={type="Condition",var="LowMana"},flags=0,keywordFlags=0,name="ManaFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
 c["Mana Flasks also recover Life"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskAppliesToLife",type="FLAG",value=true}},nil}
 c["Mana Flasks gain 0.13 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskChargesGenerated",type="BASE",value=0.13}},nil}
 c["Mana Flasks gain 0.15 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskChargesGenerated",type="BASE",value=0.15}},nil}
